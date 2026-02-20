@@ -14,7 +14,6 @@ import {
   SidebarGroupContent
 } from "@/components/ui/sidebar";
 import { 
-  LayoutDashboard, 
   Users, 
   Target, 
   ClipboardList, 
@@ -22,25 +21,45 @@ import {
   LogOut, 
   UserCircle,
   ShieldCheck,
-  Rocket
+  Rocket,
+  ShoppingBag,
+  Box,
+  Trophy
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigation = [
-  { name: "Admin Dashboard", href: "/dashboard/admin", icon: ShieldCheck, role: "admin" },
-  { name: "Coordenador", href: "/dashboard/coordinator", icon: Users, role: "coordinator" },
-  { name: "Líder de Equipe", href: "/dashboard/leader", icon: Target, role: "leader" },
-];
-
-const general = [
-  { name: "Minhas Missões", href: "#", icon: ClipboardList },
-  { name: "Relatórios", href: "#", icon: BarChart3 },
-  { name: "Meu Perfil", href: "/dashboard/profile", icon: UserCircle },
-];
-
 export default function DashboardSidebar() {
   const pathname = usePathname();
+  const isAdmin = pathname.includes("/admin");
+  const isCoord = pathname.includes("/coordinator");
+  const isLeader = pathname.includes("/leader");
+
+  const getNavItems = () => {
+    if (isAdmin) {
+      return [
+        { name: "Estratégico (BI)", href: "/dashboard/admin", icon: BarChart3 },
+        { name: "Gestão Usuários", href: "#", icon: Users },
+        { name: "Gestão Missões", href: "#", icon: ClipboardList },
+        { name: "Ranking Global", href: "#", icon: Trophy },
+      ];
+    }
+    if (isCoord) {
+      return [
+        { name: "Tático", href: "/dashboard/coordinator", icon: BarChart3 },
+        { name: "Minha Equipe", href: "#", icon: Users },
+        { name: "Missões Equipe", href: "#", icon: ClipboardList },
+        { name: "Ranking Equipe", href: "#", icon: Trophy },
+      ];
+    }
+    return [
+      { name: "Operacional", href: "/dashboard/leader", icon: Target },
+      { name: "Minhas Missões", href: "#", icon: ClipboardList },
+      { name: "Ranking Geral", href: "#", icon: Trophy },
+    ];
+  };
+
+  const navItems = getNavItems();
 
   return (
     <Sidebar variant="sidebar" className="border-r border-border">
@@ -55,16 +74,12 @@ export default function DashboardSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Dashboards</SidebarGroupLabel>
+          <SidebarGroupLabel>Navegação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navigation.map((item) => (
+              {navItems.map((item) => (
                 <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname === item.href}
-                    tooltip={item.name}
-                  >
+                  <SidebarMenuButton asChild isActive={pathname === item.href}>
                     <Link href={item.href}>
                       <item.icon className={pathname === item.href ? "text-primary" : ""} />
                       <span>{item.name}</span>
@@ -76,24 +91,45 @@ export default function DashboardSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Geral</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {general.map((item) => (
-                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname === item.href}
-                    tooltip={item.name}
-                  >
-                    <Link href={item.href}>
-                      <item.icon className={pathname === item.href ? "text-primary" : ""} />
-                      <span>{item.name}</span>
+        {/* Motor de Economia - Somente Coord e Líder */}
+        {!isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Economia & Prêmios</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link href="/dashboard/store">
+                      <ShoppingBag />
+                      <span>Loja de Prêmios</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link href="/dashboard/chest">
+                      <Box />
+                      <span>Meu Baú</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Conta</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname === "/dashboard/profile"}>
+                  <Link href="/dashboard/profile">
+                    <UserCircle />
+                    <span>Meu Perfil</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

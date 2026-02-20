@@ -1,97 +1,93 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardList, ExternalLink, Calendar, MapPin, AlertCircle } from "lucide-react";
-
-const missions = [
-  {
-    id: "MIS-001",
-    title: "Distribuição de Kits Alimentares",
-    location: "Bairro Esperança",
-    deadline: "Amanhã, 09:00",
-    status: "Em Progresso",
-    statusColor: "bg-accent",
-    priority: "Alta"
-  },
-  {
-    id: "MIS-002",
-    title: "Vistoria Técnica Quadra 42",
-    location: "Centro Comercial",
-    deadline: "Quarta, 14:00",
-    status: "Pendente",
-    statusColor: "bg-muted",
-    priority: "Média"
-  },
-  {
-    id: "MIS-003",
-    title: "Reunião de Alinhamento Local",
-    location: "Câmara Municipal",
-    deadline: "Hoje, 18:30",
-    status: "Atrasado",
-    statusColor: "bg-primary",
-    priority: "Crítica"
-  }
-];
+import { Progress } from "@/components/ui/progress";
+import { Camera, Timer, Zap, Trophy, TrendingUp, MapPin } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 export default function LeaderDashboard() {
+  const [coins, setCoins] = useState(1250);
+  const [levelProgress, setLevelProgress] = useState(65);
+
+  const handleFinishMission = (title: string, reward: number) => {
+    toast({
+      title: "Missão Concluída! 🎉",
+      description: `Você ganhou ₵ ${reward} moedas. Prova enviada com sucesso!`,
+    });
+    setCoins(prev => prev + reward);
+    setLevelProgress(prev => Math.min(100, prev + 5));
+  };
+
   return (
-    <div className="p-6 space-y-8">
-      <div>
-        <h1 className="text-3xl font-headline text-white">Minhas Missões</h1>
-        <p className="text-muted-foreground">Gerencie suas tarefas de campo e prazos.</p>
+    <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/10 to-transparent p-6 rounded-3xl border border-primary/20">
+        <div>
+          <h1 className="text-4xl font-headline text-white mb-2">Modo <span className="text-primary">Operacional</span></h1>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-accent/30">
+              <Zap className="w-4 h-4 text-accent fill-accent" />
+              <span className="text-accent font-black">₵ {coins}</span>
+            </div>
+            <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full">
+              <Trophy className="w-4 h-4 text-primary" />
+              <span className="text-white text-sm font-bold">Nível 12</span>
+            </div>
+          </div>
+        </div>
+        <div className="w-full md:w-64 space-y-2">
+          <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            <span>Progresso Nível</span>
+            <span className="text-primary">Faltam ₵ 350 para subir</span>
+          </div>
+          <Progress value={levelProgress} className="h-3" />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {missions.map((mission) => (
-          <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-primary/50 transition-all group">
-            <CardHeader className="flex flex-row items-start justify-between pb-2">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Badge className={`${mission.statusColor} text-background font-bold border-none`}>
-                    {mission.status}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground font-mono">{mission.id}</span>
+      <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+        <Target className="w-5 h-5 text-primary" /> Missões Ativas
+      </h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[
+          { id: "1", title: "Vistoria Técnica Quadra 42", reward: 250, urgencia: "🔴 48h", loc: "Centro" },
+          { id: "2", title: "Kits Alimentares Setor Sul", reward: 500, urgencia: "🟡 120h", loc: "Sul" },
+          { id: "3", title: "Relatório de Impacto", reward: 150, urgencia: "🟢 168h", loc: "Sede" },
+        ].map((mission) => (
+          <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-primary/50 transition-all overflow-hidden group">
+            <div className={`h-1 w-full ${mission.urgencia.includes("🔴") ? "bg-red-500" : mission.urgencia.includes("🟡") ? "bg-yellow-500" : "bg-green-500"}`} />
+            <CardHeader className="pb-2">
+              <div className="flex justify-between items-start">
+                <Badge variant="secondary" className="bg-secondary/80 text-white font-mono">{mission.id}</Badge>
+                <div className="flex items-center gap-1 text-accent font-black">
+                  <Zap className="w-4 h-4" /> ₵ {mission.reward}
                 </div>
-                <CardTitle className="text-lg font-headline text-white mt-2 leading-tight">
-                  {mission.title}
-                </CardTitle>
               </div>
-              <div className={`w-2 h-2 rounded-full ${mission.statusColor} animate-pulse shadow-[0_0_10px_rgba(255,69,0,0.5)]`} />
+              <CardTitle className="text-xl font-headline text-white mt-4">{mission.title}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MapPin className="w-4 h-4 text-primary" />
-                  {mission.location}
+                  <Timer className="w-4 h-4" /> Prazo: <span className="text-white">{mission.urgencia}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Calendar className="w-4 h-4 text-accent" />
-                  {mission.deadline}
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <AlertCircle className="w-4 h-4 text-primary" />
-                  Prioridade: <span className="text-white font-medium">{mission.priority}</span>
+                  <MapPin className="w-4 h-4" /> Local: <span className="text-white">{mission.loc}</span>
                 </div>
               </div>
 
-              <Button className="w-full bg-secondary group-hover:bg-primary group-hover:text-white transition-colors gap-2">
-                Abrir Missão
-                <ExternalLink className="w-4 h-4" />
+              <Button 
+                onClick={() => handleFinishMission(mission.title, mission.reward)}
+                className="w-full bg-primary hover:bg-primary/90 text-white font-black py-6 rounded-xl group-hover:scale-[1.02] transition-transform gap-2"
+              >
+                <Camera className="w-5 h-5" />
+                ENVIAR PROVA
               </Button>
             </CardContent>
           </Card>
         ))}
-
-        <Card className="bg-card border-dashed border-2 border-border flex flex-col items-center justify-center p-8 text-center cursor-pointer hover:bg-secondary/20 transition-colors">
-          <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mb-4">
-            <ClipboardList className="w-6 h-6 text-muted-foreground" />
-          </div>
-          <h3 className="font-headline text-muted-foreground">Nenhuma outra missão</h3>
-          <p className="text-xs text-muted-foreground mt-2">Novas missões serão notificadas aqui.</p>
-        </Card>
       </div>
     </div>
   );
