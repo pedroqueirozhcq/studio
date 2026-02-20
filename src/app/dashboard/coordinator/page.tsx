@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Target, Activity, Clock, ChevronRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { toast } from "@/hooks/use-toast";
 
 const metrics = [
   { name: "Líderes Ativos", value: "24", icon: Users },
@@ -27,6 +28,13 @@ const recentMissions = [
 ];
 
 export default function CoordinatorDashboard() {
+  const handleAction = (label: string) => {
+    toast({
+      title: label,
+      description: `Iniciando processo de ${label.toLowerCase()}...`,
+    });
+  };
+
   return (
     <div className="p-6 space-y-8">
       <div>
@@ -80,15 +88,24 @@ export default function CoordinatorDashboard() {
             <CardTitle className="text-xl font-headline">Ações Rápidas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4">
+            <Button 
+              onClick={() => handleAction("Nova Missão")}
+              className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4"
+            >
               Nova Missão
               <ChevronRight className="w-4 h-4 text-primary" />
             </Button>
-            <Button className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4">
+            <Button 
+              onClick={() => handleAction("Relatório Semanal")}
+              className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4"
+            >
               Relatório Semanal
               <ChevronRight className="w-4 h-4 text-primary" />
             </Button>
-            <Button className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4">
+            <Button 
+              onClick={() => handleAction("Reunião de Equipe")}
+              className="w-full justify-between h-14 bg-secondary hover:bg-secondary/80 text-white font-medium px-4"
+            >
               Reunião de Equipe
               <ChevronRight className="w-4 h-4 text-primary" />
             </Button>

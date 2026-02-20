@@ -1,12 +1,13 @@
 
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Shield, BarChart3, Plus, TrendingUp } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { Users, Target, TrendingUp, Plus } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { toast } from "@/hooks/use-toast";
 
 const dataBI = [
   { name: 'Jan', missoes: 400, moedas: 2400 },
@@ -17,12 +18,19 @@ const dataBI = [
 ];
 
 const missoesAdmin = [
-  { id: "M-001", title: "Expansão Regional", urgencia: "🔴 48h", status: "Crítica", reward: "5000" },
-  { id: "M-002", title: "Auditoria S02", urgencia: "🟡 120h", status: "Atenção", reward: "2500" },
-  { id: "M-003", title: "Treinamento Líderes", urgencia: "🟢 168h", status: "Normal", reward: "1000" },
+  { id: "M-001", title: "Expansão Regional", urgencia: "🔴 48h", reward: "5000" },
+  { id: "M-002", title: "Auditoria S02", urgencia: "🟡 120h", reward: "2500" },
+  { id: "M-003", title: "Treinamento Líderes", urgencia: "🟢 168h", reward: "1000" },
 ];
 
 export default function AdminDashboard() {
+  const handleCreateMission = () => {
+    toast({
+      title: "Nova Missão",
+      description: "Abrindo formulário de criação estratégica...",
+    });
+  };
+
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -31,7 +39,7 @@ export default function AdminDashboard() {
           <p className="text-muted-foreground">Banco Central e Inteligência Global Connecta.</p>
         </div>
         <div className="flex gap-2">
-          <Button className="bg-primary hover:bg-primary/90 text-white gap-2">
+          <Button onClick={handleCreateMission} className="bg-primary hover:bg-primary/90 text-white gap-2">
             <Plus className="w-4 h-4" /> Criar Missão
           </Button>
         </div>

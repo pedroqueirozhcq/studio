@@ -1,10 +1,11 @@
 
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ShoppingBag, Zap, Gift, Coffee, Pizza, Laptop } from "lucide-react";
+import { Zap, Gift, Coffee, Pizza, Laptop } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 const rewards = [
   { id: 1, name: "Voucher Coffee Break", price: 500, icon: Coffee, desc: "Vale café e acompanhamento na rede parceira." },
@@ -14,6 +15,24 @@ const rewards = [
 ];
 
 export default function StorePage() {
+  const [balance, setBalance] = useState(1250);
+
+  const handleRedeem = (item: typeof rewards[0]) => {
+    if (balance >= item.price) {
+      setBalance(prev => prev - item.price);
+      toast({
+        title: "Resgate Efetuado! 🎁",
+        description: `Você adquiriu ${item.name}. Verifique seu e-mail corporativo para as instruções.`,
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Saldo Insuficiente",
+        description: `Faltam ₵ ${item.price - balance} para este resgate.`,
+      });
+    }
+  };
+
   return (
     <div className="p-6 space-y-8">
       <div className="flex justify-between items-center">
@@ -23,7 +42,7 @@ export default function StorePage() {
         </div>
         <div className="bg-secondary px-6 py-3 rounded-2xl border border-primary/20 flex items-center gap-3">
           <Zap className="w-5 h-5 text-accent fill-accent" />
-          <span className="text-2xl font-black text-accent">₵ 1.250</span>
+          <span className="text-2xl font-black text-accent">₵ {balance}</span>
         </div>
       </div>
 
@@ -43,7 +62,10 @@ export default function StorePage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full bg-secondary hover:bg-primary text-white font-bold transition-colors">
+              <Button 
+                onClick={() => handleRedeem(r)}
+                className="w-full bg-secondary hover:bg-primary text-white font-bold transition-colors"
+              >
                 RESGATAR
               </Button>
             </CardFooter>

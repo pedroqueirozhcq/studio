@@ -20,7 +20,6 @@ import {
   BarChart3, 
   LogOut, 
   UserCircle,
-  ShieldCheck,
   Rocket,
   ShoppingBag,
   Box,
@@ -39,23 +38,23 @@ export default function DashboardSidebar() {
     if (isAdmin) {
       return [
         { name: "Estratégico (BI)", href: "/dashboard/admin", icon: BarChart3 },
-        { name: "Gestão Usuários", href: "#", icon: Users },
-        { name: "Gestão Missões", href: "#", icon: ClipboardList },
-        { name: "Ranking Global", href: "#", icon: Trophy },
+        { name: "Gestão Usuários", href: "/dashboard/admin", icon: Users },
+        { name: "Gestão Missões", href: "/dashboard/admin", icon: ClipboardList },
+        { name: "Ranking Global", href: "/dashboard/admin", icon: Trophy },
       ];
     }
     if (isCoord) {
       return [
         { name: "Tático", href: "/dashboard/coordinator", icon: BarChart3 },
-        { name: "Minha Equipe", href: "#", icon: Users },
-        { name: "Missões Equipe", href: "#", icon: ClipboardList },
-        { name: "Ranking Equipe", href: "#", icon: Trophy },
+        { name: "Minha Equipe", href: "/dashboard/coordinator", icon: Users },
+        { name: "Missões Equipe", href: "/dashboard/coordinator", icon: ClipboardList },
+        { name: "Ranking Equipe", href: "/dashboard/coordinator", icon: Trophy },
       ];
     }
     return [
       { name: "Operacional", href: "/dashboard/leader", icon: Target },
-      { name: "Minhas Missões", href: "#", icon: ClipboardList },
-      { name: "Ranking Geral", href: "#", icon: Trophy },
+      { name: "Minhas Missões", href: "/dashboard/leader", icon: ClipboardList },
+      { name: "Ranking Geral", href: "/dashboard/leader", icon: Trophy },
     ];
   };
 
@@ -91,24 +90,23 @@ export default function DashboardSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Motor de Economia - Somente Coord e Líder */}
         {!isAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel>Economia & Prêmios</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild isActive={pathname === "/dashboard/store"}>
                     <Link href="/dashboard/store">
-                      <ShoppingBag />
+                      <ShoppingBag className={pathname === "/dashboard/store" ? "text-primary" : ""} />
                       <span>Loja de Prêmios</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild isActive={pathname === "/dashboard/chest"}>
                     <Link href="/dashboard/chest">
-                      <Box />
+                      <Box className={pathname === "/dashboard/chest" ? "text-primary" : ""} />
                       <span>Meu Baú</span>
                     </Link>
                   </SidebarMenuButton>
@@ -125,7 +123,7 @@ export default function DashboardSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname === "/dashboard/profile"}>
                   <Link href="/dashboard/profile">
-                    <UserCircle />
+                    <UserCircle className={pathname === "/dashboard/profile" ? "text-primary" : ""} />
                     <span>Meu Perfil</span>
                   </Link>
                 </SidebarMenuButton>
