@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Camera, Timer, Zap, Trophy, TrendingUp, MapPin } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, TrendingUp, MapPin, Target } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 export default function LeaderDashboard() {
