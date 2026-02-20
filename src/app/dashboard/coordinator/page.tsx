@@ -197,7 +197,7 @@ function CoordinatorDashboardContent() {
         </TabsContent>
 
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          {/* Missões Recebidas do ADMIN - Layout Melhorado */}
+          {/* Missões Recebidas do ADMIN */}
           <div className="space-y-4">
             <h2 className="text-xl font-headline text-white flex items-center gap-2">
               <Inbox className="w-5 h-5 text-primary" /> Missões Recebidas (Estratégico)

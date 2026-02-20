@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,7 +15,6 @@ export default function ProfilePage() {
   const [role, setRole] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   
-  // Estados para os campos do formulário
   const [formData, setFormData] = useState({
     name: "",
     roleLabel: "",
@@ -26,7 +26,6 @@ export default function ProfilePage() {
     const savedRole = localStorage.getItem("user_role");
     setRole(savedRole);
 
-    // Inicializa os dados baseados no cargo
     const initialName = savedRole === 'admin' ? 'Carlos Admin' : savedRole === 'coordinator' ? 'Roberto Coordenador' : 'Ana Líder';
     const initialRoleLabel = savedRole === 'admin' ? 'Administrador Master' : savedRole === 'coordinator' ? 'Coordenador Tático' : 'Líder Operacional';
     
@@ -49,10 +48,9 @@ export default function ProfilePage() {
 
   const handleToggleEdit = () => {
     if (isEditing) {
-      // Simula salvamento
       toast({
         title: "Perfil Atualizado!",
-        description: "Suas informações foram salvas com sucesso no banco de dados.",
+        description: "Suas informações foram salvas com sucesso.",
       });
     }
     setIsEditing(!isEditing);
@@ -60,7 +58,6 @@ export default function ProfilePage() {
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Aqui você poderia resetar os dados para o estado original se necessário
   };
 
   const handleChange = (field: string, value: string) => {
@@ -97,8 +94,7 @@ export default function ProfilePage() {
             </div>
           </div>
           <p className="text-muted-foreground mt-4 text-sm leading-relaxed max-w-lg">
-            Responsável pela gestão {role === 'admin' ? 'estratégica' : role === 'coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA. 
-            Focado em alta performance e entrega de resultados consistentes.
+            Responsável pela gestão {role === 'admin' ? 'estratégica' : role === 'coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA.
           </p>
         </div>
       </div>
@@ -125,7 +121,7 @@ export default function ProfilePage() {
               {isEditing ? (
                 <>
                   <Save className="w-4 h-4" />
-                  Salvar Alterações
+                  Salvar
                 </>
               ) : (
                 <>
@@ -162,7 +158,7 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
-                <Mail className="w-3 h-3" /> E-mail Corporativo
+                <Mail className="w-3 h-3" /> E-mail
               </Label>
               <Input 
                 value={formData.email} 
@@ -173,7 +169,7 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
-                <Phone className="w-3 h-3" /> Telefone Corporativo
+                <Phone className="w-3 h-3" /> Telefone
               </Label>
               <Input 
                 value={formData.phone} 
