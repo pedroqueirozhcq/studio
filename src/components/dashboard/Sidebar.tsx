@@ -24,7 +24,8 @@ import {
   ShoppingBag,
   Box,
   Trophy,
-  Gift
+  Gift,
+  Inbox
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -51,7 +52,7 @@ export default function DashboardSidebar() {
       return [
         { name: "Painel Tático", href: "/dashboard/coordinator?tab=bi", icon: BarChart3, tab: "bi" },
         { name: "Minha Equipe", href: "/dashboard/coordinator?tab=team", icon: Users, tab: "team" },
-        { name: "Missões Equipe", href: "/dashboard/coordinator?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Missões e Entregas", href: "/dashboard/coordinator?tab=missions", icon: Inbox, tab: "missions" },
         { name: "Ranking Equipe", href: "/dashboard/coordinator?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }

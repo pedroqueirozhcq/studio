@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star } from "lucide-react";
+import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
@@ -25,9 +25,14 @@ const leadersMock = [
   { id: 4, name: "Stefan Salvatore", missions: 6, performance: 75 },
 ];
 
-const coordinatorMissions = [
-  { id: "M-102", title: "Expansão Zona Norte", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
-  { id: "M-105", title: "Recrutamento S02", leader: "Elena Gilbert", status: "Concluída", reward: 250, rating: 5 },
+const missionsFromAdmin = [
+  { id: "ADM-99", title: "Implementação LGPD Setor 01", priority: "🔴 Alta", deadline: "48h", status: "Em Leitura" },
+  { id: "ADM-102", title: "Otimização de Custos Q3", priority: "🟡 Média", deadline: "120h", status: "Andamento" },
+];
+
+const leaderDeliveries = [
+  { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
+  { id: "L-505", title: "Relatório de Impacto Sul", leader: "Elena Gilbert", status: "Aguardando Avaliação", reward: 250 },
 ];
 
 function CoordinatorDashboardContent() {
@@ -38,8 +43,8 @@ function CoordinatorDashboardContent() {
   const handleRate = (missionId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [missionId]: rating }));
     toast({
-      title: "Missão Avaliada",
-      description: `Você atribuiu ${rating} estrelas para a entrega desta missão.`,
+      title: "Entrega Avaliada! ⭐",
+      description: `Você atribuiu ${rating} estrelas para esta entrega. O líder foi notificado.`,
     });
   };
 
@@ -70,7 +75,7 @@ function CoordinatorDashboardContent() {
             <Card className="bg-card border-none">
               <CardHeader>
                 <CardTitle className="text-xl font-headline">Desempenho da Equipe</CardTitle>
-                <CardDescription>Média de eficiência por líder ativo.</CardDescription>
+                <CardDescription>Média de eficiência por líder ativo sob sua gestão.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {leadersMock.map((leader) => (
@@ -82,7 +87,7 @@ function CoordinatorDashboardContent() {
                         </div>
                         <span className="text-sm text-white font-medium">{leader.name}</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">{leader.missions} missões</span>
+                      <span className="text-xs text-muted-foreground">{leader.missions} entregas</span>
                     </div>
                     <div className="flex items-center gap-4">
                       <Progress value={leader.performance} className="h-2 flex-1" />
@@ -98,7 +103,7 @@ function CoordinatorDashboardContent() {
         <TabsContent value="team" className="space-y-6 m-0 outline-none">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Users className="w-6 h-6 text-primary" /> Gestão de Equipe
+              <Users className="w-6 h-6 text-primary" /> Gestão Humana
             </h2>
           </div>
           <Card className="bg-card border-none p-6">
@@ -116,10 +121,10 @@ function CoordinatorDashboardContent() {
                   </div>
                   <div className="flex items-center gap-6">
                     <div className="text-right">
-                      <div className="text-xs font-bold text-muted-foreground uppercase">Performance</div>
+                      <div className="text-xs font-bold text-muted-foreground uppercase">Eficiência</div>
                       <div className="text-accent font-black">{leader.performance}%</div>
                     </div>
-                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5">Ver Detalhes</Button>
+                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5">Dossiê Completo</Button>
                   </div>
                 </div>
               ))}
@@ -127,47 +132,73 @@ function CoordinatorDashboardContent() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="missions" className="space-y-6 m-0 outline-none">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <ClipboardList className="w-6 h-6 text-primary" /> Avaliação de Entregas
+        <TabsContent value="missions" className="space-y-8 m-0 outline-none">
+          {/* Missões Recebidas do ADMIN */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-headline text-white flex items-center gap-2">
+              <Inbox className="w-5 h-5 text-primary" /> Missões Recebidas (Estratégico)
             </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {missionsFromAdmin.map(m => (
+                <Card key={m.id} className="bg-secondary/30 border-primary/20 hover:border-primary/50 transition-colors">
+                  <CardContent className="p-5 flex justify-between items-center">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="border-primary/50 text-primary font-mono text-[10px] uppercase">De: Admin</Badge>
+                        <span className="font-bold text-white">{m.title}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Prazo final: <span className="text-white">{m.deadline}</span></p>
+                    </div>
+                    <Badge className={m.priority.includes("🔴") ? "bg-red-500/20 text-red-500" : "bg-yellow-500/20 text-yellow-500"}>
+                      {m.priority}
+                    </Badge>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-4">
-            {coordinatorMissions.map(m => (
-              <Card key={m.id} className="bg-card border-none hover:ring-1 hover:ring-primary/30 transition-all">
-                <CardContent className="p-6 flex flex-col md:flex-row justify-between items-center gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="border-primary/50 text-primary font-mono text-[10px]">{m.id}</Badge>
-                      <span className="text-lg font-bold text-white">{m.title}</span>
+
+          {/* Avaliação de Entregas dos LÍDERES */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-headline text-white flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-accent" /> Avaliação de Entregas (Operacional)
+            </h2>
+            <div className="grid grid-cols-1 gap-4">
+              {leaderDeliveries.map(m => (
+                <Card key={m.id} className="bg-card border-none hover:ring-1 hover:ring-accent/30 transition-all">
+                  <CardContent className="p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="border-accent/50 text-accent font-mono text-[10px]">{m.id}</Badge>
+                        <span className="text-lg font-bold text-white">{m.title}</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">Líder: <span className="text-white font-medium">{m.leader}</span></p>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">Líder responsável: <span className="text-white font-medium">{m.leader}</span></p>
-                  </div>
-                  
-                  <div className="flex flex-col items-end gap-3">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          onClick={() => handleRate(m.id, star)}
-                          className="hover:scale-125 transition-transform"
-                        >
-                          <Star 
-                            className={`w-6 h-6 ${
-                              (ratings[m.id] || m.rating || 0) >= star 
-                              ? "text-accent fill-accent" 
-                              : "text-muted-foreground/30"
-                            }`} 
-                          />
-                        </button>
-                      ))}
+                    
+                    <div className="flex flex-col items-end gap-3">
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            onClick={() => handleRate(m.id, star)}
+                            className="hover:scale-125 transition-transform"
+                          >
+                            <Star 
+                              className={`w-6 h-6 ${
+                                (ratings[m.id] || 0) >= star 
+                                ? "text-accent fill-accent" 
+                                : "text-muted-foreground/30"
+                              }`} 
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Atribuir Nota Técnica</span>
                     </div>
-                    <span className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Avaliar Entrega</span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </TabsContent>
 
@@ -196,7 +227,7 @@ function CoordinatorDashboardContent() {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-xl font-headline text-muted-foreground uppercase tracking-widest text-xs font-black">Performance da Minha Equipe (Líderes)</h2>
+            <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Performance da Minha Equipe (Líderes)</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {leadersMock.sort((a, b) => b.performance - a.performance).map((l, idx) => (
                 <div key={l.id} className="flex items-center justify-between p-4 rounded-xl bg-secondary/10 border border-white/5">
