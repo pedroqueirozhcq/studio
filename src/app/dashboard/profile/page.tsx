@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Edit3, Mail, Phone, MapPin, ShieldCheck, Camera } from "lucide-react";
+import { Edit3, MapPin, ShieldCheck, Camera } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function ProfilePage() {
@@ -51,8 +51,8 @@ export default function ProfilePage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="md:col-span-2 bg-card border-none">
+      <div className="space-y-6">
+        <Card className="bg-card border-none">
           <CardHeader>
             <CardTitle className="text-xl font-headline">Informações Básicas</CardTitle>
           </CardHeader>
@@ -75,31 +75,6 @@ export default function ProfilePage() {
                 <Input defaultValue="Admin Master" readOnly className="bg-secondary border-none" />
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-none">
-          <CardHeader>
-            <CardTitle className="text-xl font-headline">Contatos</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-              <Mail className="w-5 h-5 text-primary" />
-              <div>
-                <div className="text-xs text-muted-foreground uppercase font-bold tracking-wider">E-mail</div>
-                <div className="text-sm text-white">carlos@connecta.com</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-              <Phone className="w-5 h-5 text-accent" />
-              <div>
-                <div className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Ramal</div>
-                <div className="text-sm text-white">#2042</div>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full mt-4 border-primary/20 hover:bg-primary/10">
-              Ver Histórico de Acesso
-            </Button>
           </CardContent>
         </Card>
       </div>
