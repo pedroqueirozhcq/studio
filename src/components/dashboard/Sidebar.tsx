@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -34,10 +35,17 @@ export default function DashboardSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
+  const [role, setRole] = useState<string | null>(null);
 
-  const isAdmin = pathname.includes("/admin");
-  const isCoord = pathname.includes("/coordinator");
-  const isLeader = pathname.includes("/leader");
+  useEffect(() => {
+    // Recupera o cargo salvo no login para manter o menu consistente
+    const savedRole = localStorage.getItem("user_role");
+    setRole(savedRole);
+  }, []);
+
+  const isAdmin = role === "admin";
+  const isCoord = role === "coordinator";
+  const isLeader = role === "leader";
 
   const getNavItems = () => {
     if (isAdmin) {
@@ -81,29 +89,32 @@ export default function DashboardSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Navegação Principal</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => {
-                const isActive = currentTab === item.tab || (!currentTab && item.tab === (isAdmin || isCoord ? "bi" : "missions"));
+        {navItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Navegação Principal</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {navItems.map((item) => {
+                  const isActive = (pathname.includes(item.href.split('?')[0]) && currentTab === item.tab) || 
+                                 (!currentTab && item.tab === (isAdmin || isCoord ? "bi" : "missions") && pathname.includes(item.href.split('?')[0]));
 
-                return (
-                  <SidebarMenuItem key={item.name}>
-                    <SidebarMenuButton asChild isActive={isActive}>
-                      <Link href={item.href} className="gap-3 py-6">
-                        <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
-                        <span className="font-medium">{item.name}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                  return (
+                    <SidebarMenuItem key={item.name}>
+                      <SidebarMenuButton asChild isActive={isActive}>
+                        <Link href={item.href} className="gap-3 py-6">
+                          <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
+                          <span className="font-medium">{item.name}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
-        {!isAdmin && (
+        {!isAdmin && role && (
           <SidebarGroup className="mt-4">
             <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Economia & Prêmios</SidebarGroupLabel>
             <SidebarGroupContent>
