@@ -9,22 +9,29 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { 
   Users, 
-  Target, 
-  TrendingUp, 
   Plus, 
-  ShieldCheck, 
-  BarChart3, 
-  UserPlus, 
-  AlertCircle,
-  MoreVertical,
-  Trash2,
-  Edit,
-  Gift,
-  Send,
   FileText,
   Megaphone,
-  Activity
+  Activity,
+  Edit,
+  Trash2,
+  MoreVertical,
+  UserPlus,
+  Send,
+  BellRing
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -60,12 +67,35 @@ const rewardsMock = [
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
+  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
+  const [msgTitle, setMsgTitle] = useState("");
+  const [msgContent, setMsgContent] = useState("");
 
   const handleAction = (label: string) => {
     toast({
-      title: "Ação Administrativa",
-      description: `Iniciando interface de ${label.toLowerCase()}...`,
+      title: "Operação Concluída",
+      description: `Ação de ${label.toLowerCase()} processada com sucesso.`,
     });
+  };
+
+  const handleSendGlobalMessage = () => {
+    if (!msgTitle || !msgContent) {
+      toast({
+        variant: "destructive",
+        title: "Erro no Comunicado",
+        description: "Preencha o título e a mensagem para disparar o comunicado.",
+      });
+      return;
+    }
+
+    toast({
+      title: "Comunicado Global Enviado! 🚀",
+      description: "Push notification disparada para todos os operadores do sistema.",
+    });
+    
+    setIsMessageDialogOpen(false);
+    setMsgTitle("");
+    setMsgContent("");
   };
 
   return (
@@ -73,15 +103,58 @@ function AdminDashboardContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">Monitoramento <span className="text-primary">Estratégico</span></h1>
-          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações Connecta</p>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações</p>
         </div>
         <div className="flex gap-3">
           <Button onClick={() => handleAction("Exportar Arquivos")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
             <FileText className="w-4 h-4" /> Exportar Arquivos
           </Button>
-          <Button onClick={() => handleAction("Comunicado Global")} className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
-            <Megaphone className="w-4 h-4" /> Comunicado Global
-          </Button>
+
+          <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
+                <Megaphone className="w-4 h-4" /> Comunicado Global
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-card border-white/10 text-white">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-headline flex items-center gap-2">
+                  <BellRing className="w-6 h-6 text-primary" /> Disparo Global
+                </DialogTitle>
+                <DialogDescription className="text-muted-foreground">
+                  Esta mensagem será enviada como uma push notification para todos os Coordenadores e Líderes ativos.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Título do Alerta</Label>
+                  <Input 
+                    id="title" 
+                    placeholder="Ex: Nova Meta Global Batida!" 
+                    className="bg-secondary/50 border-white/5"
+                    value={msgTitle}
+                    onChange={(e) => setMsgTitle(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="content">Mensagem</Label>
+                  <Textarea 
+                    id="content" 
+                    placeholder="Escreva aqui as instruções ou comunicados importantes..." 
+                    className="bg-secondary/50 border-white/5 min-h-[120px]"
+                    value={msgContent}
+                    onChange={(e) => setMsgContent(e.target.value)}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setIsMessageDialogOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
+                <Button onClick={handleSendGlobalMessage} className="bg-primary hover:bg-primary/90 text-white gap-2 px-8">
+                  <Send className="w-4 h-4" /> DISPARAR AGORA
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
