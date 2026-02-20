@@ -31,12 +31,19 @@ export default function LoginPage() {
       return;
     }
 
-    // Redirecionamento automático baseado no e-mail conforme solicitado
+    // Persistência simulada do cargo para o Perfil
+    let role = "";
     if (email === "admin@connecta.com") {
+      role = "admin";
+      localStorage.setItem("user_role", "admin");
       router.push("/dashboard/admin");
     } else if (email === "coord@connecta.com") {
+      role = "coordinator";
+      localStorage.setItem("user_role", "coordinator");
       router.push("/dashboard/coordinator");
     } else if (email === "lider@connecta.com") {
+      role = "leader";
+      localStorage.setItem("user_role", "leader");
       router.push("/dashboard/leader");
     } else {
       setError("Usuário não reconhecido. Use os e-mails de teste: admin@, coord@ ou lider@.");

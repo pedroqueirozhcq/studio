@@ -1,7 +1,7 @@
 
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,19 +11,21 @@ import { Edit3, MapPin, ShieldCheck, Camera, User, Settings } from "lucide-react
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function ProfilePage() {
-  const pathname = usePathname();
-  
-  const isAdmin = pathname.includes("/admin");
-  const isCoord = pathname.includes("/coordinator");
-  const isLeader = pathname.includes("/leader");
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Busca o cargo salvo no localStorage durante o login simulado
+    const savedRole = localStorage.getItem("user_role");
+    setRole(savedRole);
+  }, []);
 
   const getRoleInfo = () => {
-    if (isAdmin) return { label: "Administrador Master", icon: ShieldCheck, color: "text-primary" };
-    if (isCoord) return { label: "Coordenador Tático", icon: Settings, color: "text-accent" };
+    if (role === "admin") return { label: "Administrador Master", icon: ShieldCheck, color: "text-primary" };
+    if (role === "coordinator") return { label: "Coordenador Tático", icon: Settings, color: "text-accent" };
     return { label: "Líder Operacional", icon: User, color: "text-blue-400" };
   };
 
-  const role = getRoleInfo();
+  const roleInfo = getRoleInfo();
   const userImage = PlaceHolderImages.find(img => img.id === "user-avatar")?.imageUrl;
 
   return (
@@ -42,11 +44,13 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex-1 text-center md:text-left">
-          <h1 className="text-3xl font-headline text-white mb-1">Carlos Eduardo Nóbrega</h1>
+          <h1 className="text-3xl font-headline text-white mb-1">
+            {role === 'admin' ? 'Carlos Admin' : role === 'coordinator' ? 'Roberto Coordenador' : 'Ana Líder'}
+          </h1>
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 mt-3">
-            <div className={`flex items-center gap-1.5 font-black uppercase text-[10px] tracking-[0.2em] ${role.color}`}>
-              <role.icon className="w-4 h-4" />
-              {role.label}
+            <div className={`flex items-center gap-1.5 font-black uppercase text-[10px] tracking-[0.2em] ${roleInfo.color}`}>
+              <roleInfo.icon className="w-4 h-4" />
+              {roleInfo.label}
             </div>
             <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest opacity-60">
               <MapPin className="w-3.5 h-3.5" />
@@ -54,7 +58,7 @@ export default function ProfilePage() {
             </div>
           </div>
           <p className="text-muted-foreground mt-4 text-sm leading-relaxed max-w-lg">
-            Responsável pela gestão estratégica e operacional do sistema CONNECTA. 
+            Responsável pela gestão {role === 'admin' ? 'estratégica' : role === 'coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA. 
             Focado em alta performance e entrega de resultados consistentes.
           </p>
         </div>
@@ -72,20 +76,12 @@ export default function ProfilePage() {
         <CardContent className="p-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Nome Completo</Label>
-              <Input defaultValue="Carlos Eduardo Nóbrega" readOnly className="bg-secondary/40 border-none h-12" />
-            </div>
-            <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Cargo Vinculado</Label>
-              <Input defaultValue={role.label} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white" />
+              <Input value={roleInfo.label} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white" />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">E-mail Corporativo</Label>
-              <Input defaultValue="carlos.nobrega@connecta.gov" readOnly className="bg-secondary/40 border-none h-12" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Nível de Acesso</Label>
-              <Input defaultValue={isAdmin ? "Nível 5 (Master)" : isCoord ? "Nível 3 (Tático)" : "Nível 1 (Operacional)"} readOnly className="bg-secondary/40 border-none h-12" />
+              <Input value={`${role || 'user'}@connecta.com`} readOnly className="bg-secondary/40 border-none h-12" />
             </div>
           </div>
         </CardContent>

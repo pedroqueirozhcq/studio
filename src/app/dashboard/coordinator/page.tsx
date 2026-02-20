@@ -6,10 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox } from "lucide-react";
+import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle, MessageSquare } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const metrics = [
   { name: "Líderes Ativos", value: "24", icon: Users },
@@ -19,15 +22,15 @@ const metrics = [
 ];
 
 const leadersMock = [
-  { id: 1, name: "Roberto Junior", missions: 12, performance: 94 },
-  { id: 2, name: "Elena Gilbert", missions: 8, performance: 88 },
-  { id: 3, name: "Damon Salvatore", missions: 15, performance: 92 },
-  { id: 4, name: "Stefan Salvatore", missions: 6, performance: 75 },
+  { id: 1, name: "Roberto Junior", missions: 12, performance: 94, email: "roberto@connecta.com" },
+  { id: 2, name: "Elena Gilbert", missions: 8, performance: 88, email: "elena@connecta.com" },
+  { id: 3, name: "Damon Salvatore", missions: 15, performance: 92, email: "damon@connecta.com" },
+  { id: 4, name: "Stefan Salvatore", missions: 6, performance: 75, email: "stefan@connecta.com" },
 ];
 
 const missionsFromAdmin = [
-  { id: "ADM-99", title: "Implementação LGPD Setor 01", priority: "🔴 Alta", deadline: "48h", status: "Em Leitura" },
-  { id: "ADM-102", title: "Otimização de Custos Q3", priority: "🟡 Média", deadline: "120h", status: "Andamento" },
+  { id: "ADM-99", title: "Implementação LGPD Setor 01", priority: "🔴 Alta", deadline: "48h", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados." },
+  { id: "ADM-102", title: "Otimização de Custos Q3", priority: "🟡 Média", deadline: "120h", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%." },
 ];
 
 const leaderDeliveries = [
@@ -39,6 +42,7 @@ function CoordinatorDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
   const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [message, setMessage] = useState("");
 
   const handleRate = (missionId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [missionId]: rating }));
@@ -46,6 +50,15 @@ function CoordinatorDashboardContent() {
       title: "Entrega Avaliada! ⭐",
       description: `Você atribuiu ${rating} estrelas para esta entrega. O líder foi notificado.`,
     });
+  };
+
+  const handleSendMessage = (leaderName: string) => {
+    if (!message) return;
+    toast({
+      title: `Mensagem para ${leaderName}`,
+      description: "Mensagem enviada via canal direto corporativo.",
+    });
+    setMessage("");
   };
 
   return (
@@ -107,24 +120,75 @@ function CoordinatorDashboardContent() {
             </h2>
           </div>
           <Card className="bg-card border-none p-6">
-            <div className="space-y-6">
+            <div className="space-y-4">
               {leadersMock.map((leader) => (
-                <div key={leader.id} className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl border border-white/5">
+                <div key={leader.id} className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl border border-white/5 hover:bg-white/5 transition-colors">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold">
-                      {leader.name.split(' ').map(n => n[0]).join('')}
-                    </div>
+                    <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-primary/20">
+                      <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                         {leader.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
                     <div>
                       <h4 className="text-white font-bold">{leader.name}</h4>
-                      <p className="text-xs text-muted-foreground uppercase tracking-widest">{leader.missions} Missões Concluídas</p>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{leader.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-6">
-                    <div className="text-right">
-                      <div className="text-xs font-bold text-muted-foreground uppercase">Eficiência</div>
+                    <div className="text-right hidden sm:block">
+                      <div className="text-[9px] font-black text-muted-foreground uppercase">Eficiência</div>
                       <div className="text-accent font-black">{leader.performance}%</div>
                     </div>
-                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5">Dossiê Completo</Button>
+                    
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 gap-2">
+                          <UserCircle className="w-4 h-4" /> Ver Perfil
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="bg-card border-white/10 text-white sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarFallback>{leader.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                            </Avatar>
+                            <div className="text-left">
+                              <div className="text-lg font-headline">{leader.name}</div>
+                              <div className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Líder Operacional</div>
+                            </div>
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-6 py-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-secondary/50 p-4 rounded-xl border border-white/5">
+                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Missões</div>
+                              <div className="text-xl font-black text-white">{leader.missions}</div>
+                            </div>
+                            <div className="bg-secondary/50 p-4 rounded-xl border border-white/5">
+                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Sucesso</div>
+                              <div className="text-xl font-black text-accent">{leader.performance}%</div>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Mensagem Direta</label>
+                            <Textarea 
+                              placeholder="Digite aqui as orientações para o líder..." 
+                              className="bg-secondary border-white/5 min-h-[100px]"
+                              value={message}
+                              onChange={(e) => setMessage(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            onClick={() => handleSendMessage(leader.name)}
+                            className="w-full bg-primary hover:bg-primary/90 text-white font-black gap-2"
+                          >
+                            <Send className="w-4 h-4" /> MANDAR MENSAGEM
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </div>
               ))}
@@ -133,25 +197,34 @@ function CoordinatorDashboardContent() {
         </TabsContent>
 
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          {/* Missões Recebidas do ADMIN */}
+          {/* Missões Recebidas do ADMIN - Layout Melhorado */}
           <div className="space-y-4">
             <h2 className="text-xl font-headline text-white flex items-center gap-2">
               <Inbox className="w-5 h-5 text-primary" /> Missões Recebidas (Estratégico)
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               {missionsFromAdmin.map(m => (
-                <Card key={m.id} className="bg-secondary/30 border-primary/20 hover:border-primary/50 transition-colors">
-                  <CardContent className="p-5 flex justify-between items-center">
-                    <div className="space-y-1">
+                <Card key={m.id} className="bg-secondary/20 border-white/5 overflow-hidden group">
+                  <div className={`h-1 w-full ${m.priority.includes("🔴") ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                  <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start gap-6">
+                    <div className="space-y-3 flex-1">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="border-primary/50 text-primary font-mono text-[10px] uppercase">De: Admin</Badge>
-                        <span className="font-bold text-white">{m.title}</span>
+                        <Badge variant="outline" className="border-primary/50 text-primary font-mono text-[10px]">ADMIN_CMD</Badge>
+                        <h3 className="text-lg font-bold text-white">{m.title}</h3>
                       </div>
-                      <p className="text-xs text-muted-foreground">Prazo final: <span className="text-white">{m.deadline}</span></p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
+                      <div className="flex gap-4 items-center">
+                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                            <Clock className="w-3.5 h-3.5" /> Prazo: <span className="text-white ml-1">{m.deadline}</span>
+                         </div>
+                         <Badge className={m.priority.includes("🔴") ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"}>
+                            {m.priority}
+                         </Badge>
+                      </div>
                     </div>
-                    <Badge className={m.priority.includes("🔴") ? "bg-red-500/20 text-red-500" : "bg-yellow-500/20 text-yellow-500"}>
-                      {m.priority}
-                    </Badge>
+                    <Button className="bg-white/5 hover:bg-white/10 text-white text-xs font-bold uppercase tracking-widest px-6 h-11 border border-white/10">
+                      Confirmar Leitura
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
