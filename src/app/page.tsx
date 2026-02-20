@@ -1,118 +1,62 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Shield, Users, Target, Rocket } from "lucide-react";
+import { Rocket, ChevronRight } from "lucide-react";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [profile, setProfile] = useState("admin");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Simulated navigation based on profile selection
-    router.push(`/dashboard/${profile}`);
-  };
-
+export default function WelcomePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 mb-4 transform rotate-12 transition-transform hover:rotate-0">
-            <Rocket className="text-white w-10 h-10" />
-          </div>
-          <h1 className="text-4xl font-headline tracking-tighter text-white">
-            CONNECT<span className="text-primary">A</span>
-          </h1>
-          <p className="text-muted-foreground mt-2">Sistema de Gestão de Missões</p>
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background relative overflow-hidden">
+      {/* Elementos decorativos de fundo */}
+      <div className="absolute top-1/4 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px]" />
+      <div className="absolute bottom-1/4 -right-20 w-64 h-64 bg-accent/10 rounded-full blur-[100px]" />
+
+      <div className="z-10 flex flex-col items-center text-center max-w-2xl">
+        <div className="w-20 h-20 bg-primary rounded-3xl flex items-center justify-center shadow-2xl shadow-primary/20 mb-8 animate-bounce">
+          <Rocket className="text-white w-12 h-12" />
         </div>
 
-        <Card className="border-none bg-card shadow-2xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline text-white">Bem-vindo</CardTitle>
-            <CardDescription>Acesse sua conta para continuar</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="username">Usuário</Label>
-                <Input
-                  id="username"
-                  placeholder="Seu nome de usuário"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="bg-secondary border-none"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-secondary border-none"
-                  required
-                />
-              </div>
+        <h1 className="text-6xl md:text-7xl font-headline tracking-tighter text-white mb-4">
+          CONNECT<span className="text-primary">A</span>
+        </h1>
 
-              <div className="space-y-3">
-                <Label>Perfil de Acesso</Label>
-                <RadioGroup
-                  defaultValue="admin"
-                  onValueChange={setProfile}
-                  className="grid grid-cols-3 gap-2"
-                >
-                  <div>
-                    <RadioGroupItem value="admin" id="admin" className="peer sr-only" />
-                    <Label
-                      htmlFor="admin"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-transparent p-4 hover:bg-muted peer-data-[state=checked]:border-primary peer-data-[state=checked]:text-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                    >
-                      <Shield className="mb-2 h-5 w-5" />
-                      Admin
-                    </Label>
-                  </div>
-                  <div>
-                    <RadioGroupItem value="coordinator" id="coordinator" className="peer sr-only" />
-                    <Label
-                      htmlFor="coordinator"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-transparent p-4 hover:bg-muted peer-data-[state=checked]:border-primary peer-data-[state=checked]:text-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                    >
-                      <Users className="mb-2 h-5 w-5" />
-                      Coord
-                    </Label>
-                  </div>
-                  <div>
-                    <RadioGroupItem value="leader" id="leader" className="peer sr-only" />
-                    <Label
-                      htmlFor="leader"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-transparent p-4 hover:bg-muted peer-data-[state=checked]:border-primary peer-data-[state=checked]:text-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-all"
-                    >
-                      <Target className="mb-2 h-5 w-5" />
-                      Líder
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
+        <p className="text-xl md:text-2xl text-muted-foreground font-medium mb-12 max-w-md">
+          A plataforma definitiva para gestão estratégica de missões e equipes de alto impacto.
+        </p>
 
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-12 text-lg">
-                ENTRAR
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
+          <Button 
+            asChild
+            size="lg" 
+            className="bg-primary hover:bg-primary/90 text-white font-bold h-14 px-12 text-xl group"
+          >
+            <Link href="/login">
+              ENTRAR
+              <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </Button>
+        </div>
+
+        <div className="mt-20 grid grid-cols-3 gap-8 opacity-50">
+          <div className="text-center">
+            <div className="text-white font-bold text-xl tracking-tight">ADMIN</div>
+            <div className="text-xs text-muted-foreground uppercase">Gestão</div>
+          </div>
+          <div className="text-center">
+            <div className="text-white font-bold text-xl tracking-tight">COORD</div>
+            <div className="text-xs text-muted-foreground uppercase">Operação</div>
+          </div>
+          <div className="text-center">
+            <div className="text-white font-bold text-xl tracking-tight">LÍDER</div>
+            <div className="text-xs text-muted-foreground uppercase">Campo</div>
+          </div>
+        </div>
       </div>
+
+      <footer className="absolute bottom-8 text-muted-foreground text-sm font-medium">
+        © 2024 CONNECTA SYSTEM • Versão 2.0
+      </footer>
     </div>
   );
 }
