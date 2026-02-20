@@ -37,8 +37,9 @@ export default function WelcomePage() {
         </Button>
       </div>
 
-      <footer className="absolute bottom-10 text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.2em]">
-        © 2024 CONNECTA SYSTEM • SECURE ACCESS ONLY
+      <footer className="absolute bottom-10 text-center text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.2em] space-y-2">
+        <p>© 2024 CONNECTA SYSTEM • SECURE ACCESS ONLY</p>
+        <p className="text-primary/60 tracking-widest font-black">Desenvolvido por Pedro Queiroz</p>
       </footer>
     </div>
   );
