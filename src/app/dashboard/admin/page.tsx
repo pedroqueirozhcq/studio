@@ -21,6 +21,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { 
   Users, 
   Plus, 
   FileText,
@@ -31,7 +38,9 @@ import {
   MoreVertical,
   UserPlus,
   Send,
-  BellRing
+  BellRing,
+  Coins,
+  ShieldAlert
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -67,14 +76,21 @@ const rewardsMock = [
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
-  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
+  
+  // States para os modais
+  const [isMsgOpen, setIsMsgOpen] = useState(false);
+  const [isUserOpen, setIsUserOpen] = useState(false);
+  const [isMissionOpen, setIsMissionOpen] = useState(false);
+  const [isRewardOpen, setIsRewardOpen] = useState(false);
+  const [isBonusOpen, setIsBonusOpen] = useState(false);
+
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
 
   const handleAction = (label: string) => {
     toast({
-      title: "Operação Concluída",
-      description: `Ação de ${label.toLowerCase()} processada com sucesso.`,
+      title: "Exportação Iniciada",
+      description: `O arquivo de ${label.toLowerCase()} está sendo gerado.`,
     });
   };
 
@@ -87,15 +103,33 @@ function AdminDashboardContent() {
       });
       return;
     }
-
     toast({
       title: "Comunicado Global Enviado! 🚀",
       description: "Push notification disparada para todos os operadores do sistema.",
     });
-    
-    setIsMessageDialogOpen(false);
+    setIsMsgOpen(false);
     setMsgTitle("");
     setMsgContent("");
+  };
+
+  const handleCreateUser = () => {
+    toast({ title: "Usuário Criado", description: "O novo usuário foi adicionado à base Connecta." });
+    setIsUserOpen(false);
+  };
+
+  const handleCreateMission = () => {
+    toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada no semáforo." });
+    setIsMissionOpen(false);
+  };
+
+  const handleCreateReward = () => {
+    toast({ title: "Item Adicionado", description: "O novo benefício foi incluído no catálogo da loja." });
+    setIsRewardOpen(false);
+  };
+
+  const handleSendBonus = () => {
+    toast({ title: "Bonificação Concluída", description: "As moedas (₵) foram creditadas nas carteiras da equipe." });
+    setIsBonusOpen(false);
   };
 
   return (
@@ -106,11 +140,11 @@ function AdminDashboardContent() {
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações</p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={() => handleAction("Exportar Arquivos")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
+          <Button onClick={() => handleAction("Relatório Geral")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
             <FileText className="w-4 h-4" /> Exportar Arquivos
           </Button>
 
-          <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+          <Dialog open={isMsgOpen} onOpenChange={setIsMsgOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
                 <Megaphone className="w-4 h-4" /> Comunicado Global
@@ -148,7 +182,7 @@ function AdminDashboardContent() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="ghost" onClick={() => setIsMessageDialogOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
+                <Button variant="ghost" onClick={() => setIsMsgOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
                 <Button onClick={handleSendGlobalMessage} className="bg-primary hover:bg-primary/90 text-white gap-2 px-8">
                   <Send className="w-4 h-4" /> DISPARAR AGORA
                 </Button>
@@ -235,9 +269,48 @@ function AdminDashboardContent() {
         <TabsContent value="users" className="space-y-4 m-0 outline-none">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-headline text-white">Base de Usuários Connecta</h2>
-            <Button onClick={() => handleAction("Novo Usuário")} className="bg-secondary hover:bg-secondary/80 text-white gap-2 h-11">
-              <UserPlus className="w-4 h-4 text-primary" /> Adicionar Novo Usuário
-            </Button>
+            <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-secondary hover:bg-secondary/80 text-white gap-2 h-11">
+                  <UserPlus className="w-4 h-4 text-primary" /> Adicionar Novo Usuário
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-card border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle>Cadastro de Operador</DialogTitle>
+                  <DialogDescription>Insira os dados do novo integrante do sistema.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Nome Completo</Label>
+                      <Input placeholder="Nome..." className="bg-secondary/50 border-white/5" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>E-mail Corporativo</Label>
+                      <Input placeholder="email@connecta.com" className="bg-secondary/50 border-white/5" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Cargo / Nível</Label>
+                    <Select defaultValue="leader">
+                      <SelectTrigger className="bg-secondary/50 border-white/5">
+                        <SelectValue placeholder="Selecione o cargo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="leader">Líder Operacional</SelectItem>
+                        <SelectItem value="coordinator">Coordenador Tático</SelectItem>
+                        <SelectItem value="admin">Administrador Master</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
+                  <Button onClick={handleCreateUser} className="bg-primary">Criar Usuário</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
           <Card className="bg-card border-none overflow-hidden">
             <Table>
@@ -280,9 +353,52 @@ function AdminDashboardContent() {
         <TabsContent value="missions" className="space-y-4 m-0 outline-none">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-headline text-white">Semáforo de Operações</h2>
-            <Button onClick={() => handleAction("Nova Missão")} className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4" /> Lançar Nova Missão
-            </Button>
+            <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
+                  <Plus className="w-4 h-4" /> Lançar Nova Missão
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-card border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle>Nova Missão Estratégica</DialogTitle>
+                  <DialogDescription>Defina as diretrizes da operação.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Título da Missão</Label>
+                    <Input placeholder="Ex: Auditoria Interna" className="bg-secondary/50" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Urgência</Label>
+                      <Select defaultValue="red">
+                        <SelectTrigger className="bg-secondary/50">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="red">Crítica (🔴 48h)</SelectItem>
+                          <SelectItem value="yellow">Média (🟡 120h)</SelectItem>
+                          <SelectItem value="green">Normal (🟢 168h)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Recompensa (₵)</Label>
+                      <Input type="number" placeholder="500" className="bg-secondary/50" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Descrição / Instruções</Label>
+                    <Textarea placeholder="Detalhes da missão..." className="bg-secondary/50" />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button>
+                  <Button onClick={handleCreateMission} className="bg-primary">Publicar Missão</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
           <Card className="bg-card border-none p-0 overflow-hidden">
             <Table>
@@ -327,12 +443,82 @@ function AdminDashboardContent() {
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-headline text-white">Catálogo de Benefícios</h2>
             <div className="flex gap-2">
-              <Button onClick={() => handleAction("Nova Recompensa")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11">
-                <Plus className="w-4 h-4" /> Novo Item
-              </Button>
-              <Button onClick={() => handleAction("Enviar Recompensa")} className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
-                <Send className="w-4 h-4" /> Bonificar Equipe
-              </Button>
+              <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11">
+                    <Plus className="w-4 h-4" /> Novo Item
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Novo Item de Recompensa</DialogTitle>
+                    <DialogDescription>Adicione um benefício ao ecossistema.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Nome do Item</Label>
+                      <Input placeholder="Ex: Monitor Gamer" className="bg-secondary/50 border-white/5" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Custo (₵)</Label>
+                        <Input type="number" placeholder="2500" className="bg-secondary/50 border-white/5" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Estoque Inicial</Label>
+                        <Input type="number" placeholder="10" className="bg-secondary/50 border-white/5" />
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button>
+                    <Button onClick={handleCreateReward} className="bg-primary">Adicionar ao Catálogo</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={isBonusOpen} onOpenChange={setIsBonusOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
+                    <Send className="w-4 h-4" /> Bonificar Equipe
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <Coins className="w-6 h-6 text-accent" /> Bônus de Performance
+                    </DialogTitle>
+                    <DialogDescription>Envie moedas para toda a equipe ou grupos específicos.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Valor do Bônus (₵)</Label>
+                      <Input type="number" placeholder="1000" className="bg-secondary/50 border-white/5" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Destinatários</Label>
+                      <Select defaultValue="all">
+                        <SelectTrigger className="bg-secondary/50 border-white/5">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos os Operadores</SelectItem>
+                          <SelectItem value="leaders">Somente Líderes</SelectItem>
+                          <SelectItem value="coordinators">Somente Coordenadores</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Motivo da Bonificação</Label>
+                      <Textarea placeholder="Ex: Superação da Meta Trimestral" className="bg-secondary/50 border-white/5" />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsBonusOpen(false)}>Cancelar</Button>
+                    <Button onClick={handleSendBonus} className="bg-accent text-black font-bold">Enviar Moedas</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
           <Card className="bg-card border-none overflow-hidden">
