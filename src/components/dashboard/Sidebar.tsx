@@ -37,7 +37,7 @@ export default function DashboardSidebar() {
   const getNavItems = () => {
     if (isAdmin) {
       return [
-        { name: "Estratégico (BI)", href: "/dashboard/admin", icon: BarChart3 },
+        { name: "Painel Estratégico", href: "/dashboard/admin", icon: BarChart3 },
         { name: "Gestão Usuários", href: "/dashboard/admin", icon: Users },
         { name: "Gestão Missões", href: "/dashboard/admin", icon: ClipboardList },
         { name: "Ranking Global", href: "/dashboard/admin", icon: Trophy },
@@ -45,14 +45,14 @@ export default function DashboardSidebar() {
     }
     if (isCoord) {
       return [
-        { name: "Tático", href: "/dashboard/coordinator", icon: BarChart3 },
+        { name: "Painel Tático", href: "/dashboard/coordinator", icon: BarChart3 },
         { name: "Minha Equipe", href: "/dashboard/coordinator", icon: Users },
         { name: "Missões Equipe", href: "/dashboard/coordinator", icon: ClipboardList },
         { name: "Ranking Equipe", href: "/dashboard/coordinator", icon: Trophy },
       ];
     }
     return [
-      { name: "Operacional", href: "/dashboard/leader", icon: Target },
+      { name: "Modo Operacional", href: "/dashboard/leader", icon: Target },
       { name: "Minhas Missões", href: "/dashboard/leader", icon: ClipboardList },
       { name: "Ranking Geral", href: "/dashboard/leader", icon: Trophy },
     ];
@@ -67,21 +67,21 @@ export default function DashboardSidebar() {
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
             <Rocket className="text-white w-5 h-5" />
           </div>
-          <span className="font-headline text-xl text-white">CONNECTA</span>
+          <span className="font-headline text-xl text-white tracking-tighter">CONNECTA</span>
         </Link>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navegação</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Navegação Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.name}>
                   <SidebarMenuButton asChild isActive={pathname === item.href}>
-                    <Link href={item.href}>
-                      <item.icon className={pathname === item.href ? "text-primary" : ""} />
-                      <span>{item.name}</span>
+                    <Link href={item.href} className="gap-3 py-6">
+                      <item.icon className={pathname === item.href ? "text-primary" : "text-muted-foreground"} />
+                      <span className="font-medium">{item.name}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -91,23 +91,23 @@ export default function DashboardSidebar() {
         </SidebarGroup>
 
         {!isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Economia & Prêmios</SidebarGroupLabel>
+          <SidebarGroup className="mt-4">
+            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Economia & Prêmios</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/store"}>
-                    <Link href="/dashboard/store">
-                      <ShoppingBag className={pathname === "/dashboard/store" ? "text-primary" : ""} />
+                    <Link href="/dashboard/store" className="gap-3 py-6">
+                      <ShoppingBag className={pathname === "/dashboard/store" ? "text-primary" : "text-muted-foreground"} />
                       <span>Loja de Prêmios</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/chest"}>
-                    <Link href="/dashboard/chest">
-                      <Box className={pathname === "/dashboard/chest" ? "text-primary" : ""} />
-                      <span>Meu Baú</span>
+                    <Link href="/dashboard/chest" className="gap-3 py-6">
+                      <Box className={pathname === "/dashboard/chest" ? "text-primary" : "text-muted-foreground"} />
+                      <span>Meu Baú Digital</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -116,14 +116,14 @@ export default function DashboardSidebar() {
           </SidebarGroup>
         )}
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Conta</SidebarGroupLabel>
+        <SidebarGroup className="mt-4">
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Conta & Ajustes</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname === "/dashboard/profile"}>
-                  <Link href="/dashboard/profile">
-                    <UserCircle className={pathname === "/dashboard/profile" ? "text-primary" : ""} />
+                  <Link href="/dashboard/profile" className="gap-3 py-6">
+                    <UserCircle className={pathname === "/dashboard/profile" ? "text-primary" : "text-muted-foreground"} />
                     <span>Meu Perfil</span>
                   </Link>
                 </SidebarMenuButton>
@@ -133,13 +133,13 @@ export default function DashboardSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-border">
+      <SidebarFooter className="p-4 border-t border-border bg-black/20">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="text-destructive hover:text-destructive hover:bg-destructive/10" asChild>
+            <SidebarMenuButton className="text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors" asChild>
               <Link href="/">
-                <LogOut />
-                <span>Sair do Sistema</span>
+                <LogOut className="w-4 h-4" />
+                <span className="font-bold">Sair do Sistema</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
