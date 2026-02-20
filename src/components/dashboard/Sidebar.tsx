@@ -26,21 +26,23 @@ import {
   Trophy
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get("tab");
+
   const isAdmin = pathname.includes("/admin");
   const isCoord = pathname.includes("/coordinator");
-  const isLeader = pathname.includes("/leader");
 
   const getNavItems = () => {
     if (isAdmin) {
       return [
-        { name: "Painel Estratégico", href: "/dashboard/admin", icon: BarChart3 },
-        { name: "Gestão Usuários", href: "/dashboard/admin", icon: Users },
-        { name: "Gestão Missões", href: "/dashboard/admin", icon: ClipboardList },
-        { name: "Ranking Global", href: "/dashboard/admin", icon: Trophy },
+        { name: "Painel Estratégico", href: "/dashboard/admin?tab=bi", icon: BarChart3, tab: "bi" },
+        { name: "Gestão Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
+        { name: "Gestão Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Ranking Global", href: "/dashboard/admin?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }
     if (isCoord) {
@@ -76,16 +78,22 @@ export default function DashboardSidebar() {
           <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Navegação Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton asChild isActive={pathname === item.href}>
-                    <Link href={item.href} className="gap-3 py-6">
-                      <item.icon className={pathname === item.href ? "text-primary" : "text-muted-foreground"} />
-                      <span className="font-medium">{item.name}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {navItems.map((item) => {
+                const isActive = isAdmin 
+                  ? currentTab === item.tab || (!currentTab && item.tab === "bi")
+                  : pathname === item.href;
+
+                return (
+                  <SidebarMenuItem key={item.name}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link href={item.href} className="gap-3 py-6">
+                        <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
+                        <span className="font-medium">{item.name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

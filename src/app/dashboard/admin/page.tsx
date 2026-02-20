@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,7 +24,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 
-// MOCK DATA - BI
+// MOCK DATA
 const dataBI = [
   { name: 'Jan', missoes: 400, moedas: 2400 },
   { name: 'Fev', missoes: 300, moedas: 1398 },
@@ -32,7 +33,6 @@ const dataBI = [
   { name: 'Mai', missoes: 489, moedas: 4800 },
 ];
 
-// MOCK DATA - USUÁRIOS
 const usersMock = [
   { id: 1, name: "Carlos Admin", email: "admin@connecta.com", role: "Admin", status: "Ativo" },
   { id: 2, name: "Roberto Coordenador", email: "coord@connecta.com", role: "Coordenador", status: "Ativo" },
@@ -40,21 +40,26 @@ const usersMock = [
   { id: 4, name: "Marcos Silva", email: "marcos@connecta.com", role: "Líder", status: "Pendente" },
 ];
 
-// MOCK DATA - MISSÕES
 const missionsMock = [
   { id: "M-001", title: "Expansão Regional Norte", urgency: "🔴 48h", status: "Em Aberto", reward: 5000 },
   { id: "M-002", title: "Auditoria S02", urgency: "🟡 120h", status: "Andamento", reward: 2500 },
   { id: "M-003", title: "Treinamento Líderes", urgency: "🟢 168h", status: "Concluído", reward: 1000 },
 ];
 
-export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState("bi");
+function AdminDashboardContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const currentTab = searchParams.get("tab") || "bi";
 
   const handleAction = (label: string) => {
     toast({
       title: "Ação Admin",
       description: `Iniciando interface de ${label.toLowerCase()}...`,
     });
+  };
+
+  const onTabChange = (value: string) => {
+    router.push(`/dashboard/admin?tab=${value}`);
   };
 
   return (
@@ -74,7 +79,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <Tabs defaultValue="bi" className="w-full space-y-6" onValueChange={setActiveTab}>
+      <Tabs value={currentTab} className="w-full space-y-6" onValueChange={onTabChange}>
         <TabsList className="bg-secondary/50 p-1 border border-white/5 rounded-xl w-full md:w-auto">
           <TabsTrigger value="bi" className="data-[state=active]:bg-primary data-[state=active]:text-white flex gap-2">
             <BarChart3 className="w-4 h-4" /> BI Global
@@ -90,7 +95,6 @@ export default function AdminDashboard() {
           </TabsTrigger>
         </TabsList>
 
-        {/* --- TAB: BI GLOBAL --- */}
         <TabsContent value="bi" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <MetricCard title="Liquidez Total" value="₵ 1.25M" change="+14%" color="text-accent" icon={TrendingUp} />
@@ -144,7 +148,6 @@ export default function AdminDashboard() {
           </div>
         </TabsContent>
 
-        {/* --- TAB: CADASTRO USUÁRIOS --- */}
         <TabsContent value="users" className="space-y-4">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-headline text-white">Base de Usuários Connecta</h2>
@@ -190,7 +193,6 @@ export default function AdminDashboard() {
           </Card>
         </TabsContent>
 
-        {/* --- TAB: GESTÃO MISSÕES --- */}
         <TabsContent value="missions" className="space-y-4">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-headline text-white">Semáforo Inteligente de Missões</h2>
@@ -237,7 +239,6 @@ export default function AdminDashboard() {
           </Card>
         </TabsContent>
 
-        {/* --- TAB: RANKING GLOBAL --- */}
         <TabsContent value="ranking" className="space-y-4">
           <Card className="bg-card border-none">
             <CardHeader>
@@ -293,5 +294,13 @@ function MetricCard({ title, value, change, color, icon: Icon }: any) {
         </p>
       </CardContent>
     </Card>
+  );
+}
+
+export default function AdminDashboard() {
+  return (
+    <Suspense fallback={<div className="p-6 text-white">Carregando painel...</div>}>
+      <AdminDashboardContent />
+    </Suspense>
   );
 }
