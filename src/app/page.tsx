@@ -9,53 +9,36 @@ export default function WelcomePage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background relative overflow-hidden">
       {/* Elementos decorativos de fundo */}
-      <div className="absolute top-1/4 -left-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-1/4 -right-20 w-64 h-64 bg-accent/10 rounded-full blur-[100px]" />
-
-      <div className="z-10 flex flex-col items-center text-center max-w-2xl">
-        <div className="w-20 h-20 bg-primary rounded-3xl flex items-center justify-center shadow-2xl shadow-primary/20 mb-8 animate-bounce">
-          <Rocket className="text-white w-12 h-12" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+      
+      <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
+        <div className="w-24 h-24 bg-secondary border border-primary/20 rounded-[2rem] flex items-center justify-center shadow-2xl shadow-primary/10 mb-2 transform hover:rotate-12 transition-transform duration-500">
+          <Rocket className="text-primary w-12 h-12" />
         </div>
 
-        <h1 className="text-6xl md:text-7xl font-headline tracking-tighter text-white mb-4">
-          CONNECT<span className="text-primary">A</span>
-        </h1>
-
-        <p className="text-xl md:text-2xl text-muted-foreground font-medium mb-12 max-w-md">
-          A plataforma definitiva para gestão estratégica de missões e equipes de alto impacto.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
-          <Button 
-            asChild
-            size="lg" 
-            className="bg-primary hover:bg-primary/90 text-white font-bold h-14 px-12 text-xl group"
-          >
-            <Link href="/login">
-              ENTRAR
-              <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Button>
+        <div className="space-y-2">
+          <h1 className="text-7xl md:text-8xl font-headline tracking-tighter text-white">
+            CONNECT<span className="text-primary">A</span>
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed">
+            Gestão estratégica de missões e equipes de alto impacto.
+          </p>
         </div>
 
-        <div className="mt-20 grid grid-cols-3 gap-8 opacity-50">
-          <div className="text-center">
-            <div className="text-white font-bold text-xl tracking-tight">ADMIN</div>
-            <div className="text-xs text-muted-foreground uppercase">Gestão</div>
-          </div>
-          <div className="text-center">
-            <div className="text-white font-bold text-xl tracking-tight">COORD</div>
-            <div className="text-xs text-muted-foreground uppercase">Operação</div>
-          </div>
-          <div className="text-center">
-            <div className="text-white font-bold text-xl tracking-tight">LÍDER</div>
-            <div className="text-xs text-muted-foreground uppercase">Campo</div>
-          </div>
-        </div>
+        <Button 
+          asChild
+          size="lg" 
+          className="bg-primary hover:bg-primary/90 text-white font-bold h-16 px-16 text-2xl group rounded-2xl shadow-xl shadow-primary/20 active:scale-95 transition-all"
+        >
+          <Link href="/login">
+            ENTRAR
+            <ChevronRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </Button>
       </div>
 
-      <footer className="absolute bottom-8 text-muted-foreground text-sm font-medium">
-        © 2024 CONNECTA SYSTEM • Versão 2.0
+      <footer className="absolute bottom-10 text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.2em]">
+        © 2024 CONNECTA SYSTEM • SECURE ACCESS ONLY
       </footer>
     </div>
   );
