@@ -7,50 +7,52 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Edit3, MapPin, ShieldCheck, Camera, User, Settings, Mail, Phone, Save, X } from "lucide-react";
+import { Edit3, MapPin, ShieldCheck, Camera, User, Settings, Mail, Phone, Save, X, Loader2 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { toast } from "@/hooks/use-toast";
+import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 export default function ProfilePage() {
-  const [role, setRole] = useState<string | null>(null);
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
   
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "userProfiles", user.uid);
+  }, [db, user]);
+
+  const { data: profile, isLoading: isProfileLoading } = useDoc(userDocRef);
+
   const [formData, setFormData] = useState({
-    name: "",
-    roleLabel: "",
+    fullName: "",
+    jobTitle: "",
     email: "",
-    phone: "+55 (11) 98765-4321"
+    phone: ""
   });
 
   useEffect(() => {
-    const savedRole = localStorage.getItem("user_role");
-    setRole(savedRole);
-
-    const initialName = savedRole === 'admin' ? 'Carlos Admin' : savedRole === 'coordinator' ? 'Roberto Coordenador' : 'Ana Líder';
-    const initialRoleLabel = savedRole === 'admin' ? 'Administrador Master' : savedRole === 'coordinator' ? 'Coordenador Tático' : 'Líder Operacional';
-    
-    setFormData({
-      name: initialName,
-      roleLabel: initialRoleLabel,
-      email: `${savedRole || 'user'}@connecta.com`,
-      phone: "+55 (11) 98765-4321"
-    });
-  }, []);
-
-  const getRoleInfo = () => {
-    if (role === "admin") return { icon: ShieldCheck, color: "text-primary" };
-    if (role === "coordinator") return { icon: Settings, color: "text-accent" };
-    return { icon: User, color: "text-blue-400" };
-  };
-
-  const roleInfo = getRoleInfo();
-  const userImage = PlaceHolderImages.find(img => img.id === "user-avatar")?.imageUrl;
+    if (profile) {
+      setFormData({
+        fullName: profile.fullName || "",
+        jobTitle: profile.jobTitle || "",
+        email: profile.email || user?.email || "",
+        phone: profile.phone || "+55 (11) 98765-4321"
+      });
+    }
+  }, [profile, user]);
 
   const handleToggleEdit = () => {
-    if (isEditing) {
+    if (isEditing && userDocRef) {
+      setDocumentNonBlocking(userDocRef, {
+        ...formData,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      
       toast({
         title: "Perfil Atualizado!",
-        description: "Suas informações foram salvas com sucesso.",
+        description: "Suas informações foram salvas na nuvem.",
       });
     }
     setIsEditing(!isEditing);
@@ -63,6 +65,18 @@ export default function ProfilePage() {
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  if (isUserLoading || isProfileLoading) {
+    return <div className="p-6 text-white animate-pulse">Carregando Perfil...</div>;
+  }
+
+  const roleInfo = profile?.profileType === "Admin" 
+    ? { icon: ShieldCheck, color: "text-primary", label: "Administrador Master" }
+    : profile?.profileType === "Coordinator" 
+    ? { icon: Settings, color: "text-accent", label: "Coordenador Tático" }
+    : { icon: User, color: "text-blue-400", label: "Líder Operacional" };
+
+  const userImage = profile?.profilePictureUrl || PlaceHolderImages.find(img => img.id === "user-avatar")?.imageUrl;
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
@@ -81,12 +95,12 @@ export default function ProfilePage() {
 
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-headline text-white mb-1">
-            {formData.name}
+            {formData.fullName || user?.displayName || "Usuário"}
           </h1>
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 mt-3">
             <div className={`flex items-center gap-1.5 font-black uppercase text-[10px] tracking-[0.2em] ${roleInfo.color}`}>
               <roleInfo.icon className="w-4 h-4" />
-              {formData.roleLabel}
+              {roleInfo.label}
             </div>
             <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest opacity-60">
               <MapPin className="w-3.5 h-3.5" />
@@ -94,7 +108,7 @@ export default function ProfilePage() {
             </div>
           </div>
           <p className="text-muted-foreground mt-4 text-sm leading-relaxed max-w-lg">
-            Responsável pela gestão {role === 'admin' ? 'estratégica' : role === 'coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA.
+            Responsável pela gestão {profile?.profileType === 'Admin' ? 'estratégica' : profile?.profileType === 'Coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA.
           </p>
         </div>
       </div>
@@ -139,8 +153,8 @@ export default function ProfilePage() {
                 <User className="w-3 h-3" /> Nome Completo
               </Label>
               <Input 
-                value={formData.name} 
-                onChange={(e) => handleChange('name', e.target.value)}
+                value={formData.fullName} 
+                onChange={(e) => handleChange('fullName', e.target.value)}
                 readOnly={!isEditing} 
                 className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
               />
@@ -150,8 +164,8 @@ export default function ProfilePage() {
                 <ShieldCheck className="w-3 h-3" /> Cargo / Nível
               </Label>
               <Input 
-                value={formData.roleLabel} 
-                onChange={(e) => handleChange('roleLabel', e.target.value)}
+                value={formData.jobTitle} 
+                onChange={(e) => handleChange('jobTitle', e.target.value)}
                 readOnly={!isEditing} 
                 className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
               />

@@ -1,59 +1,59 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Rocket, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth, useUser } from "@/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      // Logic for redirection based on role would go here in a real app
+      // For now, we'll let the handleLogin handle the first redirect
+    }
+  }, [user, isUserLoading]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
-    // Simulação de delay de rede para feedback visual
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    if (password !== "123") {
-      setError("Senha incorreta. O sistema utiliza '123' para testes.");
-      setIsLoading(false);
-      return;
-    }
-
-    // Persistência simulada do cargo para o Perfil
-    let role = "";
-    if (email === "admin@connecta.com") {
-      role = "admin";
-      localStorage.setItem("user_role", "admin");
-      router.push("/dashboard/admin");
-    } else if (email === "coord@connecta.com") {
-      role = "coordinator";
-      localStorage.setItem("user_role", "coordinator");
-      router.push("/dashboard/coordinator");
-    } else if (email === "lider@connecta.com") {
-      role = "leader";
-      localStorage.setItem("user_role", "leader");
-      router.push("/dashboard/leader");
-    } else {
-      setError("Usuário não reconhecido. Use os e-mails de teste: admin@, coord@ ou lider@.");
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Determine simulated role for navigation logic (in production this comes from Firestore/Claims)
+      let role = "leader";
+      if (email.includes("admin")) role = "admin";
+      else if (email.includes("coord")) role = "coordinator";
+      
+      localStorage.setItem("user_role", role);
+      toast({ title: "Bem-vindo!", description: "Autenticação realizada com sucesso." });
+      router.push(`/dashboard/${role}`);
+    } catch (err: any) {
+      setError("Falha na autenticação. Verifique seu e-mail e senha.");
       setIsLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background relative overflow-hidden">
-      {/* Background Decor */}
       <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-30" />
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
@@ -128,11 +128,6 @@ export default function LoginPage() {
             </div>
           </CardContent>
         </Card>
-
-        <div className="mt-8 flex justify-center gap-6 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-          <span className="hover:text-primary transition-colors cursor-pointer">Suporte</span>
-          <span className="hover:text-primary transition-colors cursor-pointer">Segurança</span>
-        </div>
       </div>
     </div>
   );
