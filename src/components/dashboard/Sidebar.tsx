@@ -23,7 +23,8 @@ import {
   Rocket,
   ShoppingBag,
   Box,
-  Trophy
+  Trophy,
+  Gift
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -42,6 +43,7 @@ export default function DashboardSidebar() {
         { name: "Painel Estratégico", href: "/dashboard/admin?tab=bi", icon: BarChart3, tab: "bi" },
         { name: "Gestão Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
         { name: "Gestão Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Gestão Recompensas", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
         { name: "Ranking Global", href: "/dashboard/admin?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }

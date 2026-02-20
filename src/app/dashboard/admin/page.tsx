@@ -19,7 +19,9 @@ import {
   AlertCircle,
   MoreVertical,
   Trash2,
-  Edit
+  Edit,
+  Gift,
+  Send
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -44,6 +46,12 @@ const missionsMock = [
   { id: "M-001", title: "Expansão Regional Norte", urgency: "🔴 48h", status: "Em Aberto", reward: 5000 },
   { id: "M-002", title: "Auditoria S02", urgency: "🟡 120h", status: "Andamento", reward: 2500 },
   { id: "M-003", title: "Treinamento Líderes", urgency: "🟢 168h", status: "Concluído", reward: 1000 },
+];
+
+const rewardsMock = [
+  { id: 1, name: "Voucher Coffee Break", cost: 500, stock: 50, type: "Experiência" },
+  { id: 2, name: "Almoço VIP", cost: 1500, stock: 20, type: "Experiência" },
+  { id: 3, name: "Gift Card Connecta", cost: 5000, stock: 10, type: "Financeiro" },
 ];
 
 function AdminDashboardContent() {
@@ -80,7 +88,7 @@ function AdminDashboardContent() {
       </div>
 
       <Tabs value={currentTab} className="w-full space-y-6" onValueChange={onTabChange}>
-        <TabsList className="bg-secondary/50 p-1 border border-white/5 rounded-xl w-full md:w-auto">
+        <TabsList className="bg-secondary/50 p-1 border border-white/5 rounded-xl w-full flex flex-wrap h-auto md:w-fit">
           <TabsTrigger value="bi" className="data-[state=active]:bg-primary data-[state=active]:text-white flex gap-2">
             <BarChart3 className="w-4 h-4" /> BI Global
           </TabsTrigger>
@@ -89,6 +97,9 @@ function AdminDashboardContent() {
           </TabsTrigger>
           <TabsTrigger value="missions" className="data-[state=active]:bg-primary data-[state=active]:text-white flex gap-2">
             <Target className="w-4 h-4" /> Gestão Missões
+          </TabsTrigger>
+          <TabsTrigger value="rewards" className="data-[state=active]:bg-primary data-[state=active]:text-white flex gap-2">
+            <Gift className="w-4 h-4" /> Recompensas
           </TabsTrigger>
           <TabsTrigger value="ranking" className="data-[state=active]:bg-primary data-[state=active]:text-white flex gap-2">
             <TrendingUp className="w-4 h-4" /> Ranking
@@ -231,6 +242,50 @@ function AdminDashboardContent() {
                     <TableCell className="text-right flex justify-end gap-2">
                       <Button variant="ghost" size="icon" className="hover:text-primary"><Edit className="w-4 h-4" /></Button>
                       <Button variant="ghost" size="icon" className="hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="rewards" className="space-y-4">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-headline text-white">Catálogo de Recompensas</h2>
+            <div className="flex gap-2">
+              <Button onClick={() => handleAction("Nova Recompensa")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2">
+                <Plus className="w-4 h-4" /> Criar Item
+              </Button>
+              <Button onClick={() => handleAction("Enviar Recompensa")} className="bg-primary hover:bg-primary/90 text-white gap-2">
+                <Send className="w-4 h-4" /> Emitir Bonus
+              </Button>
+            </div>
+          </div>
+          <Card className="bg-card border-none">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-white/5">
+                  <TableHead>Recompensa</TableHead>
+                  <TableHead>Tipo</TableHead>
+                  <TableHead>Custo (₵)</TableHead>
+                  <TableHead>Estoque</TableHead>
+                  <TableHead className="text-right">Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rewardsMock.map((r) => (
+                  <TableRow key={r.id} className="border-white/5">
+                    <TableCell className="font-medium text-white">{r.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="bg-secondary text-muted-foreground">{r.type}</Badge>
+                    </TableCell>
+                    <TableCell className="text-accent font-bold">₵ {r.cost}</TableCell>
+                    <TableCell className="text-white">{r.stock} unid.</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-white">
+                        <Edit className="w-4 h-4" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
