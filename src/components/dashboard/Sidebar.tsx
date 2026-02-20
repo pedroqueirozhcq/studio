@@ -49,10 +49,10 @@ export default function DashboardSidebar() {
     }
     if (isCoord) {
       return [
-        { name: "Painel Tático", href: "/dashboard/coordinator", icon: BarChart3 },
-        { name: "Minha Equipe", href: "/dashboard/coordinator", icon: Users },
-        { name: "Missões Equipe", href: "/dashboard/coordinator", icon: ClipboardList },
-        { name: "Ranking Equipe", href: "/dashboard/coordinator", icon: Trophy },
+        { name: "Painel Tático", href: "/dashboard/coordinator?tab=bi", icon: BarChart3, tab: "bi" },
+        { name: "Minha Equipe", href: "/dashboard/coordinator?tab=team", icon: Users, tab: "team" },
+        { name: "Missões Equipe", href: "/dashboard/coordinator?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Ranking Equipe", href: "/dashboard/coordinator?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }
     return [
@@ -81,7 +81,7 @@ export default function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {
-                const isActive = isAdmin 
+                const isActive = (isAdmin || isCoord)
                   ? currentTab === item.tab || (!currentTab && item.tab === "bi")
                   : pathname === item.href;
 
