@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user within the CONNECTA system, storing their profile details and role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique username used for identification."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "profileType": {
+          "type": "string",
+          "description": "The role or profile type of the user within the system (e.g., 'Admin', 'Coordinator', 'Leader')."
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "The user's job title or position."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "fullName",
+        "email",
+        "profileType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Mission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mission",
+      "type": "object",
+      "description": "Represents a specific mission or task to be completed within the CONNECTA system, typically assigned to a Leader.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Mission entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The name or title of the mission."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the mission's objectives and requirements."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the mission (e.g., 'Pending', 'In Progress', 'Completed', 'Overdue')."
+        },
+        "deadline": {
+          "type": "string",
+          "description": "The deadline by which the mission should be completed.",
+          "format": "date-time"
+        },
+        "assignedLeaderId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID of the Leader assigned to this mission. (Relationship: UserProfile 1:N Mission)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the mission was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the mission was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "status",
+        "deadline",
+        "assignedLeaderId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. The document ID `{userId}` MUST match the Firebase Authentication UID of the user. Includes denormalized 'profileType' for authorization, which defines the user's role (Admin, Coordinator, Leader).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user profile, matching the Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/missions/{missionId}",
+        "definition": {
+          "entityName": "Mission",
+          "schema": {
+            "$ref": "#/backend/entities/Mission"
+          },
+          "description": "Stores individual mission details. Includes the 'assignedLeaderId' field denormalized into the document for direct authorization checks, allowing leaders to access their assigned missions without external lookups. Coordinators and Admins will have broader access.",
+          "params": [
+            {
+              "name": "missionId",
+              "description": "The unique identifier for a mission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "A collection for existence-based authorization of Admin users. A document exists here for every user holding the 'Admin' role. Used by security rules for global admin access checks via `exists()`. Document content can be minimal (e.g., `{ active: true }`).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'Admin' role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_coordinator/{userId}",
+        "definition": {
+          "entityName": "CoordinatorRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "A collection for existence-based authorization of Coordinator users. A document exists here for every user holding the 'Coordinator' role. Used by security rules for global coordinator access checks via `exists()`. Document content can be minimal (e.g., `{ active: true }`).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'Coordinator' role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_leader/{userId}",
+        "definition": {
+          "entityName": "LeaderRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "A collection for existence-based authorization of Leader users. A document exists here for every user holding the 'Leader' role. Used by security rules for global leader access checks via `exists()` (e.g., for leader-specific features not tied to a specific mission). Document content can be minimal (e.g., `{ active: true }`).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'Leader' role."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure is designed to be secure, scalable, and debuggable, strictly adhering to the core design principles and strategy mandates. It leverages a flat collection structure where possible, combined with strategic denormalization and structural segregation for authorization.\n\n**Authorization Independence (CRITICAL):**\n1.  **UserProfile:** Each user's profile is stored in `/userProfiles/{userId}`, where `{userId}` directly corresponds to the authenticated user's `request.auth.uid`. This inherent path-based ownership makes authorization for a user to access their own profile straightforward and atomic, requiring no `get()` calls. The `profileType` field is denormalized directly within the `UserProfile` document, allowing rules to check a user's primary role without external lookups when the user is interacting with their own profile.\n2.  **Mission:** Each `Mission` document in the `/missions/{missionId}` collection explicitly includes an `assignedLeaderId` field. This denormalizes the critical authorization context (who is assigned this mission) directly into the mission document. Security rules can directly compare `request.auth.uid` with `resource.data.assignedLeaderId` to determine authorization for a specific mission without requiring any `get()` calls to a parent `UserProfile` document. This ensures atomic operations and simplifies rule logic.\n3.  **Global Roles:** To achieve authorization independence for system-wide roles (Admin, Coordinator, Leader) and avoid `get()` calls to `UserProfile` documents for every role check, dedicated "
+  }
+}

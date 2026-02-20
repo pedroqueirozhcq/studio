@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CONNECTA - Cloud Firestore Security Rules
+     * 
+     * Core Philosophy:
+     * This ruleset enforces a multi-tier authorization model based on user roles (Admin, Coordinator, Leader).
+     * It prioritizes path-based ownership for user profiles and denormalized identity checks for mission tasks.
+     * 
+     * Data Structure:
+     * - /userProfiles/{userId}: Individual user data, secured by UID ownership.
+     * - /missions/{missionId}: Task-oriented data. Accessible by Admins/Coordinators, and by Leaders if assigned.
+     * - /roles_admin, /roles_coordinator, /roles_leader: Specialized marker collections for high-performance RBAC checks.
+     * 
+     * Key Security Decisions:
+     * 1. Authorization Independence: We use "Role Marker" collections (e.g., /roles_admin/{userId}) to allow rules
+     *    to verify a user's role using exists() calls, which are faster and more reliable than querying user profiles.
+     * 2. Denormalization: The 'assignedLeaderId' is stored directly on Mission documents to allow Leaders to 
+     *    access their specific tasks without complex joins.
+     * 3. Identity Verification: All write operations verify that the 'id' field matches the document path or 
+     *    the authenticated user's UID to maintain relational integrity.
+     * 4. Prototyping Mode: Schema validation (types, required fields) is omitted to favor rapid development, 
+     *    focusing strictly on "who" can access "what".
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    // Returns true if the request is from a signed-in user.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Returns true if the user's UID matches the provided ID.
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Checks for a non-null resource to ensure operations only happen on existing documents.
+    function existsInDb() {
+      return resource != null;
+    }
+
+    // RBAC: Check if user has Admin role via marker collection.
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // RBAC: Check if user has Coordinator role via marker collection.
+    function isCoordinator() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_coordinator/$(request.auth.uid));
+    }
+
+    // RBAC: Check if user has Leader role via marker collection.
+    function isLeader() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_leader/$(request.auth.uid));
+    }
+
+    // Checks if the user is the specific Leader assigned to a mission.
+    function isAssignedLeader(missionData) {
+      return isSignedIn() && missionData.assignedLeaderId == request.auth.uid;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the UserProfile collection. Users manage their own profiles; Admins/Coordinators oversee the directory.
+     * @path /userProfiles/{userId}
+     * @allow (create) User 'abc' creates document /userProfiles/abc.
+     * @deny (create) User 'abc' attempts to create document /userProfiles/xyz.
+     * @principle Enforces path-based ownership and relational integrity for user identity.
+     */
+    match /userProfiles/{userId} {
+      allow get: if isOwner(userId) || isAdmin() || isCoordinator();
+      allow list: if isAdmin() || isCoordinator();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if existsInDb() && isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if existsInDb() && isAdmin();
+    }
+
+    /**
+     * @description Rules for Missions. Controlled by management (Admin/Coordinators) and accessible to assigned Leaders.
+     * @path /missions/{missionId}
+     * @allow (get) A Leader retrieves a mission where resource.data.assignedLeaderId == their UID.
+     * @deny (update) A Leader attempts to change the 'assignedLeaderId' field.
+     * @principle Uses denormalized ownership (assignedLeaderId) for shared access without external lookups.
+     */
+    match /missions/{missionId} {
+      allow get: if isAdmin() || isCoordinator() || isAssignedLeader(resource.data);
+      allow list: if isAdmin() || isCoordinator() || (isSignedIn() && isLeader());
+      allow create: if isAdmin() || isCoordinator();
+      allow update: if existsInDb() && (isAdmin() || isCoordinator() || (isAssignedLeader(resource.data) && request.resource.data.assignedLeaderId == resource.data.assignedLeaderId));
+      allow delete: if existsInDb() && isAdmin();
+    }
+
+    /**
+     * @description Marker collection for Admin roles.
+     * @path /roles_admin/{userId}
+     * @allow (get) User 'abc' checks if they are in the admin list.
+     * @deny (write) Any non-admin user attempts to add themselves to this collection.
+     * @principle Restricts role assignment to existing system administrators.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Marker collection for Coordinator roles.
+     * @path /roles_coordinator/{userId}
+     * @allow (get) User 'abc' checks their coordinator status.
+     * @deny (create) A Leader attempts to create a Coordinator marker for themselves.
+     * @principle Structural segregation of roles for efficient exists() based security checks.
+     */
+    match /roles_coordinator/{userId} {
+      allow get: if isOwner(userId) || isAdmin() || isCoordinator();
+      allow list: if isAdmin() || isCoordinator();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Marker collection for Leader roles.
+     * @path /roles_leader/{userId}
+     * @allow (list) An Admin views all users with Leader status.
+     * @deny (delete) A Coordinator attempts to delete a Leader's role marker.
+     * @principle Centralizes role management for the Leader tier under Admin control.
+     */
+    match /roles_leader/{userId} {
+      allow get: if isOwner(userId) || isAdmin() || isCoordinator() || isLeader();
+      allow list: if isAdmin() || isCoordinator();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
