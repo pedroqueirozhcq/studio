@@ -7,14 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Edit3, MapPin, ShieldCheck, Camera, User, Settings } from "lucide-react";
+import { Edit3, MapPin, ShieldCheck, Camera, User, Settings, Mail, Phone } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function ProfilePage() {
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    // Busca o cargo salvo no localStorage durante o login simulado
     const savedRole = localStorage.getItem("user_role");
     setRole(savedRole);
   }, []);
@@ -27,6 +26,7 @@ export default function ProfilePage() {
 
   const roleInfo = getRoleInfo();
   const userImage = PlaceHolderImages.find(img => img.id === "user-avatar")?.imageUrl;
+  const userName = role === 'admin' ? 'Carlos Admin' : role === 'coordinator' ? 'Roberto Coordenador' : 'Ana Líder';
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
@@ -45,7 +45,7 @@ export default function ProfilePage() {
 
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-headline text-white mb-1">
-            {role === 'admin' ? 'Carlos Admin' : role === 'coordinator' ? 'Roberto Coordenador' : 'Ana Líder'}
+            {userName}
           </h1>
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 mt-3">
             <div className={`flex items-center gap-1.5 font-black uppercase text-[10px] tracking-[0.2em] ${roleInfo.color}`}>
@@ -62,26 +62,41 @@ export default function ProfilePage() {
             Focado em alta performance e entrega de resultados consistentes.
           </p>
         </div>
-
-        <Button variant="outline" className="border-white/10 hover:bg-white/5 gap-2">
-          <Edit3 className="w-4 h-4" />
-          Editar
-        </Button>
       </div>
 
       <Card className="bg-card border-none shadow-2xl overflow-hidden">
-        <CardHeader className="bg-secondary/20 border-b border-white/5">
-          <CardTitle className="text-xl font-headline">Informações de Credencial</CardTitle>
+        <CardHeader className="bg-secondary/20 border-b border-white/5 flex flex-row items-center justify-between py-6">
+          <CardTitle className="text-xl font-headline">Minhas Informações</CardTitle>
+          <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 gap-2 h-10 px-6 font-black uppercase text-[10px] tracking-widest">
+            <Edit3 className="w-4 h-4" />
+            Editar Perfil
+          </Button>
         </CardHeader>
         <CardContent className="p-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Cargo Vinculado</Label>
-              <Input value={roleInfo.label} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white" />
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
+                <User className="w-3 h-3" /> Nome Completo
+              </Label>
+              <Input value={userName} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white focus:ring-1 focus:ring-primary/30" />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">E-mail Corporativo</Label>
-              <Input value={`${role || 'user'}@connecta.com`} readOnly className="bg-secondary/40 border-none h-12" />
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
+                <ShieldCheck className="w-3 h-3" /> Cargo / Nível
+              </Label>
+              <Input value={roleInfo.label} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white focus:ring-1 focus:ring-primary/30" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
+                <Mail className="w-3 h-3" /> E-mail Corporativo
+              </Label>
+              <Input value={`${role || 'user'}@connecta.com`} readOnly className="bg-secondary/40 border-none h-12 font-bold text-white focus:ring-1 focus:ring-primary/30" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
+                <Phone className="w-3 h-3" /> Telefone Corporativo
+              </Label>
+              <Input value="+55 (11) 98765-4321" readOnly className="bg-secondary/40 border-none h-12 font-bold text-white focus:ring-1 focus:ring-primary/30" />
             </div>
           </div>
         </CardContent>
