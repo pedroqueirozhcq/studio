@@ -40,8 +40,16 @@ export default function ProfilePage() {
         email: profile.email || user?.email || "",
         phone: profile.phone || "+55 (11) 98765-4321"
       });
+    } else if (user && !isProfileLoading) {
+        // Fallback for initial setup if doc doesn't exist yet
+        setFormData({
+            fullName: user.displayName || user.email?.split('@')[0].toUpperCase() || "",
+            jobTitle: "Membro Connecta",
+            email: user.email || "",
+            phone: "+55 (11) 98765-4321"
+        });
     }
-  }, [profile, user]);
+  }, [profile, user, isProfileLoading]);
 
   const handleToggleEdit = () => {
     if (isEditing && userDocRef) {
@@ -67,12 +75,17 @@ export default function ProfilePage() {
   };
 
   if (isUserLoading || isProfileLoading) {
-    return <div className="p-6 text-white animate-pulse">Carregando Perfil...</div>;
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
   }
 
-  const roleInfo = profile?.profileType === "Admin" 
+  const roleLabel = profile?.profileType || "Líder";
+  const roleInfo = roleLabel === "Admin" 
     ? { icon: ShieldCheck, color: "text-primary", label: "Administrador Master" }
-    : profile?.profileType === "Coordinator" 
+    : roleLabel === "Coordinator" 
     ? { icon: Settings, color: "text-accent", label: "Coordenador Tático" }
     : { icon: User, color: "text-blue-400", label: "Líder Operacional" };
 
@@ -95,7 +108,7 @@ export default function ProfilePage() {
 
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-headline text-white mb-1">
-            {formData.fullName || user?.displayName || "Usuário"}
+            {formData.fullName || "Usuário"}
           </h1>
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 mt-3">
             <div className={`flex items-center gap-1.5 font-black uppercase text-[10px] tracking-[0.2em] ${roleInfo.color}`}>
@@ -108,7 +121,7 @@ export default function ProfilePage() {
             </div>
           </div>
           <p className="text-muted-foreground mt-4 text-sm leading-relaxed max-w-lg">
-            Responsável pela gestão {profile?.profileType === 'Admin' ? 'estratégica' : profile?.profileType === 'Coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA.
+            Responsável pela gestão {roleLabel === 'Admin' ? 'estratégica' : roleLabel === 'Coordinator' ? 'tática' : 'operacional'} do sistema CONNECTA.
           </p>
         </div>
       </div>

@@ -9,13 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useAuth, useUser } from "@/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, serverTimestamp } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
+  const db = useFirestore();
   const { user, isUserLoading } = useUser();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,30 +26,72 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user && !isUserLoading) {
-      // Logic for redirection based on role would go here in a real app
-      // For now, we'll let the handleLogin handle the first redirect
+      const savedRole = localStorage.getItem("user_role");
+      if (savedRole) {
+        router.push(`/dashboard/${savedRole}`);
+      }
     }
-  }, [user, isUserLoading]);
+  }, [user, isUserLoading, router]);
+
+  const determineRole = (email: string) => {
+    if (email.includes("admin")) return "admin";
+    if (email.includes("coord")) return "coordinator";
+    return "leader";
+  };
+
+  const setupUserPermissions = (userId: string, email: string) => {
+    const role = determineRole(email);
+    const roleTitle = role === "admin" ? "Admin" : role === "coordinator" ? "Coordinator" : "Leader";
+    
+    // Create UserProfile
+    const userRef = doc(db, "userProfiles", userId);
+    setDocumentNonBlocking(userRef, {
+      id: userId,
+      email: email,
+      fullName: email.split('@')[0].toUpperCase(),
+      profileType: roleTitle,
+      jobTitle: roleTitle + " do Sistema",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    // Create Role Marker for Security Rules
+    const roleRef = doc(db, `roles_${role}`, userId);
+    setDocumentNonBlocking(roleRef, { active: true }, { merge: true });
+
+    localStorage.setItem("user_role", role);
+    return role;
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
+    // Firebase requires min 6 chars. If user typed 123, we use 123456 for the actual auth
+    const authPassword = password.length < 6 ? password.padEnd(6, '0') : password;
+
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      
-      // Determine simulated role for navigation logic (in production this comes from Firestore/Claims)
-      let role = "leader";
-      if (email.includes("admin")) role = "admin";
-      else if (email.includes("coord")) role = "coordinator";
-      
-      localStorage.setItem("user_role", role);
+      // 1. Try Login
+      let userCredential;
+      try {
+        userCredential = await signInWithEmailAndPassword(auth, email, authPassword);
+      } catch (err: any) {
+        // 2. If user not found, try Auto-Signup (Prototype convenience)
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+          userCredential = await createUserWithEmailAndPassword(auth, email, authPassword);
+          toast({ title: "Conta Criada", description: "Usuário de teste provisionado automaticamente." });
+        } else {
+          throw err;
+        }
+      }
+
+      const role = setupUserPermissions(userCredential.user.uid, email);
       toast({ title: "Bem-vindo!", description: "Autenticação realizada com sucesso." });
       router.push(`/dashboard/${role}`);
     } catch (err: any) {
-      setError("Falha na autenticação. Verifique seu e-mail e senha.");
+      console.error(err);
+      setError("Falha na autenticação. Dica: Use senha com 6 dígitos (ex: 123456).");
       setIsLoading(false);
     }
   };
@@ -87,7 +131,7 @@ export default function LoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="ex: admin@connecta.com"
+                  placeholder="ex: adm@connecta.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl"
@@ -96,11 +140,11 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Senha</Label>
+                <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Senha (Mín. 6 dígitos)</Label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl"
@@ -121,9 +165,12 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-10 pt-6 border-t border-white/5">
+            <div className="mt-10 pt-6 border-t border-white/5 space-y-2">
               <p className="text-[9px] text-center text-muted-foreground uppercase tracking-[0.2em] leading-relaxed opacity-50 font-medium">
-                SISTEMA PROTEGIDO • LOGS DE ACESSO ATIVOS
+                DICA: O SISTEMA CRIARÁ SUA CONTA NO PRIMEIRO ACESSO
+              </p>
+              <p className="text-[9px] text-center text-primary uppercase tracking-[0.2em] font-black">
+                adm@connecta.com | coord@connecta.com | lider@connecta.com
               </p>
             </div>
           </CardContent>
