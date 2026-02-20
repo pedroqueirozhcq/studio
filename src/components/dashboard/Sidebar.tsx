@@ -37,6 +37,7 @@ export default function DashboardSidebar() {
 
   const isAdmin = pathname.includes("/admin");
   const isCoord = pathname.includes("/coordinator");
+  const isLeader = pathname.includes("/leader");
 
   const getNavItems = () => {
     if (isAdmin) {
@@ -56,11 +57,14 @@ export default function DashboardSidebar() {
         { name: "Ranking Equipe", href: "/dashboard/coordinator?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }
-    return [
-      { name: "Modo Operacional", href: "/dashboard/leader", icon: Target },
-      { name: "Minhas Missões", href: "/dashboard/leader", icon: ClipboardList },
-      { name: "Ranking Geral", href: "/dashboard/leader", icon: Trophy },
-    ];
+    if (isLeader) {
+      return [
+        { name: "Minhas Missões", href: "/dashboard/leader?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Ranking Geral", href: "/dashboard/leader?tab=ranking", icon: Trophy, tab: "ranking" },
+        { name: "Modo Operacional", href: "/dashboard/leader?tab=operational", icon: Target, tab: "operational" },
+      ];
+    }
+    return [];
   };
 
   const navItems = getNavItems();
@@ -82,9 +86,7 @@ export default function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {
-                const isActive = (isAdmin || isCoord)
-                  ? currentTab === item.tab || (!currentTab && item.tab === "bi")
-                  : pathname === item.href;
+                const isActive = currentTab === item.tab || (!currentTab && item.tab === (isAdmin || isCoord ? "bi" : "missions"));
 
                 return (
                   <SidebarMenuItem key={item.name}>
