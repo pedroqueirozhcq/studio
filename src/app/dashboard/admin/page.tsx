@@ -23,7 +23,8 @@ import {
   Gift,
   Send,
   FileText,
-  Megaphone
+  Megaphone,
+  Activity
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -72,7 +73,7 @@ function AdminDashboardContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">Monitoramento <span className="text-primary">Estratégico</span></h1>
-          <p className="text-muted-foreground text-sm uppercase tracking-widest font-bold opacity-70">Controle de Ativos e Fluxo de Operações Connecta</p>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações Connecta</p>
         </div>
         <div className="flex gap-3">
           <Button onClick={() => handleAction("Exportar Arquivos")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
@@ -85,25 +86,23 @@ function AdminDashboardContent() {
       </div>
 
       <Tabs value={currentTab} className="w-full">
-        {/* ABAS REMOVIDAS DAQUI - NAVEGAÇÃO APENAS PELA SIDEBAR */}
-        
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MetricCard 
-              title="Liquidez do Ecossistema" 
-              value="₵ 1.254.800" 
-              change="+14.2%" 
+              title="Missões em Curso" 
+              value="158" 
+              change="+12.5%" 
               color="text-accent" 
-              icon={TrendingUp} 
-              description="Volume total de moedas em circulação e reservas"
+              icon={Activity} 
+              description="Total de operações ativas no ecossistema"
             />
             <MetricCard 
-              title="ROI de Performance" 
-              value="4.2x" 
-              change="+0.8" 
+              title="Operadores Ativos" 
+              value="1.242" 
+              change="+5.2%" 
               color="text-primary" 
-              icon={ShieldCheck} 
-              description="Retorno sobre investimento em missões concluídas"
+              icon={Users} 
+              description="Total de usuários com atividade recente"
             />
           </div>
 
