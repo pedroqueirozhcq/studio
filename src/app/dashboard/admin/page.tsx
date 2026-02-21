@@ -66,7 +66,10 @@ import {
   Trophy,
   Medal,
   UserCheck,
-  Briefcase
+  Briefcase,
+  Gift,
+  Zap,
+  ShoppingBag
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -112,6 +115,7 @@ function AdminDashboardContent() {
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
   const [isMissionOpen, setIsMissionOpen] = useState(false);
+  const [isRewardOpen, setIsRewardOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
@@ -132,7 +136,15 @@ function AdminDashboardContent() {
   const [rankingFilter, setRankingFilter] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
+  const [newReward, setNewReward] = useState({ title: "", cost: 500, target: "Todos", description: "" });
   const [newUser, setNewUser] = useState({ fullName: "", email: "", profileType: "Leader", team: "Equipe da Comunicação" });
+
+  const [rewardsList, setRewardsList] = useState([
+    { id: '1', title: 'Voucher Coffee Break', cost: 500, target: 'Todos', description: 'Vale café e acompanhamento na rede parceira.' },
+    { id: '2', title: 'Almoço VIP Corporativo', cost: 1500, target: 'Líder', description: 'Almoço completo com acompanhante em restaurante conveniado.' },
+    { id: '3', title: 'Dia de Home Office Extra', cost: 3000, target: 'Equipe', description: 'Liberação de um dia de trabalho remoto fora da escala.' },
+    { id: '4', title: 'Gift Card Connecta Master', cost: 5000, target: 'Coordenador', description: 'Crédito de R$ 200,00 em lojas de tecnologia.' },
+  ]);
 
   const tabTitles: Record<string, string> = {
     bi: "Painel Estratégico",
@@ -202,12 +214,23 @@ function AdminDashboardContent() {
     setNewMission({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
   };
 
+  const handleCreateReward = () => {
+    if (!newReward.title || !newReward.cost) {
+      toast({ variant: "destructive", title: "Erro", description: "Título e Custo são obrigatórios." });
+      return;
+    }
+    const id = Date.now().toString();
+    setRewardsList(prev => [...prev, { ...newReward, id }]);
+    toast({ title: "Recompensa Cadastrada", description: `Item "${newReward.title}" adicionado à loja.` });
+    setIsRewardOpen(false);
+    setNewReward({ title: "", cost: 500, target: "Todos", description: "" });
+  };
+
   const handleCreateUser = () => {
     if (!newUser.fullName || !newUser.email) {
       toast({ variant: "destructive", title: "Erro", description: "Preencha os campos obrigatórios." });
       return;
     }
-    // No mock we don't have auth creation here, just profile record
     const tempId = `user-${Date.now()}`;
     setDocumentNonBlocking(doc(db, "userProfiles", tempId), {
       ...newUser,
@@ -695,8 +718,66 @@ function AdminDashboardContent() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
-          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Visualize e gerencie aqui os itens da loja de prêmios.</Card>
+        <TabsContent value="rewards" className="space-y-6 m-0 outline-none">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <h2 className="text-2xl font-headline text-white flex items-center gap-2">
+              <ShoppingBag className="w-6 h-6 text-primary" /> Vitrine de Recompensas
+            </h2>
+            <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                  <Plus className="w-3 h-3" /> Adicionar Recompensa
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-card border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle>Novo Item de Recompensa</DialogTitle>
+                  <DialogDescription>Cadastre um benefício para troca de moedas.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2"><Label>Título da Recompensa</Label><Input value={newReward.title} onChange={(e) => setNewReward({...newReward, title: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="Ex: Voucher Café" /></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2"><Label>Custo (₵)</Label><Input type="number" value={newReward.cost} onChange={(e) => setNewReward({...newReward, cost: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5" /></div>
+                    <div className="space-y-2">
+                      <Label>Público Alvo</Label>
+                      <Select value={newReward.target} onValueChange={(v) => setNewReward({...newReward, target: v})}>
+                        <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Todos">Todos</SelectItem>
+                          <SelectItem value="Equipe">Equipe</SelectItem>
+                          <SelectItem value="Coordenador">Coordenador</SelectItem>
+                          <SelectItem value="Líder">Líder</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-2"><Label>Descrição Detalhada</Label><Textarea value={newReward.description} onChange={(e) => setNewReward({...newReward, description: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="Explique como o usuário usufrui deste prêmio..." /></div>
+                </div>
+                <DialogFooter><Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button><Button onClick={handleCreateReward} className="bg-primary">Adicionar Item</Button></DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {rewardsList.map((reward) => (
+              <Card key={reward.id} className="bg-card border-none shadow-xl hover:translate-y-[-4px] transition-all group overflow-hidden">
+                <div className="h-1 w-full bg-primary/40" />
+                <CardHeader className="pb-2">
+                  <div className="flex justify-between items-start mb-2">
+                    <Badge variant="secondary" className="bg-primary/10 text-primary uppercase text-[8px] font-black tracking-widest">{reward.target}</Badge>
+                    <div className="text-accent font-black flex items-center gap-1 text-sm"><Zap className="w-3 h-3 fill-accent" /> ₵ {reward.cost}</div>
+                  </div>
+                  <CardTitle className="text-lg font-headline text-white">{reward.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px]">{reward.description}</p>
+                  <Button variant="ghost" className="w-full text-destructive hover:bg-destructive/10 h-8 text-[10px] font-black uppercase tracking-widest gap-2">
+                    <Trash2 className="w-3 h-3" /> Remover Item
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
 
