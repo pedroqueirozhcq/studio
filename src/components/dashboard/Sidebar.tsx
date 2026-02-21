@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -26,8 +27,7 @@ import {
   Trophy,
   Gift,
   Inbox,
-  Megaphone,
-  Rocket
+  Megaphone
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -42,6 +42,8 @@ export default function DashboardSidebar() {
   const auth = useAuth();
   const currentTab = searchParams.get("tab");
   const [role, setRole] = useState<string | null>(null);
+
+  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -98,8 +100,13 @@ export default function DashboardSidebar() {
     <Sidebar variant="sidebar" className="border-r border-border">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-12 h-12 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm border border-white/10">
-            <Rocket className="w-full h-full text-primary" />
+          <div className="relative h-10 w-10 transition-transform duration-500 hover:scale-110">
+            <Image 
+              src={logoUrl} 
+              alt="Connecta Logo" 
+              fill 
+              className="object-contain"
+            />
           </div>
           <span className="font-headline text-2xl text-white tracking-tighter">
             CONNECT<span className="text-primary">A</span>

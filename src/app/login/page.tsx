@@ -3,11 +3,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, AlertCircle, Rocket } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
@@ -23,6 +24,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -101,8 +104,13 @@ export default function LoginPage() {
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-28 h-28 flex items-center justify-center mb-4 rounded-3xl overflow-hidden shadow-2xl bg-white p-3 border border-white/10">
-            <Rocket className="w-full h-full text-primary" />
+          <div className="relative h-20 w-20 mb-4 transition-transform duration-500 hover:scale-110">
+            <Image 
+              src={logoUrl} 
+              alt="Connecta Logo" 
+              fill 
+              className="object-contain"
+            />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
             Autenticação <span className="text-primary">Connecta</span>

@@ -2,10 +2,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Rocket } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 export default function WelcomePage() {
+  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#0a0f0f] relative overflow-hidden">
       {/* Brilhos em tons de Magenta/Roxo - Estética Original de Boas-vindas */}
@@ -13,9 +16,15 @@ export default function WelcomePage() {
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
-        {/* Logo Container com Foguete */}
-        <div className="w-56 h-56 flex items-center justify-center mb-2 transform hover:scale-105 transition-transform duration-500 rounded-[2.5rem] overflow-hidden shadow-2xl bg-white p-4">
-          <Rocket className="w-full h-full text-accent" />
+        {/* Logo Container com Movimento no Hover */}
+        <div className="relative h-24 w-24 md:h-32 md:w-32 transition-all duration-500 hover:scale-110 hover:-translate-y-2 cursor-pointer">
+          <Image 
+            src={logoUrl} 
+            alt="Connecta Logo" 
+            fill 
+            className="object-contain"
+            priority
+          />
         </div>
 
         <div className="space-y-2">
