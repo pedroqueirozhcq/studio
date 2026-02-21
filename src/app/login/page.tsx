@@ -154,7 +154,7 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/90 text-white font-black h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20"
               >
                 {isLoading ? (
                   <Loader2 className="w-6 h-6 animate-spin" />

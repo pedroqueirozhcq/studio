@@ -411,7 +411,7 @@ function AdminDashboardContent() {
               ))}
               <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
                     <Plus className="w-3 h-3" /> Novo Membro
                   </Button>
                 </DialogTrigger>
@@ -442,7 +442,7 @@ function AdminDashboardContent() {
                       </div>
                     </div>
                   </div>
-                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={handleCreateUser} className="bg-primary">Salvar</Button></DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={handleCreateUser} className="bg-primary text-primary-foreground">Salvar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
@@ -502,7 +502,7 @@ function AdminDashboardContent() {
                 <Button key={f} variant={missionFilter === f ? "default" : "secondary"} onClick={() => setMissionFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">{f}</Button>
               ))}
               <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
-                <DialogTrigger asChild><Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest"><Plus className="w-4 h-4" /> Nova Operação</Button></DialogTrigger>
+                <DialogTrigger asChild><Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest"><Plus className="w-4 h-4" /> Nova Operação</Button></DialogTrigger>
                 <DialogContent className="bg-card border-white/10 text-white">
                   <DialogHeader><DialogTitle>Publicar Missão</DialogTitle></DialogHeader>
                   <div className="space-y-4 py-4">
@@ -525,7 +525,7 @@ function AdminDashboardContent() {
                     </div>
                     <div className="space-y-2"><Label>Diretrizes</Label><Textarea value={newMission.description} onChange={(e) => setNewMission({...newMission, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
                   </div>
-                  <DialogFooter><Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button><Button onClick={handleCreateMission} className="bg-primary">Publicar</Button></DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button><Button onClick={handleCreateMission} className="bg-primary text-primary-foreground">Publicar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
@@ -614,7 +614,7 @@ function AdminDashboardContent() {
                 <Textarea value={msgContent} onChange={(e) => setMsgContent(e.target.value)} className="bg-secondary/50 border-white/5 min-h-[150px]" />
               </div>
               <div className="flex justify-end pt-4">
-                <Button onClick={handleSendBroadcast} className="bg-primary hover:bg-primary/90 text-white font-black h-14 px-10 rounded-xl gap-2 shadow-lg">
+                <Button onClick={handleSendBroadcast} className="bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 px-10 rounded-xl gap-2 shadow-lg">
                   <Send className="w-5 h-5" /> TRANSMITIR AGORA
                 </Button>
               </div>
@@ -689,7 +689,7 @@ function AdminDashboardContent() {
             </h2>
             <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
                   <Plus className="w-3 h-3" /> Adicionar Prêmio
                 </Button>
               </DialogTrigger>
@@ -714,7 +714,7 @@ function AdminDashboardContent() {
                   </div>
                   <div className="space-y-2"><Label>Descrição</Label><Textarea value={newReward.description} onChange={(e) => setNewReward({...newReward, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
                 </div>
-                <DialogFooter><Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button><Button onClick={handleCreateReward} className="bg-primary">Adicionar</Button></DialogFooter>
+                <DialogFooter><Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button><Button onClick={handleCreateReward} className="bg-primary text-primary-foreground">Adicionar</Button></DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
@@ -764,7 +764,7 @@ function AdminDashboardContent() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setIsEditUserOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
-            <Button onClick={handleUpdateUser} className="bg-primary px-8">Salvar Alterações</Button>
+            <Button onClick={handleUpdateUser} className="bg-primary text-primary-foreground px-8">Salvar Alterações</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -781,7 +781,7 @@ function AdminDashboardContent() {
               </Select>
             </div>
           </div>
-          <DialogFooter><Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button><Button onClick={handleChangeUserRole} className="bg-primary">Confirmar</Button></DialogFooter>
+          <DialogFooter><Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button><Button onClick={handleChangeUserRole} className="bg-primary text-primary-foreground">Confirmar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

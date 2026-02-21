@@ -246,7 +246,7 @@ function CoordinatorDashboardContent() {
                         <DialogFooter>
                           <Button 
                             onClick={() => handleSendMessage(leader.fullName)}
-                            className="w-full bg-primary hover:bg-primary/90 text-white font-black gap-2"
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black gap-2"
                           >
                             <Send className="w-4 h-4" /> MANDAR ORIENTAÇÃO
                           </Button>

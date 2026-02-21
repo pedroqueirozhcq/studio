@@ -29,7 +29,7 @@ export default function WelcomePage() {
         <Button 
           asChild
           size="lg" 
-          className="bg-primary hover:bg-primary/90 text-white font-bold h-16 px-16 text-2xl group rounded-2xl shadow-xl shadow-primary/20 active:scale-95 transition-all"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-16 px-16 text-2xl group rounded-2xl shadow-xl shadow-primary/20 active:scale-95 transition-all"
         >
           <Link href="/login">
             ENTRAR

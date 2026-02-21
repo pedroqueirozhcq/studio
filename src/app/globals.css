@@ -15,9 +15,9 @@
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Amarelo Refinado (Menos saturado, tom de ouro) */
+    /* Amarelo Refinado (Tom de ouro/âmbar para melhor contraste) */
     --primary: 45 85% 50%;
-    --primary-foreground: 180 38% 6%;
+    --primary-foreground: 180 38% 6%; /* Texto escuro sobre fundo amarelo */
     
     --secondary: 180 20% 14%;
     --secondary-foreground: 0 0% 98%;

@@ -159,7 +159,7 @@ function LeaderDashboardContent() {
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                       <Button 
                         onClick={() => handleFinishMission(mission.id, mission.title, mission.reward)}
-                        className="w-full bg-primary hover:bg-primary/90 text-white font-black py-6 rounded-xl transition-transform gap-2"
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black py-6 rounded-xl transition-transform gap-2"
                       >
                         <Camera className="w-5 h-5" /> ENVIAR PROVA
                       </Button>
