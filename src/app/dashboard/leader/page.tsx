@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -10,8 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking } from "@/firebase";
+import { collection, query, orderBy, doc } from "firebase/firestore";
 
 function LeaderDashboardContent() {
   const db = useFirestore();
@@ -29,10 +30,17 @@ function LeaderDashboardContent() {
   const [coins, setCoins] = useState(1250);
   const [levelProgress] = useState(65);
 
-  const handleFinishMission = (title: string, reward: number) => {
+  const handleFinishMission = (missionId: string, title: string, reward: number) => {
+    // Atualiza a missão no Firestore com o tempo de entrega
+    updateDocumentNonBlocking(doc(db, "missions", missionId), {
+      status: "Concluída",
+      deliveredAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+
     toast({
       title: "Prova Enviada! ☁️",
-      description: `Sua evidência para "${title}" foi salva no Firestore. Aguarde validação.`,
+      description: `Sua evidência para "${title}" foi salva no Firestore. O tempo de execução foi registrado.`,
     });
     setCoins(prev => prev + reward);
   };
@@ -70,18 +78,27 @@ function LeaderDashboardContent() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <p className="text-sm text-muted-foreground line-clamp-2">{mission.description}</p>
-                    <div className="space-y-2">
+                    <div className="flex flex-col gap-2">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Timer className="w-4 h-4" /> Urgência: <span className="text-white">{mission.urgency}</span>
+                        <Timer className="w-4 h-4" /> Urgência: <span className="text-white font-bold">{mission.urgency}</span>
                       </div>
+                      <Badge variant="outline" className="w-fit text-[10px] uppercase font-bold border-white/10">
+                        {mission.status}
+                      </Badge>
                     </div>
 
-                    <Button 
-                      onClick={() => handleFinishMission(mission.title, mission.reward)}
-                      className="w-full bg-primary hover:bg-primary/90 text-white font-black py-6 rounded-xl transition-transform gap-2"
-                    >
-                      <Camera className="w-5 h-5" /> ENVIAR PROVA
-                    </Button>
+                    {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
+                      <Button 
+                        onClick={() => handleFinishMission(mission.id, mission.title, mission.reward)}
+                        className="w-full bg-primary hover:bg-primary/90 text-white font-black py-6 rounded-xl transition-transform gap-2"
+                      >
+                        <Camera className="w-5 h-5" /> ENVIAR PROVA
+                      </Button>
+                    ) : (
+                      <Button disabled className="w-full bg-secondary text-muted-foreground font-black py-6 rounded-xl gap-2">
+                        MISSÃO ENTREGUE
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ))}

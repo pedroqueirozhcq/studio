@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense, useMemo } from "react";
@@ -58,12 +59,16 @@ import {
   Edit3,
   ShieldAlert,
   AlertTriangle,
-  Send
+  Send,
+  Timer,
+  Clock
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
+import { formatDistanceToNow, format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 const dataBI = [
   { name: 'Jan', missoes: 400, moedas: 2400 },
@@ -129,29 +134,43 @@ function AdminDashboardContent() {
     ranking: "Ranking Global"
   };
 
+  const calculateExecutionTime = (createdAt: string, deliveredAt?: string) => {
+    if (!deliveredAt) return "Pendente";
+    const start = new Date(createdAt);
+    const end = new Date(deliveredAt);
+    const diffInMinutes = Math.floor((end.getTime() - start.getTime()) / 60000);
+    
+    if (diffInMinutes < 60) return `${diffInMinutes}m`;
+    const hours = Math.floor(diffInMinutes / 60);
+    const mins = diffInMinutes % 60;
+    return `${hours}h ${mins}m`;
+  };
+
   const handleSeedData = () => {
     const demoMissions = [
-      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
-      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "1h - Urgente", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
-      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "3h - Importante", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
-      { title: "Otimização de Assets UI", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
-      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "1h - Urgente", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
+      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 500, description: "Migração completa dos bancos de dados locais." },
+      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "1h - Urgente", reward: 1200, description: "Revisão de Security Rules." },
+      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "3h - Importante", reward: 800, description: "Capacitação técnica." },
     ];
 
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 10; i++) {
       const template = demoMissions[i % demoMissions.length];
-      const missionId = `mock-mission-${i}`;
+      const missionId = `mock-mission-${i}-${Date.now()}`;
+      const createdAt = new Date(Date.now() - i * 3600000).toISOString();
+      const deliveredAt = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : undefined;
+
       setDocumentNonBlocking(doc(db, "missions", missionId), {
         ...template,
         id: missionId,
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
-        createdAt: new Date(Date.now() - i * 3600000).toISOString(),
+        createdAt,
+        deliveredAt,
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
 
-    toast({ title: "Dados Sincronizados", description: "Missões de demonstração foram configuradas com novos níveis de urgência." });
+    toast({ title: "Dados Sincronizados", description: "Missões de demonstração com tempos de entrega foram configuradas." });
   };
 
   const handleCreateMission = () => {
@@ -449,7 +468,14 @@ function AdminDashboardContent() {
             ) : (
               <Table>
                 <TableHeader className="bg-secondary/30">
-                  <TableRow className="border-white/5"><TableHead>Título</TableHead><TableHead>Urgência</TableHead><TableHead>Status</TableHead><TableHead>Recompensa</TableHead><TableHead className="text-right px-6">Ação</TableHead></TableRow>
+                  <TableRow className="border-white/5">
+                    <TableHead>Título</TableHead>
+                    <TableHead>Urgência</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Tempo Exec.</TableHead>
+                    <TableHead>Recompensa</TableHead>
+                    <TableHead className="text-right px-6">Ação</TableHead>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredMissionsTable.map((m) => (
@@ -461,6 +487,19 @@ function AdminDashboardContent() {
                         </Badge>
                       </TableCellUI>
                       <TableCellUI><Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
+                      <TableCellUI>
+                        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                          {m.deliveredAt ? (
+                            <span className="text-accent flex items-center gap-1">
+                              <Timer className="w-3 h-3" /> {calculateExecutionTime(m.createdAt, m.deliveredAt)}
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" /> {m.status === 'Em Andamento' ? 'Rodando...' : '---'}
+                            </span>
+                          )}
+                        </div>
+                      </TableCellUI>
                       <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
                       <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => openMissionDeleteDialog(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
                     </TableRow>
@@ -516,6 +555,7 @@ function AdminDashboardContent() {
         </TabsContent>
       </Tabs>
 
+      {/* Diálogos controlados */}
       <Dialog open={isEditUserOpen} onOpenChange={(open) => { setIsEditUserOpen(open); if(!open) setSelectedUser(null); }}>
         <DialogContent className="bg-card border-white/10 text-white">
           <DialogHeader><DialogTitle>Editar Perfil do Usuário</DialogTitle></DialogHeader>
