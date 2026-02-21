@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar, Briefcase } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
 import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -64,6 +64,13 @@ function LeaderDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "missions";
   
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "userProfiles", user.uid);
+  }, [db, user]);
+
+  const { data: profile } = useDoc(userDocRef);
+
   const missionsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(db, "missions"), orderBy("createdAt", "desc"));
@@ -90,6 +97,18 @@ function LeaderDashboardContent() {
 
   return (
     <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-headline text-white tracking-tight">Modo <span className="text-primary">Operacional</span></h1>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Execução e Metas em Tempo Real</p>
+        </div>
+        {profile?.team && (
+          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2">
+            <Briefcase className="w-4 h-4" /> {profile.team}
+          </Badge>
+        )}
+      </div>
+
       <Tabs value={currentTab} className="w-full">
         
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
@@ -171,6 +190,7 @@ function LeaderDashboardContent() {
                 <TableRow className="border-white/5">
                   <TableHead className="w-20 px-6 py-4">Posição</TableHead>
                   <TableHead>Operador</TableHead>
+                  <TableHead>Equipe</TableHead>
                   <TableHead>Nível</TableHead>
                   <TableHead className="text-right px-6 py-4">Moedas</TableHead>
                 </TableRow>
@@ -179,6 +199,7 @@ function LeaderDashboardContent() {
                 <TableRow className="border-white/5 bg-primary/5">
                   <TableCell className="font-black text-lg px-6 text-primary">#1</TableCell>
                   <TableCell className="text-white font-bold">{user?.displayName || "Você"}</TableCell>
+                  <TableCell className="text-[10px] font-black uppercase text-muted-foreground">{profile?.team || "---"}</TableCell>
                   <TableCell className="text-muted-foreground">LVL 12</TableCell>
                   <TableCell className="text-right px-6 text-accent font-black">₵ {coins}</TableCell>
                 </TableRow>

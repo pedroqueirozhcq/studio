@@ -1,12 +1,12 @@
 
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle, Calendar } from "lucide-react";
+import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle, Calendar, Briefcase } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -15,19 +15,14 @@ import { toast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { collection, query, where, doc } from "firebase/firestore";
 
 const metrics = [
   { name: "Líderes Ativos", value: "24", icon: Users },
   { name: "Missões em Curso", value: "52", icon: Activity },
   { name: "Meta Trimestral", value: "78%", icon: Target },
   { name: "Média Resposta", value: "4h 20m", icon: Clock },
-];
-
-const leadersMock = [
-  { id: 1, name: "Roberto Junior", missions: 12, performance: 94, email: "roberto@connecta.com" },
-  { id: 2, name: "Elena Gilbert", missions: 8, performance: 88, email: "elena@connecta.com" },
-  { id: 3, name: "Damon Salvatore", missions: 15, performance: 92, email: "damon@connecta.com" },
-  { id: 4, name: "Stefan Salvatore", missions: 6, performance: 75, email: "stefan@connecta.com" },
 ];
 
 const missionsFromAdmin = [
@@ -75,10 +70,30 @@ function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: stri
 }
 
 function CoordinatorDashboardContent() {
+  const db = useFirestore();
+  const { user } = useUser();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [message, setMessage] = useState("");
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "userProfiles", user.uid);
+  }, [db, user]);
+
+  const { data: profile } = useDoc(userDocRef);
+
+  const teamLeadersQuery = useMemoFirebase(() => {
+    if (!db || !profile?.team) return null;
+    return query(
+      collection(db, "userProfiles"), 
+      where("team", "==", profile.team),
+      where("profileType", "==", "Leader")
+    );
+  }, [db, profile?.team]);
+
+  const { data: leaders, isLoading: leadersLoading } = useCollection(teamLeadersQuery);
 
   const handleRate = (missionId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [missionId]: rating }));
@@ -99,9 +114,16 @@ function CoordinatorDashboardContent() {
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
-      <div className="border-b border-white/5 pb-8">
-        <h1 className="text-3xl font-headline text-white tracking-tight">Painel <span className="text-primary">Tático</span></h1>
-        <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Gestão de Equipe e Performance</p>
+      <div className="border-b border-white/5 pb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-headline text-white tracking-tight">Painel <span className="text-primary">Tático</span></h1>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Gestão de Equipe e Performance</p>
+        </div>
+        {profile?.team && (
+          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2">
+            <Briefcase className="w-4 h-4" /> {profile.team}
+          </Badge>
+        )}
       </div>
 
       <Tabs value={currentTab} className="w-full">
@@ -123,27 +145,30 @@ function CoordinatorDashboardContent() {
           <div className="grid grid-cols-1 gap-6">
             <Card className="bg-card border-none">
               <CardHeader>
-                <CardTitle className="text-xl font-headline">Desempenho da Equipe</CardTitle>
-                <CardDescription>Média de eficiência por líder ativo sob sua gestão.</CardDescription>
+                <CardTitle className="text-xl font-headline">Desempenho da Equipe: {profile?.team}</CardTitle>
+                <CardDescription>Média de eficiência por líder ativo sob sua gestão direta.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {leadersMock.map((leader) => (
+                {leaders?.map((leader) => (
                   <div key={leader.id} className="space-y-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold ring-1 ring-white/10">
-                          {leader.name.split(' ').map(n => n[0]).join('')}
+                          {leader.fullName.split(' ').map(n => n[0]).join('')}
                         </div>
-                        <span className="text-sm text-white font-medium">{leader.name}</span>
+                        <span className="text-sm text-white font-medium">{leader.fullName}</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">{leader.missions} entregas</span>
+                      <span className="text-xs text-muted-foreground">LVL {12 + (leader.id.length % 5)}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Progress value={leader.performance} className="h-2 flex-1" />
-                      <span className="text-xs font-bold text-accent">{leader.performance}%</span>
+                      <Progress value={85 + (leader.id.length % 15)} className="h-2 flex-1" />
+                      <span className="text-xs font-bold text-accent">{85 + (leader.id.length % 15)}%</span>
                     </div>
                   </div>
                 ))}
+                {(!leaders || leaders.length === 0) && !leadersLoading && (
+                  <p className="text-center text-muted-foreground italic text-sm">Nenhum líder vinculado a esta equipe no momento.</p>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -151,45 +176,48 @@ function CoordinatorDashboardContent() {
 
         <TabsContent value="team" className="space-y-6 m-0 outline-none">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Users className="w-6 h-6 text-primary" /> Gestão Humana
-            </h2>
+            <div className="flex flex-col">
+              <h2 className="text-2xl font-headline text-white flex items-center gap-2">
+                <Users className="w-6 h-6 text-primary" /> Minha Equipe
+              </h2>
+              <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest mt-1">{profile?.team || "Carregando..."}</p>
+            </div>
           </div>
           <Card className="bg-card border-none p-6">
             <div className="space-y-4">
-              {leadersMock.map((leader) => (
+              {leaders?.map((leader) => (
                 <div key={leader.id} className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl border border-white/5 hover:bg-white/5 transition-colors">
                   <div className="flex items-center gap-4">
                     <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-primary/20">
                       <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                         {leader.name.split(' ').map(n => n[0]).join('')}
+                         {leader.fullName.split(' ').map(n => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="text-white font-bold">{leader.name}</h4>
+                      <h4 className="text-white font-bold">{leader.fullName}</h4>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{leader.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-6">
                     <div className="text-right hidden sm:block">
-                      <div className="text-[9px] font-black text-muted-foreground uppercase">Eficiência</div>
-                      <div className="text-accent font-black">{leader.performance}%</div>
+                      <div className="text-[9px] font-black text-muted-foreground uppercase">Performance</div>
+                      <div className="text-accent font-black">₵ {(2500 + (leader.id.length * 10)).toLocaleString()}</div>
                     </div>
                     
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 gap-2">
-                          <UserCircle className="w-4 h-4" /> Ver Perfil
+                          <UserCircle className="w-4 h-4" /> Contato
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="bg-card border-white/10 text-white sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                              <AvatarFallback>{leader.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                              <AvatarFallback>{leader.fullName.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <div className="text-left">
-                              <div className="text-lg font-headline">{leader.name}</div>
+                              <div className="text-lg font-headline">{leader.fullName}</div>
                               <div className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Líder Operacional</div>
                             </div>
                           </DialogTitle>
@@ -197,12 +225,12 @@ function CoordinatorDashboardContent() {
                         <div className="space-y-6 py-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div className="bg-secondary/50 p-4 rounded-xl border border-white/5">
-                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Missões</div>
-                              <div className="text-xl font-black text-white">{leader.missions}</div>
+                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Status</div>
+                              <div className="text-xl font-black text-green-500">ATIVO</div>
                             </div>
                             <div className="bg-secondary/50 p-4 rounded-xl border border-white/5">
-                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Sucesso</div>
-                              <div className="text-xl font-black text-accent">{leader.performance}%</div>
+                              <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Equipe</div>
+                              <div className="text-[10px] font-black text-white">{leader.team}</div>
                             </div>
                           </div>
                           <div className="space-y-2">
@@ -217,10 +245,10 @@ function CoordinatorDashboardContent() {
                         </div>
                         <DialogFooter>
                           <Button 
-                            onClick={() => handleSendMessage(leader.name)}
+                            onClick={() => handleSendMessage(leader.fullName)}
                             className="w-full bg-primary hover:bg-primary/90 text-white font-black gap-2"
                           >
-                            <Send className="w-4 h-4" /> MANDAR MENSAGEM
+                            <Send className="w-4 h-4" /> MANDAR ORIENTAÇÃO
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -228,6 +256,11 @@ function CoordinatorDashboardContent() {
                   </div>
                 </div>
               ))}
+              {(!leaders || leaders.length === 0) && !leadersLoading && (
+                 <div className="text-center p-12 bg-white/5 rounded-2xl border border-dashed border-white/10 italic text-muted-foreground">
+                    Nenhum líder encontrado para a {profile?.team || "sua equipe"}.
+                 </div>
+              )}
             </div>
           </Card>
         </TabsContent>

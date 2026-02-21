@@ -25,7 +25,6 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Só redireciona se houver um usuário autenticado E um cargo salvo
     const savedRole = localStorage.getItem("user_role");
     if (user && !isUserLoading && savedRole) {
       router.push(`/dashboard/${savedRole}`);
@@ -38,9 +37,15 @@ export default function LoginPage() {
     return "leader";
   };
 
+  const determineTeam = (email: string) => {
+    if (email.includes("externo")) return "Equipe do Externo";
+    return "Equipe da Comunicação";
+  };
+
   const setupUserPermissions = (userId: string, email: string) => {
     const role = determineRole(email);
     const roleTitle = role === "admin" ? "Admin" : role === "coordinator" ? "Coordinator" : "Leader";
+    const team = determineTeam(email);
     
     // Create UserProfile
     const userRef = doc(db, "userProfiles", userId);
@@ -50,6 +55,7 @@ export default function LoginPage() {
       fullName: email.split('@')[0].toUpperCase(),
       profileType: roleTitle,
       jobTitle: roleTitle + " do Sistema",
+      team: team,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }, { merge: true });
@@ -67,7 +73,6 @@ export default function LoginPage() {
     setIsLoading(true);
     setError("");
 
-    // Firebase requer no mínimo 6 caracteres
     const authPassword = password.length < 6 ? password.padEnd(6, '0') : password;
 
     try {

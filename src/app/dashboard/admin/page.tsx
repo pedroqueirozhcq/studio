@@ -65,7 +65,8 @@ import {
   Calendar,
   Trophy,
   Medal,
-  UserCheck
+  UserCheck,
+  Briefcase
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -88,6 +89,8 @@ const roleLabels: Record<string, string> = {
   Coordinator: "Coordenador",
   Leader: "Líder"
 };
+
+const teams = ["Equipe da Comunicação", "Equipe do Externo"];
 
 function AdminDashboardContent() {
   const db = useFirestore();
@@ -117,7 +120,7 @@ function AdminDashboardContent() {
   
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
-  const [editUserData, setEditUserData] = useState({ fullName: "", email: "" });
+  const [editUserData, setEditUserData] = useState({ fullName: "", email: "", team: "" });
   const [newRole, setNewRole] = useState("");
 
   const [msgTitle, setMsgTitle] = useState("");
@@ -129,6 +132,7 @@ function AdminDashboardContent() {
   const [rankingFilter, setRankingFilter] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
+  const [newUser, setNewUser] = useState({ fullName: "", email: "", profileType: "Leader", team: "Equipe da Comunicação" });
 
   const tabTitles: Record<string, string> = {
     bi: "Painel Estratégico",
@@ -139,7 +143,7 @@ function AdminDashboardContent() {
     ranking: "Ranking Global"
   };
 
-  const calculateExecutionTime = (createdAt: string, deliveredAt?: string) => {
+  const calculateExecutionTime = (createdAt: string, deliveredAt?: string | null) => {
     if (!deliveredAt) return "Pendente";
     const start = new Date(createdAt);
     const end = new Date(deliveredAt);
@@ -170,12 +174,12 @@ function AdminDashboardContent() {
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
         createdAt,
-        deliveredAt: deliveredAt || null,
+        deliveredAt: deliveredAt,
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
 
-    toast({ title: "Dados Sincronizados", description: "Missões de demonstração com tempos de entrega foram configuradas." });
+    toast({ title: "Dados Sincronizados", description: "Missões de demonstração configuradas." });
   };
 
   const handleCreateMission = () => {
@@ -196,6 +200,28 @@ function AdminDashboardContent() {
     toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada na nuvem." });
     setIsMissionOpen(false);
     setNewMission({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
+  };
+
+  const handleCreateUser = () => {
+    if (!newUser.fullName || !newUser.email) {
+      toast({ variant: "destructive", title: "Erro", description: "Preencha os campos obrigatórios." });
+      return;
+    }
+    // No mock we don't have auth creation here, just profile record
+    const tempId = `user-${Date.now()}`;
+    setDocumentNonBlocking(doc(db, "userProfiles", tempId), {
+      ...newUser,
+      id: tempId,
+      jobTitle: `${roleLabels[newUser.profileType]} do Sistema`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    setDocumentNonBlocking(doc(db, `roles_${newUser.profileType.toLowerCase()}`, tempId), { active: true }, { merge: true });
+
+    toast({ title: "Usuário Provisionado", description: "O novo membro foi cadastrado e alocado na equipe." });
+    setIsUserOpen(false);
+    setNewUser({ fullName: "", email: "", profileType: "Leader", team: "Equipe da Comunicação" });
   };
 
   const confirmDeleteMission = () => {
@@ -221,6 +247,7 @@ function AdminDashboardContent() {
     updateDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id), {
       fullName: editUserData.fullName,
       email: editUserData.email,
+      team: editUserData.team,
       updatedAt: new Date().toISOString()
     });
     toast({ title: "Perfil Atualizado", description: "As informações do usuário foram salvas." });
@@ -256,7 +283,7 @@ function AdminDashboardContent() {
 
   const openEditDialog = (u: any) => {
     setSelectedUser(u);
-    setEditUserData({ fullName: u.fullName, email: u.email });
+    setEditUserData({ fullName: u.fullName, email: u.email, team: u.team || "Equipe da Comunicação" });
     setIsEditUserOpen(true);
   };
 
@@ -291,7 +318,6 @@ function AdminDashboardContent() {
     else if (rankingFilter === "Coordenador") list = users.filter(u => u.profileType === "Coordinator");
     else if (rankingFilter === "Líder") list = users.filter(u => u.profileType === "Leader");
     
-    // Simulação de Score baseada no ID para o mock
     return list.map((u, idx) => ({
       ...u,
       score: 5000 - (idx * 150),
@@ -390,16 +416,28 @@ function AdminDashboardContent() {
                     <DialogDescription>Cadastre um novo membro no sistema.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="space-y-2"><Label>Nome Completo</Label><Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" /></div>
-                    <div className="space-y-2"><Label>Email Corporativo</Label><Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" /></div>
-                    <div className="space-y-2">
-                      <Label>Cargo</Label>
-                      <Select><SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione o cargo" /></SelectTrigger>
-                        <SelectContent><SelectItem value="Admin">Administrador</SelectItem><SelectItem value="Coordinator">Coordenador</SelectItem><SelectItem value="Leader">Líder</SelectItem></SelectContent>
-                      </Select>
+                    <div className="space-y-2"><Label>Nome Completo</Label><Input value={newUser.fullName} onChange={(e) => setNewUser({...newUser, fullName: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" /></div>
+                    <div className="space-y-2"><Label>Email Corporativo</Label><Input value={newUser.email} onChange={(e) => setNewUser({...newUser, email: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" /></div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Cargo</Label>
+                        <Select value={newUser.profileType} onValueChange={(v) => setNewUser({...newUser, profileType: v})}>
+                          <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent><SelectItem value="Admin">Administrador</SelectItem><SelectItem value="Coordinator">Coordenador</SelectItem><SelectItem value="Leader">Líder</SelectItem></SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Equipe</Label>
+                        <Select value={newUser.team} onValueChange={(v) => setNewUser({...newUser, team: v})}>
+                          <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            {teams.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
-                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={() => setIsUserOpen(false)} className="bg-primary">Cadastrar</Button></DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={handleCreateUser} className="bg-primary">Cadastrar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
@@ -411,14 +449,27 @@ function AdminDashboardContent() {
               <Table>
                 <TableHeader className="bg-secondary/30">
                   <TableRow className="border-white/5">
-                    <TableHead>Nome</TableHead><TableHead>Email</TableHead><TableHead>Cargo</TableHead><TableHead>Status</TableHead><TableHead className="text-right px-6">Ações</TableHead>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Equipe</TableHead>
+                    <TableHead>Cargo</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right px-6">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredUsersTable?.map((u) => (
                     <TableRow key={u.id} className="border-white/5">
-                      <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
-                      <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
+                      <TableCellUI>
+                        <div className="flex flex-col">
+                          <span className="text-white font-bold">{u.fullName}</span>
+                          <span className="text-[9px] text-muted-foreground uppercase">{u.email}</span>
+                        </div>
+                      </TableCellUI>
+                      <TableCellUI>
+                        <Badge variant="secondary" className="bg-secondary text-muted-foreground border-white/5 uppercase text-[9px] font-black">
+                          {u.team || "Sem Equipe"}
+                        </Badge>
+                      </TableCellUI>
                       <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{roleLabels[u.profileType] || u.profileType}</Badge></TableCellUI>
                       <TableCellUI><Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20"><CheckCircle2 className="w-3 h-3" /> Ativado</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
@@ -593,7 +644,7 @@ function AdminDashboardContent() {
                    <TableRow className="border-white/5">
                      <TableHead className="w-20"># Rank</TableHead>
                      <TableHead>Operador</TableHead>
-                     <TableHead>Cargo</TableHead>
+                     <TableHead>Equipe</TableHead>
                      <TableHead>Nível</TableHead>
                      <TableHead className="text-right px-6">Performance (₵)</TableHead>
                    </TableRow>
@@ -613,13 +664,13 @@ function AdminDashboardContent() {
                            </div>
                            <div className="flex flex-col">
                              <span className="text-white font-bold">{u.fullName}</span>
-                             <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">Ativo no Sistema</span>
+                             <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">{roleLabels[u.profileType]}</span>
                            </div>
                          </div>
                        </TableCellUI>
                        <TableCellUI>
-                         <Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">
-                           {roleLabels[u.profileType] || u.profileType}
+                         <Badge variant="secondary" className="bg-secondary text-muted-foreground border-white/5 uppercase text-[9px] font-black">
+                           {u.team || "Sem Equipe"}
                          </Badge>
                        </TableCellUI>
                        <TableCellUI>
@@ -656,6 +707,15 @@ function AdminDashboardContent() {
           <div className="space-y-4 py-4">
             <div className="space-y-2"><Label>Nome Completo</Label><Input value={editUserData.fullName} onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
             <div className="space-y-2"><Label>E-mail Corporativo</Label><Input value={editUserData.email} onChange={(e) => setEditUserData({...editUserData, email: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+            <div className="space-y-2">
+              <Label>Equipe</Label>
+              <Select value={editUserData.team} onValueChange={(v) => setEditUserData({...editUserData, team: v})}>
+                <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectContent>
+                  {teams.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <DialogFooter><Button variant="ghost" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button><Button onClick={handleUpdateUser} className="bg-primary">Salvar</Button></DialogFooter>
         </DialogContent>

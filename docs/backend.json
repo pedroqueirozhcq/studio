@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user within the CONNECTA system, storing their profile details and role.",
+      "description": "Represents a user within the CONNECTA system, storing their profile details, role, and assigned team.",
       "properties": {
         "id": {
           "type": "string",
@@ -31,6 +31,11 @@
         "jobTitle": {
           "type": "string",
           "description": "The user's job title or position."
+        },
+        "team": {
+          "type": "string",
+          "description": "The team the user belongs to (e.g., 'Equipe da Comunicação', 'Equipe do Externo').",
+          "enum": ["Equipe da Comunicação", "Equipe do Externo"]
         },
         "profilePictureUrl": {
           "type": "string",
