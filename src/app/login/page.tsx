@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,12 +103,11 @@ export default function LoginPage() {
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="relative h-20 w-20 mb-4 transition-transform duration-500 hover:scale-110">
-            <Image 
+          <div className="relative h-16 w-16 mb-4 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer">
+            <img 
               src={logoUrl} 
               alt="Connecta Logo" 
-              fill 
-              className="object-contain"
+              className="w-full h-full object-contain rounded-full shadow-lg"
             />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">

@@ -2,7 +2,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 
@@ -17,13 +16,11 @@ export default function WelcomePage() {
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
         {/* Logo Container com Movimento no Hover */}
-        <div className="relative h-24 w-24 md:h-32 md:w-32 transition-all duration-500 hover:scale-110 hover:-translate-y-2 cursor-pointer">
-          <Image 
+        <div className="relative h-20 w-20 transition-all duration-500 hover:scale-110 hover:-translate-y-2 cursor-pointer group">
+          <img 
             src={logoUrl} 
             alt="Connecta Logo" 
-            fill 
-            className="object-contain"
-            priority
+            className="w-full h-full object-contain rounded-full shadow-2xl group-hover:shadow-accent/40"
           />
         </div>
 
