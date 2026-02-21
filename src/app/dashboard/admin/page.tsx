@@ -143,8 +143,8 @@ function AdminDashboardContent() {
     
     if (diffInMinutes < 60) return `${diffInMinutes}m`;
     const hours = Math.floor(diffInMinutes / 60);
-    const mins = diffInMinutes % 60;
-    return `${hours}h ${mins}m`;
+    const mins = diffInMinutes / 60 % 60;
+    return `${hours}h ${Math.floor(mins)}m`;
   };
 
   const handleSeedData = () => {
