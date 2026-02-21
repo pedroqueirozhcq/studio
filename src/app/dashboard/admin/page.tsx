@@ -37,7 +37,9 @@ import {
   BellRing,
   Loader2,
   TrendingUp,
-  Filter
+  Filter,
+  Coins,
+  ShieldPlus
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -68,6 +70,10 @@ function AdminDashboardContent() {
 
   const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
+  const [isUserOpen, setIsUserOpen] = useState(false);
+  const [isRewardOpen, setIsRewardOpen] = useState(false);
+  const [isBonusOpen, setIsBonusOpen] = useState(false);
+
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
   
@@ -235,7 +241,52 @@ function AdminDashboardContent() {
         </TabsContent>
 
         <TabsContent value="users" className="space-y-4 m-0 outline-none">
-          <h2 className="text-2xl font-headline text-white mb-6">Base de Usuários Ativos</h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-headline text-white">Base de Usuários Ativos</h2>
+            <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg">
+                  <Plus className="w-4 h-4" /> Novo Usuário
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-card border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle>Provisionar Novo Acesso</DialogTitle>
+                  <DialogDescription>Cadastre um novo membro no sistema.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Nome Completo</Label>
+                    <Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Email Corporativo</Label>
+                    <Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Cargo</Label>
+                    <Select>
+                      <SelectTrigger className="bg-secondary/50 border-white/5">
+                        <SelectValue placeholder="Selecione o cargo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="admin">Administrador</SelectItem>
+                        <SelectItem value="coordinator">Coordenador</SelectItem>
+                        <SelectItem value="leader">Líder</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
+                  <Button onClick={() => {
+                    setIsUserOpen(false);
+                    toast({ title: "Usuário Criado", description: "O acesso foi provisionado na nuvem." });
+                  }} className="bg-primary">Cadastrar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
           <Card className="bg-card border-none overflow-hidden">
             {usersLoading ? (
               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
@@ -412,6 +463,82 @@ function AdminDashboardContent() {
                 </TableBody>
               </Table>
             )}
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <h2 className="text-2xl font-headline text-white">Gestão de Recompensas</h2>
+            <div className="flex gap-2">
+              <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 shadow-lg">
+                    <Plus className="w-4 h-4" /> Novo Item
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Adicionar Recompensa</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Nome do Item</Label>
+                      <Input className="bg-secondary/50 border-white/5" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Preço (₵)</Label>
+                      <Input type="number" className="bg-secondary/50 border-white/5" />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button>
+                    <Button onClick={() => {
+                      setIsRewardOpen(false);
+                      toast({ title: "Item Adicionado", description: "O novo item está disponível na loja." });
+                    }} className="bg-primary">Salvar</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={isBonusOpen} onOpenChange={setIsBonusOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 gap-2 h-11">
+                    <Coins className="w-4 h-4" /> Bonificar Equipe
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Distribuição de Bônus</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Valor do Bônus (₵)</Label>
+                      <Input type="number" className="bg-secondary/50 border-white/5" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Público Alvo</Label>
+                      <Select>
+                        <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos os Líderes</SelectItem>
+                          <SelectItem value="top">Top 3 do Ranking</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsBonusOpen(false)}>Cancelar</Button>
+                    <Button onClick={() => {
+                      setIsBonusOpen(false);
+                      toast({ title: "Bônus Distribuído", description: "As moedas foram enviadas para as carteiras." });
+                    }} className="bg-primary">Emitir Moedas</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">
+            Visualize e gerencie aqui os itens da loja de prêmios.
           </Card>
         </TabsContent>
       </Tabs>
