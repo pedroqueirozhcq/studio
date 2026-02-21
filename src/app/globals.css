@@ -15,9 +15,9 @@
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Amarelo Refinado (Tom de ouro/âmbar para melhor contraste) */
-    --primary: 45 85% 50%;
-    --primary-foreground: 180 38% 6%; /* Texto escuro sobre fundo amarelo */
+    /* Magenta Escuro como Cor Primária (Aprovada) */
+    --primary: 321 53% 35%;
+    --primary-foreground: 0 0% 100%; /* Texto branco sobre magenta */
     
     --secondary: 180 20% 14%;
     --secondary-foreground: 0 0% 98%;
@@ -25,27 +25,27 @@
     --muted: 180 15% 18%;
     --muted-foreground: 180 5% 65%;
     
-    /* Magenta como Acento (Destaque da Logo 'A') */
-    --accent: 321 53% 55%;
-    --accent-foreground: 0 0% 100%;
+    /* Amarelo Ouro como Cor de Destaque (Accents) */
+    --accent: 45 85% 50%;
+    --accent-foreground: 180 38% 6%; /* Texto preto sobre amarelo */
     
     --border: 180 15% 15%;
     --input: 180 15% 15%;
-    --ring: 45 85% 50%;
+    --ring: 321 53% 35%;
     --radius: 0.75rem;
     
-    --chart-1: 45 85% 50%;
-    --chart-2: 321 53% 55%;
+    --chart-1: 321 53% 35%;
+    --chart-2: 45 85% 50%;
     --chart-3: 180 38% 40%;
     
     --sidebar-background: 180 45% 4%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 45 85% 50%;
-    --sidebar-primary-foreground: 180 38% 6%;
+    --sidebar-primary: 321 53% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 180 20% 12%;
-    --sidebar-accent-foreground: 45 85% 50%;
+    --sidebar-accent-foreground: 321 53% 35%;
     --sidebar-border: 180 15% 10%;
-    --sidebar-ring: 45 85% 50%;
+    --sidebar-ring: 321 53% 35%;
   }
 }
 

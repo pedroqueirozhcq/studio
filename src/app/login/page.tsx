@@ -33,18 +33,17 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const determineRole = (email: string) => {
-    if (email.includes("admin")) return "admin";
-    if (email.includes("coord")) return "coordinator";
-    return "leader";
-  };
-
-  const determineTeam = (email: string) => {
-    if (email.includes("externo")) return "Equipe do Externo";
-    return "Equipe da Comunicação";
-  };
-
   const setupUserPermissions = (userId: string, email: string) => {
+    const determineRole = (email: string) => {
+      if (email.includes("admin")) return "admin";
+      if (email.includes("coord")) return "coordinator";
+      return "leader";
+    };
+    const determineTeam = (email: string) => {
+      if (email.includes("externo")) return "Equipe do Externo";
+      return "Equipe da Comunicação";
+    };
+
     const role = determineRole(email);
     const roleTitle = role === "admin" ? "Admin" : role === "coordinator" ? "Coordinator" : "Leader";
     const team = determineTeam(email);
@@ -82,7 +81,7 @@ export default function LoginPage() {
       } catch (err: any) {
         if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
           userCredential = await createUserWithEmailAndPassword(auth, email, authPassword);
-          toast({ title: "Conta Criada", description: "Usuário provisionado automaticamente no Firestore." });
+          toast({ title: "Conta Criada", description: "Usuário provisionado automaticamente no sistema." });
         } else {
           throw err;
         }
