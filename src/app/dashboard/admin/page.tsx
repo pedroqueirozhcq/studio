@@ -42,7 +42,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
 
 // DADOS DE BI
@@ -90,25 +90,20 @@ function AdminDashboardContent() {
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
 
   const handleSeedData = () => {
-    if (missions && missions.length > 5) {
+    if (missions && missions.length > 5 && users && users.length > 5) {
       toast({ title: "Base já populada", description: "O sistema já possui dados suficientes para apresentação." });
       return;
     }
 
+    // Gerar 30 Missões
     const demoMissions = [
       { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
       { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
       { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "🟡 Média", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
       { title: "Otimização de Assets UI", status: "Concluída", urgency: "🟢 Normal", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
-      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." },
-      { title: "Relatório de Impacto Social", status: "Finalizada", urgency: "🟡 Média", reward: 600, description: "Documentação dos resultados das missões em campo." },
-      { title: "Manutenção de Hardware", status: "Concluída", urgency: "🟢 Normal", reward: 450, description: "Check-up preventivo nos dispositivos dos líderes operacionais." },
-      { title: "Integração API Maps", status: "Em Andamento", urgency: "🔴 Crítica", reward: 900, description: "Implementação de rastreamento geográfico em tempo real." },
-      { title: "Backup Global de Dados", status: "Finalizada", urgency: "🟡 Média", reward: 1000, description: "Criação de redundância em multi-regiões para segurança." },
-      { title: "Workshop Soft Skills", status: "Concluída", urgency: "🟢 Normal", reward: 400, description: "Desenvolvimento de liderança e comunicação para coordenadores." }
+      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
     ];
 
-    // Criar 30 missões repetindo e variando os dados
     for (let i = 0; i < 30; i++) {
       const template = demoMissions[i % demoMissions.length];
       addDocumentNonBlocking(collection(db, "missions"), {
@@ -120,7 +115,29 @@ function AdminDashboardContent() {
       });
     }
 
-    toast({ title: "Apresentação Preparada", description: "30 missões estratégicas foram enviadas para a nuvem." });
+    // Gerar 31 Usuários
+    for (let i = 0; i < 31; i++) {
+      const isCoord = i < 10;
+      const role = isCoord ? "Coordinator" : "Leader";
+      const marker = isCoord ? "coordinator" : "leader";
+      const id = `mock-user-${i}`;
+      
+      const userProfile = {
+        id,
+        username: `user_${i}`,
+        fullName: isCoord ? `Coord. Extra #${i + 1}` : `Líder Operacional #${i - 9}`,
+        email: `user${i}@connecta.com`,
+        profileType: role,
+        jobTitle: `${role} do Sistema`,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      setDocumentNonBlocking(doc(db, "userProfiles", id), userProfile, { merge: true });
+      setDocumentNonBlocking(doc(db, `roles_${marker}`, id), { active: true }, { merge: true });
+    }
+
+    toast({ title: "Apresentação Preparada", description: "30 missões e 31 usuários foram provisionados na nuvem." });
   };
 
   const handleCreateMission = () => {
@@ -250,7 +267,7 @@ function AdminDashboardContent() {
               </Select>
             </MetricCard>
             <MetricCard 
-              title="Usuários na Nuvem" 
+              title="Usuários" 
               value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
