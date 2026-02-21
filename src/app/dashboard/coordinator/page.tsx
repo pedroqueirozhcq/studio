@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useState, useEffect, useMemo } from "react";
@@ -195,8 +194,8 @@ function CoordinatorDashboardContent() {
                       <span className="text-xs text-muted-foreground font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Progress value={leader.progress} className="h-2 flex-1" />
-                      <span className={`text-xs font-bold ${leader.color}`}>{leader.progress}%</span>
+                      <Progress value={leader.progress} className="h-2 flex-1" indicatorClassName="bg-accent" />
+                      <span className={`text-xs font-bold text-accent`}>{leader.progress}%</span>
                     </div>
                   </div>
                 ))}
