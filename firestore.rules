@@ -4,15 +4,6 @@ service cloud.firestore {
 
     /**
      * CONNECTA - Cloud Firestore Security Rules
-     * 
-     * Core Philosophy:
-     * This ruleset enforces a multi-tier authorization model based on user roles (Admin, Coordinator, Leader).
-     * It prioritizes path-based ownership for user profiles and denormalized identity checks for mission tasks.
-     * 
-     * Data Structure:
-     * - /userProfiles/{userId}: Individual user data, secured by UID ownership.
-     * - /missions/{missionId}: Task-oriented data. Accessible by Admins/Coordinators, and by Leaders if assigned.
-     * - /roles_admin, /roles_coordinator, /roles_leader: Specialized marker collections for high-performance RBAC checks.
      */
 
     // --- HELPER FUNCTIONS ---
@@ -66,22 +57,22 @@ service cloud.firestore {
     match /roles_admin/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId) || isAdmin();
-      allow update, delete: if isAdmin();
+      allow create, update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     match /roles_coordinator/{userId} {
       allow get: if isOwner(userId) || isAdmin() || isCoordinator();
       allow list: if isAdmin() || isCoordinator();
-      allow create: if isOwner(userId) || isAdmin();
-      allow update, delete: if isAdmin();
+      allow create, update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     match /roles_leader/{userId} {
       allow get: if isOwner(userId) || isAdmin() || isCoordinator() || isLeader();
       allow list: if isAdmin() || isCoordinator();
-      allow create: if isOwner(userId) || isAdmin() || isCoordinator();
-      allow update, delete: if isAdmin();
+      allow create, update: if isOwner(userId) || isAdmin() || isCoordinator();
+      allow delete: if isAdmin();
     }
   }
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -108,7 +107,7 @@ export default function DashboardSidebar() {
             />
           </div>
           <span className="font-headline text-2xl text-white tracking-tighter">
-            CONNECT<span className="text-primary">A</span>
+            CONNECT<span className="text-primary font-black">A</span>
           </span>
         </Link>
       </SidebarHeader>
