@@ -38,7 +38,9 @@ import {
   Loader2,
   TrendingUp,
   Coins,
-  Database
+  Database,
+  CheckCircle2,
+  XCircle
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -84,10 +86,19 @@ function AdminDashboardContent() {
   const [msgContent, setMsgContent] = useState("");
   
   const [missionFilter, setMissionFilter] = useState("Todas");
+  const [userFilter, setUserFilter] = useState("Todos");
   const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
   const [metricUserRole, setMetricUserRole] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
+
+  const tabTitles: Record<string, string> = {
+    bi: "Painel Estratégico",
+    users: "Gestão de Usuários",
+    missions: "Gestão de Missões",
+    rewards: "Gestão de Recompensas",
+    ranking: "Ranking Global"
+  };
 
   const handleSeedData = () => {
     // Gerar 30 Missões com IDs fixos para permitir reset e evitar duplicidade
@@ -114,15 +125,17 @@ function AdminDashboardContent() {
 
     // Gerar 31 Usuários com IDs fixos
     for (let i = 0; i < 31; i++) {
-      const isCoord = i < 10;
-      const role = isCoord ? "Coordinator" : "Leader";
-      const marker = isCoord ? "coordinator" : "leader";
+      let role = "Leader";
+      if (i === 0) role = "Admin";
+      else if (i < 10) role = "Coordinator";
+      
+      const marker = role.toLowerCase();
       const id = `mock-user-${i}`;
       
       const userProfile = {
         id,
         username: `user_${i}`,
-        fullName: isCoord ? `Coord. Extra #${i + 1}` : `Líder Operacional #${i - 9}`,
+        fullName: i === 0 ? "Admin Master" : role === "Coordinator" ? `Coord. Extra #${i}` : `Líder Operacional #${i - 9}`,
         email: `user${i}@connecta.com`,
         profileType: role,
         jobTitle: `${role} do Sistema`,
@@ -167,6 +180,12 @@ function AdminDashboardContent() {
     return missions.filter(m => m.status === missionFilter);
   }, [missions, missionFilter]);
 
+  const filteredUsersTable = useMemo(() => {
+    if (!users) return [];
+    if (userFilter === "Todos") return users;
+    return users.filter(u => u.profileType === userFilter);
+  }, [users, userFilter]);
+
   const filteredMissionCount = useMemo(() => {
     if (!missions) return "0";
     if (metricMissionStatus === "Todas") return missions.length.toString();
@@ -176,21 +195,15 @@ function AdminDashboardContent() {
   const filteredUserCount = useMemo(() => {
     if (!users) return "0";
     if (metricUserRole === "Todos") return users.length.toString();
-    
-    const roleMapping: Record<string, string> = {
-      "Coordenadores": "Coordinator",
-      "Líderes": "Leader"
-    };
-    
-    return users.filter(u => u.profileType === roleMapping[metricUserRole]).length.toString();
+    return users.filter(u => u.profileType === metricUserRole).length.toString();
   }, [users, metricUserRole]);
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">Monitoramento <span className="text-primary">Estratégico</span></h1>
-          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações Cloud</p>
+          <h1 className="text-3xl font-headline text-white tracking-tight">{tabTitles[currentTab]}</h1>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Monitoramento e Gestão de Ativos Cloud</p>
         </div>
         <div className="flex gap-3">
           <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6">
@@ -277,8 +290,9 @@ function AdminDashboardContent() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Todos">Todos</SelectItem>
-                  <SelectItem value="Coordenadores">Coordenadores</SelectItem>
-                  <SelectItem value="Líderes">Líderes</SelectItem>
+                  <SelectItem value="Admin">Administradores</SelectItem>
+                  <SelectItem value="Coordinator">Coordenadores</SelectItem>
+                  <SelectItem value="Leader">Líderes</SelectItem>
                 </SelectContent>
               </Select>
             </MetricCard>
@@ -334,51 +348,87 @@ function AdminDashboardContent() {
         </TabsContent>
 
         <TabsContent value="users" className="space-y-4 m-0 outline-none">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-headline text-white">Base de Usuários Ativos</h2>
-            <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg">
-                  <Plus className="w-4 h-4" /> Novo Usuário
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-card border-white/10 text-white">
-                <DialogHeader>
-                  <DialogTitle>Provisionar Novo Acesso</DialogTitle>
-                  <DialogDescription>Cadastre um novo membro no sistema.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label>Nome Completo</Label>
-                    <Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" />
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <h2 className="text-2xl font-headline text-white">Gestão de Usuários</h2>
+            
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                variant={userFilter === "Todos" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Todos")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Todos
+              </Button>
+              <Button 
+                variant={userFilter === "Admin" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Admin")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Admins
+              </Button>
+              <Button 
+                variant={userFilter === "Coordinator" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Coordinator")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Coordenadores
+              </Button>
+              <Button 
+                variant={userFilter === "Leader" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Leader")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Líderes
+              </Button>
+
+              <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                    <Plus className="w-3 h-3" /> Novo Usuário
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Provisionar Novo Acesso</DialogTitle>
+                    <DialogDescription>Cadastre um novo membro no sistema.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Nome Completo</Label>
+                      <Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Email Corporativo</Label>
+                      <Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Cargo</Label>
+                      <Select>
+                        <SelectTrigger className="bg-secondary/50 border-white/5">
+                          <SelectValue placeholder="Selecione o cargo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="admin">Administrador</SelectItem>
+                          <SelectItem value="coordinator">Coordenador</SelectItem>
+                          <SelectItem value="leader">Líder</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Email Corporativo</Label>
-                    <Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Cargo</Label>
-                    <Select>
-                      <SelectTrigger className="bg-secondary/50 border-white/5">
-                        <SelectValue placeholder="Selecione o cargo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrador</SelectItem>
-                        <SelectItem value="coordinator">Coordenador</SelectItem>
-                        <SelectItem value="leader">Líder</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
-                  <Button onClick={() => {
-                    setIsUserOpen(false);
-                    toast({ title: "Usuário Criado", description: "O acesso foi provisionado na nuvem." });
-                  }} className="bg-primary">Cadastrar</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
+                    <Button onClick={() => {
+                      setIsUserOpen(false);
+                      toast({ title: "Usuário Criado", description: "O acesso foi provisionado na nuvem." });
+                    }} className="bg-primary">Cadastrar</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
           <Card className="bg-card border-none overflow-hidden">
             {usersLoading ? (
@@ -390,20 +440,29 @@ function AdminDashboardContent() {
                     <TableHead>Nome</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Cargo</TableHead>
-                    <TableHead className="text-right px-6">Ação</TableHead>
+                    <TableHead className="text-right px-6">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users?.map((u) => (
+                  {filteredUsersTable?.map((u) => (
                     <TableRow key={u.id} className="border-white/5">
                       <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
                       <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
                       <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{u.profileType}</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
-                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Activity className="w-4 h-4" /></Button>
+                        <Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20">
+                          <CheckCircle2 className="w-3 h-3" /> Ativado
+                        </Badge>
                       </TableCellUI>
                     </TableRow>
                   ))}
+                  {filteredUsersTable.length === 0 && (
+                    <TableRow>
+                      <TableCellUI colSpan={4} className="text-center py-10 text-muted-foreground italic">
+                        Nenhum usuário encontrado com este filtro.
+                      </TableCellUI>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             )}
