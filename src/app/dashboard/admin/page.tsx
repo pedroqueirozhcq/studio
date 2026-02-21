@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -112,7 +113,7 @@ function AdminDashboardContent() {
   const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
   const [metricUserRole, setMetricUserRole] = useState("Todos");
 
-  const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
+  const [newMission, setNewMission] = useState({ title: "", urgency: "Normal", reward: 100, description: "" });
 
   const tabTitles: Record<string, string> = {
     bi: "Painel Estratégico",
@@ -124,13 +125,14 @@ function AdminDashboardContent() {
 
   const handleSeedData = () => {
     const demoMissions = [
-      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
-      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
-      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "🟡 Média", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
-      { title: "Otimização de Assets UI", status: "Concluída", urgency: "🟢 Normal", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
-      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
+      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
+      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
+      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "Média", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
+      { title: "Otimização de Assets UI", status: "Concluída", urgency: "Normal", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
+      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
     ];
 
+    // Seed Missões (IDs fixos para resetar/sobrescrever)
     for (let i = 0; i < 30; i++) {
       const template = demoMissions[i % demoMissions.length];
       const missionId = `mock-mission-${i}`;
@@ -144,6 +146,7 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
+    // Seed Usuários (31 usuários fixos)
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
@@ -186,7 +189,7 @@ function AdminDashboardContent() {
 
     toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada na nuvem." });
     setIsMissionOpen(false);
-    setNewMission({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
+    setNewMission({ title: "", urgency: "Normal", reward: 100, description: "" });
   };
 
   const handleDeleteMission = (id: string) => {
@@ -630,9 +633,9 @@ function AdminDashboardContent() {
                         >
                           <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="🔴 Crítica">🔴 Crítica</SelectItem>
-                            <SelectItem value="🟡 Média">🟡 Média</SelectItem>
-                            <SelectItem value="🟢 Normal">🟢 Normal</SelectItem>
+                            <SelectItem value="Crítica">🔴 Crítica</SelectItem>
+                            <SelectItem value="Média">🟡 Média</SelectItem>
+                            <SelectItem value="Normal">🟢 Normal</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -683,8 +686,8 @@ function AdminDashboardContent() {
                     <TableRow key={m.id} className="border-white/5">
                       <TableCellUI className="text-white font-bold">{m.title}</TableCellUI>
                       <TableCellUI>
-                        <Badge className={m.urgency.includes("🔴") ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>
-                          {m.urgency}
+                        <Badge className={m.urgency === "Crítica" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>
+                          {m.urgency === "Crítica" ? "🔴 Crítica" : m.urgency === "Média" ? "🟡 Média" : "🟢 Normal"}
                         </Badge>
                       </TableCellUI>
                       <TableCellUI>
@@ -784,7 +787,7 @@ function AdminDashboardContent() {
         </TabsContent>
       </Tabs>
 
-      {/* Dialog para Editar Usuário */}
+      {/* Diálogos de Gestão (Fora da Tabela para evitar bloqueio de foco) */}
       <Dialog open={isEditUserOpen} onOpenChange={(open) => {
         setIsEditUserOpen(open);
         if(!open) setSelectedUser(null);
@@ -819,7 +822,6 @@ function AdminDashboardContent() {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog para Alterar Cargo */}
       <Dialog open={isChangeRoleOpen} onOpenChange={(open) => {
         setIsChangeRoleOpen(open);
         if(!open) setSelectedUser(null);
@@ -830,11 +832,13 @@ function AdminDashboardContent() {
             <DialogDescription>Defina o novo cargo do usuário no sistema.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="bg-secondary/30 p-4 rounded-xl border border-white/5 mb-4">
-              <div className="text-[10px] font-black uppercase text-muted-foreground opacity-60">Usuário Selecionado</div>
-              <div className="text-white font-bold">{selectedUser?.fullName}</div>
-              <div className="text-[10px] text-primary uppercase font-bold">{selectedUser ? roleLabels[selectedUser.profileType] : ""}</div>
-            </div>
+            {selectedUser && (
+              <div className="bg-secondary/30 p-4 rounded-xl border border-white/5 mb-4">
+                <div className="text-[10px] font-black uppercase text-muted-foreground opacity-60">Usuário Selecionado</div>
+                <div className="text-white font-bold">{selectedUser.fullName}</div>
+                <div className="text-[10px] text-primary uppercase font-bold">{roleLabels[selectedUser.profileType]}</div>
+              </div>
+            )}
             <div className="space-y-2">
               <Label>Novo Cargo</Label>
               <Select value={newRole} onValueChange={setNewRole}>
