@@ -57,6 +57,12 @@ const dataBI = [
   { name: 'Jun', missoes: 590, moedas: 6800 },
 ];
 
+const roleLabels: Record<string, string> = {
+  Admin: "Administrador",
+  Coordinator: "Coordenador",
+  Leader: "Líder"
+};
+
 function AdminDashboardContent() {
   const db = useFirestore();
   const { user } = useUser();
@@ -101,7 +107,6 @@ function AdminDashboardContent() {
   };
 
   const handleSeedData = () => {
-    // Gerar 30 Missões com IDs fixos para permitir reset e evitar duplicidade
     const demoMissions = [
       { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
       { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
@@ -123,7 +128,6 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    // Gerar 31 Usuários com IDs fixos
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
@@ -135,10 +139,10 @@ function AdminDashboardContent() {
       const userProfile = {
         id,
         username: `user_${i}`,
-        fullName: i === 0 ? "Admin Master" : role === "Coordinator" ? `Coord. Extra #${i}` : `Líder Operacional #${i - 9}`,
+        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coordenador #${i}` : `Líder Operacional #${i - 9}`,
         email: `user${i}@connecta.com`,
         profileType: role,
-        jobTitle: `${role} do Sistema`,
+        jobTitle: `${roleLabels[role]} do Sistema`,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -277,7 +281,7 @@ function AdminDashboardContent() {
               </Select>
             </MetricCard>
             <MetricCard 
-              title="Usuários" 
+              title="Usuário" 
               value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
@@ -366,7 +370,7 @@ function AdminDashboardContent() {
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
-                Admins
+                Administradores
               </Button>
               <Button 
                 variant={userFilter === "Coordinator" ? "default" : "secondary"}
@@ -448,7 +452,7 @@ function AdminDashboardContent() {
                     <TableRow key={u.id} className="border-white/5">
                       <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
                       <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
-                      <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{u.profileType}</Badge></TableCellUI>
+                      <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{roleLabels[u.profileType] || u.profileType}</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
                         <Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20">
                           <CheckCircle2 className="w-3 h-3" /> Ativado

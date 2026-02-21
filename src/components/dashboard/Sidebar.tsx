@@ -66,9 +66,9 @@ export default function DashboardSidebar() {
     if (isAdmin) {
       return [
         { name: "Painel Estratégico", href: "/dashboard/admin?tab=bi", icon: BarChart3, tab: "bi" },
-        { name: "Gestão Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
-        { name: "Gestão Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
-        { name: "Gestão Recompensas", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
+        { name: "Gestão de Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
+        { name: "Gestão de Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Gestão de Recompensas", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
         { name: "Ranking Global", href: "/dashboard/admin?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }
