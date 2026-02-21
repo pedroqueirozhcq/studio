@@ -42,8 +42,8 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, doc } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
 
 // DADOS DE BI
 const dataBI = [
@@ -143,7 +143,7 @@ function AdminDashboardContent() {
       return;
     }
 
-    addDocumentNonBlocking(collection(db, "missions"), {
+    addDoc(collection(db, "missions"), {
       ...newMission,
       status: "Em Andamento",
       assignedLeaderId: "global",
@@ -441,7 +441,7 @@ function AdminDashboardContent() {
               </Button>
               <Button 
                 variant={missionFilter === "Finalizada" ? "default" : "secondary"}
-                onClick={() => setMetricMissionStatus("Finalizada")}
+                onClick={() => setMissionFilter("Finalizada")}
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
@@ -550,7 +550,7 @@ function AdminDashboardContent() {
                     <TableRow>
                       <TableCellUI colSpan={5} className="text-center py-10 text-muted-foreground italic">
                         Nenhuma missão encontrada com este filtro.
-                      </TableCellUIUI>
+                      </TableCellUI>
                     </TableRow>
                   )}
                 </TableBody>
