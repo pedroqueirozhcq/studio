@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense, useEffect } from "react";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar, Briefcase } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar, Briefcase, Medal } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
@@ -103,7 +104,7 @@ function LeaderDashboardContent() {
         </div>
         {profile?.team && (
           <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg">
-            <Briefcase className="w-4 h-4" /> {profile.team}
+            <Briefcase className="w-4 h-4 text-white" /> {profile.team}
           </Badge>
         )}
       </div>
@@ -113,7 +114,7 @@ function LeaderDashboardContent() {
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-6 h-6 text-accent" /> Operações Disponíveis
+              <ClipboardList className="w-6 h-6 text-blue-400" /> Operações Disponíveis
             </h2>
             <div className="flex items-center gap-4 bg-primary/20 px-6 py-2 rounded-full ring-2 ring-accent/50 shadow-lg">
               <Zap className="w-4 h-4 text-accent fill-accent" />
@@ -127,13 +128,13 @@ function LeaderDashboardContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {missions?.map((mission) => (
                 <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-accent/50 transition-all overflow-hidden group border-b-4 border-primary">
-                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-accent" : "bg-green-500"}`} />
+                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <div className="flex flex-col gap-1">
                         <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[10px] w-fit">ID: {mission.id.slice(0,5)}</Badge>
                         <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-accent" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                          <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                         </span>
                       </div>
                       <div className="flex items-center gap-1 text-accent font-black">
@@ -176,7 +177,7 @@ function LeaderDashboardContent() {
 
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-            <Trophy className="w-6 h-6 text-accent" /> Ranking de Operadores
+            <Trophy className="w-6 h-6 text-yellow-500" /> Ranking de Operadores
           </h2>
           <Card className="bg-card border-none overflow-hidden border-t-4 border-primary">
             <Table>
@@ -214,7 +215,7 @@ function LeaderDashboardContent() {
               </div>
             </div>
             <div className="w-full md:w-64 space-y-2">
-              <Progress value={levelProgress} className="h-3" />
+              <Progress value={levelProgress} className="h-3" indicatorClassName="bg-accent" />
               <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
                 <span>Progresso Nível</span>
                 <span className="text-accent">LVL 12</span>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense, useMemo } from "react";
@@ -347,7 +348,7 @@ function AdminDashboardContent() {
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <MetricCard title="Missões Ativas" value={missions?.length || "0"} change="+12.5%" color="text-accent" icon={Activity} description="Volume operacional atual" />
+            <MetricCard title="Missões Ativas" value={missions?.length || "0"} change="+12.5%" color="text-blue-400" icon={Activity} description="Volume operacional atual" />
             <MetricCard title="Membros" value={users?.length || "0"} change="+5.2%" color="text-primary" icon={Users} description="Efetivo no ecossistema" />
           </div>
 
@@ -355,7 +356,7 @@ function AdminDashboardContent() {
              <Card className="bg-card border-none shadow-xl border-t-4 border-primary">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-accent" /> Fluxo de Moedas (₵)
+                  <TrendingUp className="w-5 h-5 text-green-400" /> Fluxo de Moedas (₵)
                 </CardTitle>
                 <CardDescription>Moedas emitidas por performance</CardDescription>
               </CardHeader>
@@ -375,7 +376,7 @@ function AdminDashboardContent() {
             <Card className="bg-card border-none shadow-xl border-t-4 border-accent">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-primary" /> Histórico de Missões
+                  <Activity className="w-5 h-5 text-blue-400" /> Histórico de Missões
                 </CardTitle>
                 <CardDescription>Crescimento operacional mensal</CardDescription>
               </CardHeader>
@@ -552,7 +553,7 @@ function AdminDashboardContent() {
                         <div className="flex flex-col">
                           <span className="text-white font-bold">{m.title}</span>
                           <span className="text-[9px] text-muted-foreground font-black uppercase flex items-center gap-1 mt-1">
-                            <Calendar className="w-3 h-3 text-accent" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                            <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                           </span>
                         </div>
                       </TableCellUI>
@@ -625,7 +626,7 @@ function AdminDashboardContent() {
         <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-6 h-6 text-accent" /> Classificação Operacional
+              <Trophy className="w-6 h-6 text-yellow-500" /> Classificação Operacional
             </h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
@@ -657,7 +658,7 @@ function AdminDashboardContent() {
                        <TableCellUI>
                          <div className="flex items-center gap-3">
                            <div className={`w-10 h-10 rounded-xl bg-accent/10 border-accent/20 flex items-center justify-center border`}>
-                             {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-accent" />}
+                             {idx === 0 ? <Trophy className="w-5 h-5 text-yellow-500" /> : <Medal className="w-5 h-5 text-gray-400" />}
                            </div>
                            <div className="flex flex-col">
                              <span className="text-white font-bold">{u.fullName}</span>

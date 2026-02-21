@@ -76,7 +76,6 @@ function CoordinatorDashboardContent() {
   }, [db, profile?.team]);
 
   const allMissionsQuery = useMemoFirebase(() => {
-    // FIX: Somente carregar missões se o usuário estiver autenticado para evitar erros de permissão
     if (!db || !user) return null;
     return collection(db, "missions");
   }, [db, user]);
@@ -100,31 +99,26 @@ function CoordinatorDashboardContent() {
   }, [completedCount, totalCount]);
 
   const metrics = [
-    { name: "Líder", value: leaders?.length?.toString() || "0", icon: Users },
-    { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity },
-    { name: "Meta Semanal", value: metaValue, icon: Target, description: "Missões realizadas" },
-    { name: "Média Resposta", value: "23m 39s", icon: Clock },
+    { name: "Líder", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
+    { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity, iconColor: "text-orange-400" },
+    { name: "Meta Semanal", value: metaValue, icon: Target, iconColor: "text-green-400", description: "Missões realizadas" },
+    { name: "Média Resposta", value: "23m 39s", icon: Clock, iconColor: "text-purple-400" },
   ];
 
   const simulatedLeaders = [
-    { id: "s1", name: "Ricardo Silva", progress: 42, color: "text-accent" },
-    { id: "s2", name: "Juliana Mendes", progress: 58, color: "text-accent" },
-    { id: "s3", name: "Marcos Vinícius", progress: 35, color: "text-accent" },
-    { id: "s4", name: "Ana Paula", progress: 67, color: "text-accent" },
-    { id: "s5", name: "Felipe Torres", progress: 72, color: "text-accent" },
-    { id: "s6", name: "Beatriz Lemos", progress: 88, color: "text-accent" },
-    { id: "s7", name: "Gustavo Henrique", progress: 95, color: "text-accent" },
+    { id: "s1", name: "Ricardo Silva", progress: 42 },
+    { id: "s2", name: "Juliana Mendes", progress: 58 },
+    { id: "s3", name: "Marcos Vinícius", progress: 35 },
+    { id: "s4", name: "Ana Paula", progress: 67 },
+    { id: "s5", name: "Felipe Torres", progress: 72 },
+    { id: "s6", name: "Beatriz Lemos", progress: 88 },
+    { id: "s7", name: "Gustavo Henrique", progress: 95 },
   ];
 
   const missionsFromAdmin = [
     { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados.", createdAt: new Date().toISOString() },
     { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
     { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca.", createdAt: new Date(Date.now() - 7200000).toISOString() },
-  ];
-
-  const leaderDeliveries = [
-    { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Ricardo Silva", status: "Aguardando Avaliação", reward: 500 },
-    { id: "L-505", title: "Relatório de Impacto Sul", leader: "Beatriz Lemos", status: "Aguardando Avaliação", reward: 250 },
   ];
 
   const handleRate = (missionId: string, rating: number) => {
@@ -168,7 +162,7 @@ function CoordinatorDashboardContent() {
                     <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
                     {metric.description && <span className="text-[9px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
                   </div>
-                  <metric.icon className="h-4 w-4 text-accent" />
+                  <metric.icon className={`h-4 w-4 ${metric.iconColor}`} />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-black text-white">{metric.value}</div>
@@ -210,7 +204,7 @@ function CoordinatorDashboardContent() {
           <div className="flex justify-between items-center">
             <div className="flex flex-col">
               <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-                <Users className="w-6 h-6 text-accent" /> Minha Equipe
+                <Users className="w-6 h-6 text-blue-400" /> Minha Equipe
               </h2>
               <p className="text-xs text-primary font-bold uppercase tracking-widest mt-1">{profile?.team || "Carregando..."}</p>
             </div>
@@ -239,7 +233,7 @@ function CoordinatorDashboardContent() {
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 font-bold">
-                          <UserCircle className="w-4 h-4" /> Contato
+                          <UserCircle className="w-4 h-4 text-primary" /> Contato
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="bg-card border-white/10 text-white sm:max-w-[425px]">
@@ -300,7 +294,7 @@ function CoordinatorDashboardContent() {
             <div className="grid grid-cols-1 gap-4">
               {missionsFromAdmin.map(m => (
                 <Card key={m.id} className="bg-secondary/20 border-white/5 overflow-hidden group border-r-4 border-primary">
-                  <div className={`h-1 w-full ${m.urgency.includes("1h") ? 'bg-red-500' : m.urgency.includes("3h") ? 'bg-accent' : 'bg-green-500'}`} />
+                  <div className={`h-1 w-full ${m.urgency.includes("1h") ? 'bg-red-500' : m.urgency.includes("3h") ? 'bg-yellow-500' : 'bg-green-500'}`} />
                   <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start gap-6">
                     <div className="space-y-3 flex-1">
                       <div className="flex items-center gap-2">
@@ -310,10 +304,10 @@ function CoordinatorDashboardContent() {
                       <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
                       <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
                          <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                            <Calendar className="w-3.5 h-3.5" /> Emitida em: <span className="text-white ml-1">{format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}</span>
+                            <Calendar className="w-3.5 h-3.5 text-blue-400" /> Emitida em: <span className="text-white ml-1">{format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}</span>
                          </div>
                          <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                            <Clock className="w-3.5 h-3.5" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
+                            <Clock className="w-3.5 h-3.5 text-purple-400" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
                          </div>
                          <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
                       </div>
@@ -326,54 +320,12 @@ function CoordinatorDashboardContent() {
               ))}
             </div>
           </div>
-
-          <div className="space-y-4">
-            <h2 className="text-xl font-headline text-white flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-primary" /> Avaliação de Entregas (Operacional)
-            </h2>
-            <div className="grid grid-cols-1 gap-4">
-              {leaderDeliveries.map(m => (
-                <Card key={m.id} className="bg-card border-none hover:ring-1 hover:ring-accent/30 transition-all border-l-4 border-accent">
-                  <CardContent className="p-6 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="border-primary/50 text-primary font-mono text-[10px]">{m.id}</Badge>
-                        <span className="text-lg font-bold text-white">{m.title}</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground mt-1">Líder: <span className="text-accent font-bold">{m.leader}</span></p>
-                    </div>
-                    
-                    <div className="flex flex-col items-end gap-3">
-                      <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            onClick={() => handleRate(m.id, star)}
-                            className="hover:scale-125 transition-transform"
-                          >
-                            <Star 
-                              className={`w-6 h-6 ${
-                                (ratings[m.id] || 0) >= star 
-                                ? "text-accent fill-accent" 
-                                : "text-muted-foreground/30"
-                              }`} 
-                            />
-                          </button>
-                        ))}
-                      </div>
-                      <span className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Atribuir Nota Técnica</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
         </TabsContent>
 
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <div className="space-y-4">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-6 h-6 text-accent" /> Ranking de Coordenadores
+              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking de Coordenadores
             </h2>
             <Card className="bg-card border-none overflow-hidden">
               <div className="p-4 space-y-3">
