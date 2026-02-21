@@ -350,7 +350,7 @@ function AdminDashboardContent() {
              <Card className="bg-card border-none shadow-xl">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" /> Fluxo de Emissão (₵)
+                  <TrendingUp className="w-5 h-5 text-primary" /> Fluxo de Moedas (₵)
                 </CardTitle>
                 <CardDescription>Volume de moedas emitidas mensalmente</CardDescription>
               </CardHeader>
