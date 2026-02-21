@@ -83,8 +83,11 @@ function AdminDashboardContent() {
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
   
-  // Filtro de Missões
+  // Filtro de Missões (Aba de Missões)
   const [missionFilter, setMissionFilter] = useState("Todas");
+  
+  // Filtro de Missões (Card de Métricas no BI)
+  const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
 
   // Form states
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
@@ -101,7 +104,7 @@ function AdminDashboardContent() {
 
     addDocumentNonBlocking(collection(db, "missions"), {
       ...newMission,
-      status: "Pendente",
+      status: "Em Andamento",
       assignedLeaderId: "global",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -117,12 +120,19 @@ function AdminDashboardContent() {
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
 
-  // Lógica de filtragem de missões
-  const filteredMissions = useMemo(() => {
+  // Lógica de filtragem para a tabela de missões
+  const filteredMissionsTable = useMemo(() => {
     if (!missions) return [];
     if (missionFilter === "Todas") return missions;
     return missions.filter(m => m.status === missionFilter);
   }, [missions, missionFilter]);
+
+  // Lógica de contagem para o MetricCard
+  const filteredMissionCount = useMemo(() => {
+    if (!missions) return "0";
+    if (metricMissionStatus === "Todas") return missions.length.toString();
+    return missions.filter(m => m.status === metricMissionStatus).length.toString();
+  }, [missions, metricMissionStatus]);
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
@@ -181,12 +191,24 @@ function AdminDashboardContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MetricCard 
               title="Missões" 
-              value={missions?.length || "0"} 
+              value={filteredMissionCount} 
               change="+12.5%" 
               color="text-accent" 
               icon={Activity} 
-              description="Operações ativas no banco de dados"
-            />
+              description="Filtro reativo de operações"
+            >
+               <Select value={metricMissionStatus} onValueChange={setMetricMissionStatus}>
+                <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Todas">Todas</SelectItem>
+                  <SelectItem value="Concluída">Concluídas</SelectItem>
+                  <SelectItem value="Em Andamento">Em Andamento</SelectItem>
+                  <SelectItem value="Finalizada">Finalizadas</SelectItem>
+                </SelectContent>
+              </Select>
+            </MetricCard>
             <MetricCard 
               title="Usuários na Nuvem" 
               value={users?.length || "0"} 
@@ -438,7 +460,7 @@ function AdminDashboardContent() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredMissions.map((m) => (
+                  {filteredMissionsTable.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
                       <TableCell className="text-white font-bold">{m.title}</TableCell>
                       <TableCell>
@@ -459,7 +481,7 @@ function AdminDashboardContent() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {filteredMissions.length === 0 && (
+                  {filteredMissionsTable.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-10 text-muted-foreground italic">
                         Nenhuma missão encontrada com este filtro.
@@ -552,7 +574,7 @@ function AdminDashboardContent() {
   );
 }
 
-function MetricCard({ title, value, change, color, icon: Icon, description }: any) {
+function MetricCard({ title, value, change, color, icon: Icon, description, children }: any) {
   return (
     <Card className="bg-card border-none shadow-2xl relative overflow-hidden group">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -560,7 +582,10 @@ function MetricCard({ title, value, change, color, icon: Icon, description }: an
           <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{title}</CardTitle>
           <CardDescription className="text-[10px]">{description}</CardDescription>
         </div>
-        <div className={`p-3 rounded-2xl bg-secondary/50 ${color}`}><Icon className="h-6 w-6" /></div>
+        <div className="flex items-center gap-3">
+          {children}
+          <div className={`p-3 rounded-2xl bg-secondary/50 ${color}`}><Icon className="h-6 w-6" /></div>
+        </div>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="text-4xl font-black text-white">{value}</div>
