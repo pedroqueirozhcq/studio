@@ -126,6 +126,7 @@ function AdminDashboardContent() {
   };
 
   const handleSeedData = () => {
+    // Semente inteligente: IDs fixos para evitar duplicatas e permitir reset
     const demoMissions = [
       { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
       { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
@@ -147,10 +148,11 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
+    // 31 Usuários: 1 Admin (fixo), 10 Coords, 20 Leaders
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
-      else if (i < 10) role = "Coordinator";
+      else if (i < 11) role = "Coordinator";
       
       const marker = role.toLowerCase();
       const id = `mock-user-${i}`;
@@ -158,7 +160,7 @@ function AdminDashboardContent() {
       const userProfile = {
         id,
         username: `user_${i}`,
-        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coordenador #${i}` : `Líder Operacional #${i - 9}`,
+        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coord. Extra #${i}` : `Líder Operacional #${i - 10}`,
         email: `user${i}@connecta.com`,
         profileType: role,
         jobTitle: `${roleLabels[role]} do Sistema`,
@@ -170,7 +172,7 @@ function AdminDashboardContent() {
       setDocumentNonBlocking(doc(db, `roles_${marker}`, id), { active: true }, { merge: true });
     }
 
-    toast({ title: "Base Resetada/Provisionada", description: "30 missões e 31 usuários foram (re)configurados na nuvem com IDs persistentes." });
+    toast({ title: "Dados Sincronizados", description: "30 missões e 31 usuários foram (re)configurados na nuvem." });
   };
 
   const handleCreateMission = () => {
@@ -213,6 +215,7 @@ function AdminDashboardContent() {
     });
     toast({ title: "Perfil Atualizado", description: "As informações do usuário foram salvas." });
     setIsEditUserOpen(false);
+    setSelectedUser(null);
   };
 
   const handleChangeUserRole = () => {
@@ -221,19 +224,18 @@ function AdminDashboardContent() {
     const oldRoleKey = selectedUser.profileType.toLowerCase();
     const newRoleKey = newRole.toLowerCase();
 
-    // Atualiza Perfil
     updateDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id), {
       profileType: newRole,
       jobTitle: `${roleLabels[newRole]} do Sistema`,
       updatedAt: new Date().toISOString()
     });
 
-    // Remove marcador antigo e adiciona novo
     deleteDocumentNonBlocking(doc(db, `roles_${oldRoleKey}`, selectedUser.id));
     setDocumentNonBlocking(doc(db, `roles_${newRoleKey}`, selectedUser.id), { active: true }, { merge: true });
 
     toast({ title: "Cargo Alterado", description: `O usuário agora possui acesso de ${roleLabels[newRole]}.` });
     setIsChangeRoleOpen(false);
+    setSelectedUser(null);
   };
 
   const openEditDialog = (u: any) => {
@@ -269,7 +271,7 @@ function AdminDashboardContent() {
   const filteredUserCount = useMemo(() => {
     if (!users) return "0";
     if (metricUserRole === "Todos") return users.length.toString();
-    const roleKey = metricUserRole === "Administradores" ? "Admin" : metricUserRole === "Coordenadores" ? "Coordinator" : "Leader";
+    const roleKey = metricUserRole === "Coordenadores" ? "Coordinator" : metricUserRole === "Líderes" ? "Leader" : "Admin";
     return users.filter(u => u.profileType === roleKey).length.toString();
   }, [users, metricUserRole]);
 
@@ -318,10 +320,7 @@ function AdminDashboardContent() {
               </div>
               <DialogFooter>
                 <Button onClick={() => setIsMsgOpen(false)} variant="ghost">Cancelar</Button>
-                <Button onClick={() => {
-                   setIsMsgOpen(false);
-                   toast({ title: "Mensagem Enviada", description: "O alerta foi propagado para todos os terminais." });
-                }} className="bg-primary">DISPARAR AGORA</Button>
+                <Button onClick={() => setIsMsgOpen(false)} className="bg-primary">DISPARAR AGORA</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -352,7 +351,7 @@ function AdminDashboardContent() {
               </Select>
             </MetricCard>
             <MetricCard 
-              title="Usuários" 
+              title="Usuário" 
               value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
@@ -365,7 +364,6 @@ function AdminDashboardContent() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Todos">Todos</SelectItem>
-                  <SelectItem value="Administradores">Administradores</SelectItem>
                   <SelectItem value="Coordenadores">Coordenadores</SelectItem>
                   <SelectItem value="Líderes">Líderes</SelectItem>
                 </SelectContent>
@@ -496,10 +494,7 @@ function AdminDashboardContent() {
                   </div>
                   <DialogFooter>
                     <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => {
-                      setIsUserOpen(false);
-                      toast({ title: "Usuário Criado", description: "O acesso foi provisionado na nuvem." });
-                    }} className="bg-primary">Cadastrar</Button>
+                    <Button onClick={() => setIsUserOpen(false)} className="bg-primary">Cadastrar</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -749,10 +744,7 @@ function AdminDashboardContent() {
                   </div>
                   <DialogFooter>
                     <Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => {
-                      setIsRewardOpen(false);
-                      toast({ title: "Item Adicionado", description: "O novo item está disponível na loja." });
-                    }} className="bg-primary">Salvar</Button>
+                    <Button onClick={() => setIsRewardOpen(false)} className="bg-primary">Salvar</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -785,10 +777,7 @@ function AdminDashboardContent() {
                   </div>
                   <DialogFooter>
                     <Button variant="ghost" onClick={() => setIsBonusOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => {
-                      setIsBonusOpen(false);
-                      toast({ title: "Bônus Distribuído", description: "As moedas foram enviadas para as carteiras." });
-                    }} className="bg-primary">Emitir Moedas</Button>
+                    <Button onClick={() => setIsBonusOpen(false)} className="bg-primary">Emitir Moedas</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -801,7 +790,10 @@ function AdminDashboardContent() {
       </Tabs>
 
       {/* Dialog para Editar Usuário */}
-      <Dialog open={isEditUserOpen} onOpenChange={setIsEditUserOpen}>
+      <Dialog open={isEditUserOpen} onOpenChange={(open) => {
+        setIsEditUserOpen(open);
+        if(!open) setSelectedUser(null);
+      }}>
         <DialogContent className="bg-card border-white/10 text-white">
           <DialogHeader>
             <DialogTitle>Editar Perfil do Usuário</DialogTitle>
@@ -826,14 +818,17 @@ function AdminDashboardContent() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button>
+            <Button variant="ghost" type="button" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button>
             <Button onClick={handleUpdateUser} className="bg-primary">Salvar Alterações</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Dialog para Alterar Cargo */}
-      <Dialog open={isChangeRoleOpen} onOpenChange={setIsChangeRoleOpen}>
+      <Dialog open={isChangeRoleOpen} onOpenChange={(open) => {
+        setIsChangeRoleOpen(open);
+        if(!open) setSelectedUser(null);
+      }}>
         <DialogContent className="bg-card border-white/10 text-white">
           <DialogHeader>
             <DialogTitle>Alterar Nível de Acesso</DialogTitle>
@@ -860,7 +855,7 @@ function AdminDashboardContent() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button>
+            <Button variant="ghost" type="button" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button>
             <Button onClick={handleChangeUserRole} className="bg-primary">Confirmar Transição</Button>
           </DialogFooter>
         </DialogContent>
