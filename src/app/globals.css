@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,7 +15,7 @@
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Magenta Escuro como Cor Primária (Ações Principais) */
+    /* Magenta Escuro como Cor Primária (Estrutura e Ação) */
     --primary: 321 53% 35%;
     --primary-foreground: 0 0% 100%;
     
@@ -24,7 +25,7 @@
     --muted: 180 15% 18%;
     --muted-foreground: 180 5% 65%;
     
-    /* Amarelo Ouro como Cor de Destaque (Destaques Visuais) */
+    /* Amarelo Ouro (Acento Tático e Operacional) */
     --accent: 45 85% 50%;
     --accent-foreground: 180 38% 6%;
     

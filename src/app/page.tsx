@@ -10,17 +10,20 @@ export default function WelcomePage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#0a0f0f] relative overflow-hidden">
-      {/* Brilhos em tons de Magenta/Roxo - Identidade Original */}
+      {/* Brilhos em tons de Magenta/Roxo - Identidade Clássica */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
-        {/* Logo Reduzida com Movimento no Hover */}
-        <div className="relative h-24 w-24 transition-all duration-500 hover:scale-110 hover:-translate-y-2 cursor-pointer group">
+        {/* Logo em tamanho reduzido com micro-interação */}
+        <div className="relative h-20 w-20 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
           <img 
             src={logoUrl} 
             alt="Connecta Logo" 
             className="w-full h-full object-contain rounded-full shadow-2xl group-hover:shadow-primary/40"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
           />
         </div>
 

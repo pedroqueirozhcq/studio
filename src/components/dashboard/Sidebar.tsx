@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -102,7 +103,8 @@ export default function DashboardSidebar() {
             <img 
               src={logoUrl} 
               alt="Connecta Logo" 
-              className="w-full h-full object-contain rounded-full"
+              className="w-full h-full object-contain rounded-full shadow-lg"
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           </div>
           <span className="font-headline text-2xl text-white tracking-tighter">
@@ -184,7 +186,7 @@ export default function DashboardSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
-              className="bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer rounded-xl h-11 px-4 flex items-center gap-3" 
+              className="bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer rounded-xl h-11 px-4 flex items-center gap-3 border-none shadow-lg" 
               onClick={handleSignOut}
             >
               <LogOut className="w-4 h-4 text-white" />
