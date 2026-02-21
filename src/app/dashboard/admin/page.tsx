@@ -33,27 +33,24 @@ import {
   FileText,
   Megaphone,
   Activity,
-  Edit,
   Trash2,
-  MoreVertical,
-  UserPlus,
-  Send,
   BellRing,
-  Coins,
-  Loader2
+  Loader2,
+  TrendingUp
 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
 
-// MOCK DATA PARA BI
+// DADOS DE BI
 const dataBI = [
   { name: 'Jan', missoes: 400, moedas: 2400 },
   { name: 'Fev', missoes: 300, moedas: 1398 },
   { name: 'Mar', missoes: 600, moedas: 9800 },
   { name: 'Abr', missoes: 278, moedas: 3908 },
   { name: 'Mai', missoes: 489, moedas: 4800 },
+  { name: 'Jun', missoes: 590, moedas: 6800 },
 ];
 
 function AdminDashboardContent() {
@@ -69,11 +66,7 @@ function AdminDashboardContent() {
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
   const [isMsgOpen, setIsMsgOpen] = useState(false);
-  const [isUserOpen, setIsUserOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
-  const [isRewardOpen, setIsRewardOpen] = useState(false);
-  const [isBonusOpen, setIsBonusOpen] = useState(false);
-
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
 
@@ -93,7 +86,7 @@ function AdminDashboardContent() {
     addDocumentNonBlocking(collection(db, "missions"), {
       ...newMission,
       status: "Pendente",
-      assignedLeaderId: "global", // Para fins de protótipo, aberta a todos
+      assignedLeaderId: "global",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     });
@@ -164,7 +157,7 @@ function AdminDashboardContent() {
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MetricCard 
-              title="Missões Cloud" 
+              title="Missões" 
               value={missions?.length || "0"} 
               change="+12.5%" 
               color="text-accent" 
@@ -182,10 +175,11 @@ function AdminDashboardContent() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-             {/* Gráficos Recharts permanecem os mesmos com dados simulados de BI */}
              <Card className="bg-card border-none shadow-xl">
               <CardHeader>
-                <CardTitle className="text-xl font-headline">Fluxo de Emissão (₵)</CardTitle>
+                <CardTitle className="text-xl font-headline flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" /> Fluxo de Emissão (₵)
+                </CardTitle>
                 <CardDescription>Volume de moedas emitidas mensalmente</CardDescription>
               </CardHeader>
               <CardContent className="h-[350px]">
@@ -197,6 +191,32 @@ function AdminDashboardContent() {
                     <Tooltip contentStyle={{ backgroundColor: '#222', border: 'none', borderRadius: '12px' }} />
                     <Bar dataKey="moedas" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} barSize={40} />
                   </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card border-none shadow-xl">
+              <CardHeader>
+                <CardTitle className="text-xl font-headline flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-accent" /> Atividade de Missões
+                </CardTitle>
+                <CardDescription>Crescimento operacional por período</CardDescription>
+              </CardHeader>
+              <CardContent className="h-[350px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={dataBI}>
+                    <defs>
+                      <linearGradient id="colorMissoes" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
+                    <XAxis dataKey="name" stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={{ backgroundColor: '#222', border: 'none', borderRadius: '12px' }} />
+                    <Area type="monotone" dataKey="missoes" stroke="hsl(var(--accent))" fillOpacity={1} fill="url(#colorMissoes)" />
+                  </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
@@ -225,7 +245,7 @@ function AdminDashboardContent() {
                       <TableCell className="text-muted-foreground">{u.email}</TableCell>
                       <TableCell><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{u.profileType}</Badge></TableCell>
                       <TableCell className="text-right px-6">
-                        <Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground"><Activity className="w-4 h-4" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -237,7 +257,7 @@ function AdminDashboardContent() {
 
         <TabsContent value="missions" className="space-y-4 m-0 outline-none">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-headline text-white">Gestão de Missões Cloud</h2>
+            <h2 className="text-2xl font-headline text-white">Gestão de Missões</h2>
             <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-primary hover:bg-primary/90 text-white gap-2">
