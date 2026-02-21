@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Suspense, useState, useEffect, useMemo } from "react";
@@ -16,24 +17,6 @@ import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
-
-const metrics = [
-  { name: "Líderes Ativos", value: "24", icon: Users },
-  { name: "Missões em Curso", value: "52", icon: Activity },
-  { name: "Meta Trimestral", value: "78%", icon: Target },
-  { name: "Média Resposta", value: "4h 20m", icon: Clock },
-];
-
-const missionsFromAdmin = [
-  { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados.", createdAt: new Date().toISOString() },
-  { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
-  { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca.", createdAt: new Date(Date.now() - 7200000).toISOString() },
-];
-
-const leaderDeliveries = [
-  { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
-  { id: "L-505", title: "Relatório de Impacto Sul", leader: "Elena Gilbert", status: "Aguardando Avaliação", reward: 250 },
-];
 
 function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -92,7 +75,46 @@ function CoordinatorDashboardContent() {
     );
   }, [db, profile?.team]);
 
+  const allMissionsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, "missions");
+  }, [db]);
+
   const { data: leaders, isLoading: leadersLoading } = useCollection(teamLeadersQuery);
+  const { data: missionsData } = useCollection(allMissionsQuery);
+
+  const completedCount = useMemo(() => {
+    if (!missionsData) return 0;
+    return missionsData.filter(m => m.status === "Concluída" || m.status === "Finalizada").length;
+  }, [missionsData]);
+
+  const totalCount = useMemo(() => {
+    if (!missionsData) return 0;
+    return missionsData.length;
+  }, [missionsData]);
+
+  const metaValue = useMemo(() => {
+    if (totalCount === 0) return "0%";
+    return `${Math.round((completedCount / totalCount) * 100)}%`;
+  }, [completedCount, totalCount]);
+
+  const metrics = [
+    { name: "Líderes Ativos", value: leaders?.length?.toString() || "0", icon: Users },
+    { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity },
+    { name: "Meta Semanal", value: metaValue, icon: Target, description: "Missões realizadas" },
+    { name: "Média Resposta", value: "4h 20m", icon: Clock },
+  ];
+
+  const missionsFromAdmin = [
+    { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados.", createdAt: new Date().toISOString() },
+    { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
+    { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca.", createdAt: new Date(Date.now() - 7200000).toISOString() },
+  ];
+
+  const leaderDeliveries = [
+    { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
+    { id: "L-505", title: "Relatório de Impacto Sul", leader: "Elena Gilbert", status: "Aguardando Avaliação", reward: 250 },
+  ];
 
   const handleRate = (missionId: string, rating: number) => {
     setRatings(prev => ({ ...prev, [missionId]: rating }));
@@ -131,7 +153,10 @@ function CoordinatorDashboardContent() {
             {metrics.map((metric) => (
               <Card key={metric.name} className="bg-card border-none shadow-sm group hover:scale-[1.02] transition-transform border-b-2 border-accent">
                 <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                  <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
+                  <div className="flex flex-col">
+                    <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
+                    {metric.description && <span className="text-[9px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
+                  </div>
                   <metric.icon className="h-4 w-4 text-accent" />
                 </CardHeader>
                 <CardContent>
@@ -153,7 +178,7 @@ function CoordinatorDashboardContent() {
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold ring-1 ring-primary/20 text-primary">
-                          {leader.fullName.split(' ').map(n => n[0]).join('')}
+                          {leader.fullName.split(' ').map((n: string) => n[0]).join('')}
                         </div>
                         <span className="text-sm text-white font-medium">{leader.fullName}</span>
                       </div>
@@ -189,7 +214,7 @@ function CoordinatorDashboardContent() {
                   <div className="flex items-center gap-4">
                     <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-accent/20">
                       <AvatarFallback className="bg-accent/10 text-accent font-bold">
-                         {leader.fullName.split(' ').map(n => n[0]).join('')}
+                         {leader.fullName.split(' ').map((n: string) => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div>
@@ -213,7 +238,7 @@ function CoordinatorDashboardContent() {
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                              <AvatarFallback>{leader.fullName.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                              <AvatarFallback>{leader.fullName.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <div className="text-left">
                               <div className="text-lg font-headline">{leader.fullName}</div>

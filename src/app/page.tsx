@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ export default function WelcomePage() {
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
         {/* Logo em tamanho reduzido com micro-interação */}
-        <div className="relative h-16 w-16 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
+        <div className="relative h-14 w-14 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
           <img 
             src={logoUrl} 
             alt="Connecta Logo" 
