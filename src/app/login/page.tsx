@@ -106,7 +106,7 @@ export default function LoginPage() {
           <div className="w-20 h-20 flex items-center justify-center mb-4">
             <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-2xl font-headline tracking-tighter text-white uppercase">
+          <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
             Autenticação <span className="text-accent">Connecta</span>
           </h1>
         </div>
