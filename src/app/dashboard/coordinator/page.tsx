@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Suspense, useState, useEffect, useMemo } from "react";
@@ -75,9 +76,10 @@ function CoordinatorDashboardContent() {
   }, [db, profile?.team]);
 
   const allMissionsQuery = useMemoFirebase(() => {
-    if (!db) return null;
+    // FIX: Somente carregar missões se o usuário estiver autenticado para evitar erros de permissão
+    if (!db || !user) return null;
     return collection(db, "missions");
-  }, [db]);
+  }, [db, user]);
 
   const { data: leaders, isLoading: leadersLoading } = useCollection(teamLeadersQuery);
   const { data: missionsData } = useCollection(allMissionsQuery);
