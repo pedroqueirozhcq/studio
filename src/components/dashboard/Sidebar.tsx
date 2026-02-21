@@ -29,19 +29,34 @@ import {
   Inbox
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { toast } from "@/hooks/use-toast";
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const auth = useAuth();
   const currentTab = searchParams.get("tab");
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    // Recupera o cargo salvo no login para manter o menu consistente
     const savedRole = localStorage.getItem("user_role");
     setRole(savedRole);
   }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      localStorage.removeItem("user_role");
+      toast({ title: "Sessão Encerrada", description: "Você saiu do sistema com segurança." });
+      router.push("/");
+    } catch (error) {
+      toast({ variant: "destructive", title: "Erro ao sair", description: "Não foi possível encerrar a sessão." });
+    }
+  };
 
   const isAdmin = role === "admin";
   const isCoord = role === "coordinator";
@@ -160,11 +175,12 @@ export default function DashboardSidebar() {
       <SidebarFooter className="p-4 border-t border-border bg-black/20">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors" asChild>
-              <Link href="/">
-                <LogOut className="w-4 h-4" />
-                <span className="font-bold">Sair do Sistema</span>
-              </Link>
+            <SidebarMenuButton 
+              className="text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer" 
+              onClick={handleSignOut}
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="font-bold">Sair do Sistema</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -11,7 +11,7 @@ import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
@@ -25,11 +25,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (user && !isUserLoading) {
-      const savedRole = localStorage.getItem("user_role");
-      if (savedRole) {
-        router.push(`/dashboard/${savedRole}`);
-      }
+    // Só redireciona se houver um usuário autenticado E um cargo salvo
+    const savedRole = localStorage.getItem("user_role");
+    if (user && !isUserLoading && savedRole) {
+      router.push(`/dashboard/${savedRole}`);
     }
   }, [user, isUserLoading, router]);
 
@@ -68,19 +67,17 @@ export default function LoginPage() {
     setIsLoading(true);
     setError("");
 
-    // Firebase requires min 6 chars. If user typed 123, we use 123456 for the actual auth
+    // Firebase requer no mínimo 6 caracteres
     const authPassword = password.length < 6 ? password.padEnd(6, '0') : password;
 
     try {
-      // 1. Try Login
       let userCredential;
       try {
         userCredential = await signInWithEmailAndPassword(auth, email, authPassword);
       } catch (err: any) {
-        // 2. If user not found, try Auto-Signup (Prototype convenience)
         if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
           userCredential = await createUserWithEmailAndPassword(auth, email, authPassword);
-          toast({ title: "Conta Criada", description: "Usuário de teste provisionado automaticamente." });
+          toast({ title: "Conta Criada", description: "Usuário provisionado automaticamente no Firestore." });
         } else {
           throw err;
         }
@@ -90,8 +87,7 @@ export default function LoginPage() {
       toast({ title: "Bem-vindo!", description: "Autenticação realizada com sucesso." });
       router.push(`/dashboard/${role}`);
     } catch (err: any) {
-      console.error(err);
-      setError("Falha na autenticação. Dica: Use senha com 6 dígitos (ex: 123456).");
+      setError("Falha na autenticação. Verifique suas credenciais.");
       setIsLoading(false);
     }
   };
