@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense, useMemo } from "react";
@@ -339,7 +338,7 @@ function AdminDashboardContent() {
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Sincronização de Ativos em Tempo Real</p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={handleSeedData} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
+          <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6 font-bold">
             <Database className="w-4 h-4" /> Gerar Dados Demo
           </Button>
         </div>
@@ -353,10 +352,10 @@ function AdminDashboardContent() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-             <Card className="bg-card border-none shadow-xl">
+             <Card className="bg-card border-none shadow-xl border-t-4 border-primary">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" /> Fluxo de Moedas (₵)
+                  <TrendingUp className="w-5 h-5 text-accent" /> Fluxo de Moedas (₵)
                 </CardTitle>
                 <CardDescription>Moedas emitidas por performance</CardDescription>
               </CardHeader>
@@ -367,16 +366,16 @@ function AdminDashboardContent() {
                     <XAxis dataKey="name" stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
                     <YAxis stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={{ backgroundColor: '#222', border: 'none', borderRadius: '12px' }} />
-                    <Bar dataKey="moedas" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} barSize={40} />
+                    <Bar dataKey="moedas" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} barSize={40} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card className="bg-card border-none shadow-xl">
+            <Card className="bg-card border-none shadow-xl border-t-4 border-accent">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-accent" /> Histórico de Missões
+                  <Activity className="w-5 h-5 text-primary" /> Histórico de Missões
                 </CardTitle>
                 <CardDescription>Crescimento operacional mensal</CardDescription>
               </CardHeader>
@@ -385,15 +384,15 @@ function AdminDashboardContent() {
                   <AreaChart data={dataBI}>
                     <defs>
                       <linearGradient id="colorMissoes" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
                     <XAxis dataKey="name" stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
                     <YAxis stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={{ backgroundColor: '#222', border: 'none', borderRadius: '12px' }} />
-                    <Area type="monotone" dataKey="missoes" stroke="hsl(var(--accent))" fillOpacity={1} fill="url(#colorMissoes)" />
+                    <Area type="monotone" dataKey="missoes" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorMissoes)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -406,13 +405,13 @@ function AdminDashboardContent() {
             <h2 className="text-2xl font-headline text-white">Gestão de Usuários</h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Administradores", "Coordenadores", "Líderes"].map((f) => (
-                <Button key={f} variant={userFilter === f ? "default" : "secondary"} onClick={() => setUserFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">
+                <Button key={f} variant={userFilter === f ? "default" : "secondary"} onClick={() => setUserFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${userFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
                   {f}
                 </Button>
               ))}
               <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg border-b-2 border-accent">
                     <Plus className="w-3 h-3" /> Novo Membro
                   </Button>
                 </DialogTrigger>
@@ -422,8 +421,8 @@ function AdminDashboardContent() {
                     <DialogDescription>Provisione um novo acesso corporativo.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="space-y-2"><Label>Nome Completo</Label><Input value={newUser.fullName} onChange={(e) => setNewUser({...newUser, fullName: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="Ex: Pedro Queiroz" /></div>
-                    <div className="space-y-2"><Label>E-mail</Label><Input value={newUser.email} onChange={(e) => setNewUser({...newUser, email: e.target.value})} className="bg-secondary/50 border-white/5" placeholder="exemplo@connecta.com" /></div>
+                    <div className="space-y-2"><Label>Nome Completo</Label><Input value={newUser.fullName} onChange={(e) => setNewUser({...newUser, fullName: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" placeholder="Ex: Pedro Queiroz" /></div>
+                    <div className="space-y-2"><Label>E-mail</Label><Input value={newUser.email} onChange={(e) => setNewUser({...newUser, email: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" placeholder="exemplo@connecta.com" /></div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Cargo</Label>
@@ -443,14 +442,14 @@ function AdminDashboardContent() {
                       </div>
                     </div>
                   </div>
-                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={handleCreateUser} className="bg-primary text-primary-foreground">Salvar</Button></DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={handleCreateUser} className="bg-accent text-accent-foreground font-bold">Salvar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
           </div>
           <Card className="bg-card border-none overflow-hidden">
             {usersLoading ? (
-              <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+              <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>
             ) : (
               <Table>
                 <TableHeader className="bg-secondary/30">
@@ -472,11 +471,11 @@ function AdminDashboardContent() {
                         </div>
                       </TableCellUI>
                       <TableCellUI>
-                        <Badge variant="secondary" className="bg-secondary text-muted-foreground border-white/5 uppercase text-[9px] font-black">
+                        <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 uppercase text-[9px] font-black">
                           {u.team || "---"}
                         </Badge>
                       </TableCellUI>
-                      <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{roleLabels[u.profileType]}</Badge></TableCellUI>
+                      <TableCellUI><Badge variant="outline" className="text-accent border-accent/20 uppercase text-[10px]">{roleLabels[u.profileType]}</Badge></TableCellUI>
                       <TableCellUI><Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20"><CheckCircle2 className="w-3 h-3" /> Ativo</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
                         <div className="flex items-center justify-end gap-2">
@@ -500,14 +499,14 @@ function AdminDashboardContent() {
             <h2 className="text-2xl font-headline text-white">Gestão de Missões</h2>
             <div className="flex flex-wrap gap-2">
               {["Todas", "Concluída", "Em Andamento", "Finalizada"].map((f) => (
-                <Button key={f} variant={missionFilter === f ? "default" : "secondary"} onClick={() => setMissionFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">{f}</Button>
+                <Button key={f} variant={missionFilter === f ? "default" : "secondary"} onClick={() => setMissionFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${missionFilter === f ? 'bg-primary text-primary-foreground' : ''}`}>{f}</Button>
               ))}
               <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
-                <DialogTrigger asChild><Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest"><Plus className="w-4 h-4" /> Nova Operação</Button></DialogTrigger>
+                <DialogTrigger asChild><Button className="bg-accent text-accent-foreground font-black gap-2 h-8 text-[10px] uppercase tracking-widest shadow-lg"><Plus className="w-4 h-4" /> Nova Operação</Button></DialogTrigger>
                 <DialogContent className="bg-card border-white/10 text-white">
                   <DialogHeader><DialogTitle>Publicar Missão</DialogTitle></DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="space-y-2"><Label>Título</Label><Input value={newMission.title} onChange={(e) => setNewMission({...newMission, title: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+                    <div className="space-y-2"><Label>Título</Label><Input value={newMission.title} onChange={(e) => setNewMission({...newMission, title: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-primary" /></div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Urgência</Label>
@@ -522,18 +521,18 @@ function AdminDashboardContent() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-2"><Label>Recompensa (₵)</Label><Input type="number" value={newMission.reward} onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5" /></div>
+                      <div className="space-y-2"><Label>Recompensa (₵)</Label><Input type="number" value={newMission.reward} onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5 focus:ring-primary" /></div>
                     </div>
-                    <div className="space-y-2"><Label>Diretrizes</Label><Textarea value={newMission.description} onChange={(e) => setNewMission({...newMission, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+                    <div className="space-y-2"><Label>Diretrizes</Label><Textarea value={newMission.description} onChange={(e) => setNewMission({...newMission, description: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-primary" /></div>
                   </div>
-                  <DialogFooter><Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button><Button onClick={handleCreateMission} className="bg-primary text-primary-foreground">Publicar</Button></DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button><Button onClick={handleCreateMission} className="bg-primary text-primary-foreground font-bold">Publicar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
           </div>
           <Card className="bg-card border-none overflow-hidden">
             {missionsLoading ? (
-              <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+              <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>
             ) : (
               <Table>
                 <TableHeader className="bg-secondary/30">
@@ -553,16 +552,16 @@ function AdminDashboardContent() {
                         <div className="flex flex-col">
                           <span className="text-white font-bold">{m.title}</span>
                           <span className="text-[9px] text-muted-foreground font-black uppercase flex items-center gap-1 mt-1">
-                            <Calendar className="w-3 h-3" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                            <Calendar className="w-3 h-3 text-accent" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                           </span>
                         </div>
                       </TableCellUI>
                       <TableCellUI>
-                        <Badge className={m.urgency?.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency?.includes("3h") ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
+                        <Badge className={m.urgency?.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency?.includes("3h") ? "bg-accent/10 text-accent border-accent/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
                           {m.urgency}
                         </Badge>
                       </TableCellUI>
-                      <TableCellUI><Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
+                      <TableCellUI><Badge variant="outline" className="border-primary/20 text-primary text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
                       <TableCellUI>
                         <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                           {m.deliveredAt ? (
@@ -589,7 +588,7 @@ function AdminDashboardContent() {
         <TabsContent value="broadcast" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl">
             <h2 className="text-2xl font-headline text-white mb-6">Disparo de Comunicado</h2>
-            <Card className="bg-card border-none shadow-2xl p-8 space-y-6">
+            <Card className="bg-card border-none shadow-2xl p-8 space-y-6 border-l-4 border-accent">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Alvo da Transmissão</Label>
@@ -607,15 +606,15 @@ function AdminDashboardContent() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Assunto</Label>
-                  <Input value={msgTitle} onChange={(e) => setMsgTitle(e.target.value)} className="bg-secondary/50 border-white/5 h-12" />
+                  <Input value={msgTitle} onChange={(e) => setMsgTitle(e.target.value)} className="bg-secondary/50 border-white/5 h-12 focus:ring-accent" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Conteúdo</Label>
-                <Textarea value={msgContent} onChange={(e) => setMsgContent(e.target.value)} className="bg-secondary/50 border-white/5 min-h-[150px]" />
+                <Textarea value={msgContent} onChange={(e) => setMsgContent(e.target.value)} className="bg-secondary/50 border-white/5 min-h-[150px] focus:ring-accent" />
               </div>
               <div className="flex justify-end pt-4">
-                <Button onClick={handleSendBroadcast} className="bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 px-10 rounded-xl gap-2 shadow-lg">
+                <Button onClick={handleSendBroadcast} className="bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 px-10 rounded-xl gap-2 shadow-lg border-b-4 border-accent">
                   <Send className="w-5 h-5" /> TRANSMITIR AGORA
                 </Button>
               </div>
@@ -630,7 +629,7 @@ function AdminDashboardContent() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
-                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => setRankingFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">
+                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => setRankingFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
                   {f}
                 </Button>
               ))}
@@ -639,7 +638,7 @@ function AdminDashboardContent() {
           
           <Card className="bg-card border-none overflow-hidden">
              {usersLoading ? (
-               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>
              ) : (
                <Table>
                  <TableHeader className="bg-secondary/30">
@@ -657,7 +656,7 @@ function AdminDashboardContent() {
                        <TableCellUI className="font-black text-white">{idx + 1}</TableCellUI>
                        <TableCellUI>
                          <div className="flex items-center gap-3">
-                           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                           <div className={`w-10 h-10 rounded-xl ${idx === 0 ? 'bg-accent/20 border-accent/40' : 'bg-primary/10 border-primary/20'} flex items-center justify-center border`}>
                              {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-primary" />}
                            </div>
                            <div className="flex flex-col">
@@ -690,16 +689,16 @@ function AdminDashboardContent() {
             </h2>
             <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
+                <Button className="bg-accent text-accent-foreground gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
                   <Plus className="w-3 h-3" /> Adicionar Prêmio
                 </Button>
               </DialogTrigger>
               <DialogContent className="bg-card border-white/10 text-white">
                 <DialogHeader><DialogTitle>Cadastrar Recompensa</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
-                  <div className="space-y-2"><Label>Título</Label><Input value={newReward.title} onChange={(e) => setNewReward({...newReward, title: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+                  <div className="space-y-2"><Label>Título</Label><Input value={newReward.title} onChange={(e) => setNewReward({...newReward, title: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label>Custo (₵)</Label><Input type="number" value={newReward.cost} onChange={(e) => setNewReward({...newReward, cost: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5" /></div>
+                    <div className="space-y-2"><Label>Custo (₵)</Label><Input type="number" value={newReward.cost} onChange={(e) => setNewReward({...newReward, cost: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
                     <div className="space-y-2">
                       <Label>Alvo</Label>
                       <Select value={newReward.target} onValueChange={(v) => setNewReward({...newReward, target: v})}>
@@ -713,17 +712,16 @@ function AdminDashboardContent() {
                       </Select>
                     </div>
                   </div>
-                  <div className="space-y-2"><Label>Descrição</Label><Textarea value={newReward.description} onChange={(e) => setNewReward({...newReward, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+                  <div className="space-y-2"><Label>Descrição</Label><Textarea value={newReward.description} onChange={(e) => setNewReward({...newReward, description: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
                 </div>
-                <DialogFooter><Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button><Button onClick={handleCreateReward} className="bg-primary text-primary-foreground">Adicionar</Button></DialogFooter>
+                <DialogFooter><Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button><Button onClick={handleCreateReward} className="bg-primary text-primary-foreground font-bold">Adicionar</Button></DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {rewardsList.map((reward) => (
-              <Card key={reward.id} className="bg-card border-none shadow-xl hover:translate-y-[-4px] transition-all group overflow-hidden">
-                <div className="h-1 w-full bg-primary/40" />
+              <Card key={reward.id} className="bg-card border-none shadow-xl hover:translate-y-[-4px] transition-all group overflow-hidden border-b-4 border-accent">
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="secondary" className="bg-primary/10 text-primary uppercase text-[8px] font-black tracking-widest">{reward.target}</Badge>
@@ -751,8 +749,8 @@ function AdminDashboardContent() {
             <DialogDescription>Atualize as informações cadastrais e de equipe.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2"><Label>Nome Completo</Label><Input value={editUserData.fullName} onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
-            <div className="space-y-2"><Label>E-mail Corporativo</Label><Input value={editUserData.email} onChange={(e) => setEditUserData({...editUserData, email: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+            <div className="space-y-2"><Label>Nome Completo</Label><Input value={editUserData.fullName} onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
+            <div className="space-y-2"><Label>E-mail Corporativo</Label><Input value={editUserData.email} onChange={(e) => setEditUserData({...editUserData, email: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
             <div className="space-y-2">
               <Label>Equipe Vinculada</Label>
               <Select value={editUserData.team} onValueChange={(v) => setEditUserData({...editUserData, team: v})}>
@@ -765,7 +763,7 @@ function AdminDashboardContent() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setIsEditUserOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
-            <Button onClick={handleUpdateUser} className="bg-primary text-primary-foreground px-8">Salvar Alterações</Button>
+            <Button onClick={handleUpdateUser} className="bg-accent text-accent-foreground px-8 font-bold">Salvar Alterações</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -782,7 +780,7 @@ function AdminDashboardContent() {
               </Select>
             </div>
           </div>
-          <DialogFooter><Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button><Button onClick={handleChangeUserRole} className="bg-primary text-primary-foreground">Confirmar</Button></DialogFooter>
+          <DialogFooter><Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button><Button onClick={handleChangeUserRole} className="bg-primary text-primary-foreground font-bold">Confirmar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

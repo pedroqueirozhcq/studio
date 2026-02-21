@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense, useEffect } from "react";
@@ -99,11 +98,11 @@ function LeaderDashboardContent() {
     <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">Modo <span className="text-primary">Operacional</span></h1>
+          <h1 className="text-3xl font-headline text-white tracking-tight">Modo <span className="text-accent">Operacional</span></h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Execução e Metas em Tempo Real</p>
         </div>
         {profile?.team && (
-          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2">
+          <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg">
             <Briefcase className="w-4 h-4" /> {profile.team}
           </Badge>
         )}
@@ -114,31 +113,31 @@ function LeaderDashboardContent() {
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-6 h-6 text-primary" /> Operações Disponíveis
+              <ClipboardList className="w-6 h-6 text-accent" /> Operações Disponíveis
             </h2>
-            <div className="flex items-center gap-4 bg-secondary/50 px-6 py-2 rounded-full ring-1 ring-primary/20">
+            <div className="flex items-center gap-4 bg-primary/20 px-6 py-2 rounded-full ring-2 ring-accent/50 shadow-lg">
               <Zap className="w-4 h-4 text-accent fill-accent" />
               <span className="text-white font-black">₵ {coins}</span>
             </div>
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>
+            <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {missions?.map((mission) => (
-                <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-primary/50 transition-all overflow-hidden group">
-                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
+                <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-accent/50 transition-all overflow-hidden group border-b-4 border-primary">
+                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-accent" : "bg-green-500"}`} />
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <div className="flex flex-col gap-1">
-                        <Badge variant="secondary" className="bg-secondary/80 text-white font-mono text-[10px] w-fit">ID: {mission.id.slice(0,5)}</Badge>
+                        <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[10px] w-fit">ID: {mission.id.slice(0,5)}</Badge>
                         <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                          <Calendar className="w-3 h-3 text-accent" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                         </span>
                       </div>
                       <div className="flex items-center gap-1 text-accent font-black">
-                        <Zap className="w-4 h-4" /> ₵ {mission.reward}
+                        <Zap className="w-4 h-4 fill-accent" /> ₵ {mission.reward}
                       </div>
                     </div>
                     <CardTitle className="text-xl font-headline text-white mt-4">{mission.title}</CardTitle>
@@ -159,7 +158,7 @@ function LeaderDashboardContent() {
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                       <Button 
                         onClick={() => handleFinishMission(mission.id, mission.title, mission.reward)}
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black py-6 rounded-xl transition-transform gap-2"
+                        className="w-full bg-accent text-accent-foreground font-black py-6 rounded-xl transition-transform gap-2 hover:scale-[1.02]"
                       >
                         <Camera className="w-5 h-5" /> ENVIAR PROVA
                       </Button>
@@ -171,11 +170,6 @@ function LeaderDashboardContent() {
                   </CardContent>
                 </Card>
               ))}
-              {missions?.length === 0 && (
-                <div className="col-span-full text-center p-20 text-muted-foreground italic bg-secondary/10 rounded-3xl border border-dashed border-white/5">
-                  Nenhuma missão estratégica publicada no momento.
-                </div>
-              )}
             </div>
           )}
         </TabsContent>
@@ -184,7 +178,7 @@ function LeaderDashboardContent() {
           <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
             <Trophy className="w-6 h-6 text-accent" /> Ranking de Operadores
           </h2>
-          <Card className="bg-card border-none overflow-hidden">
+          <Card className="bg-card border-none overflow-hidden border-t-4 border-primary">
             <Table>
               <TableHeader className="bg-secondary/30">
                 <TableRow className="border-white/5">
@@ -196,10 +190,10 @@ function LeaderDashboardContent() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow className="border-white/5 bg-primary/5">
-                  <TableCell className="font-black text-lg px-6 text-primary">#1</TableCell>
+                <TableRow className="border-white/5 bg-accent/5">
+                  <TableCell className="font-black text-lg px-6 text-accent">#1</TableCell>
                   <TableCell className="text-white font-bold">{user?.displayName || "Você"}</TableCell>
-                  <TableCell className="text-[10px] font-black uppercase text-muted-foreground">{profile?.team || "---"}</TableCell>
+                  <TableCell className="text-[10px] font-black uppercase text-primary">{profile?.team || "---"}</TableCell>
                   <TableCell className="text-muted-foreground">LVL 12</TableCell>
                   <TableCell className="text-right px-6 text-accent font-black">₵ {coins}</TableCell>
                 </TableRow>
@@ -209,9 +203,9 @@ function LeaderDashboardContent() {
         </TabsContent>
 
         <TabsContent value="operational" className="space-y-8 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/10 to-transparent p-8 rounded-3xl border border-primary/20">
+          <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-accent">
             <div>
-              <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-primary">Cloud</span></h1>
+              <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-accent/30">
                   <Zap className="w-4 h-4 text-accent fill-accent" />
@@ -223,7 +217,7 @@ function LeaderDashboardContent() {
               <Progress value={levelProgress} className="h-3" />
               <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
                 <span>Progresso Nível</span>
-                <span className="text-primary">LVL 12</span>
+                <span className="text-accent">LVL 12</span>
               </div>
             </div>
           </div>
