@@ -85,6 +85,7 @@ function AdminDashboardContent() {
   
   const [missionFilter, setMissionFilter] = useState("Todas");
   const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
+  const [metricUserRole, setMetricUserRole] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
 
@@ -157,6 +158,18 @@ function AdminDashboardContent() {
     if (metricMissionStatus === "Todas") return missions.length.toString();
     return missions.filter(m => m.status === metricMissionStatus).length.toString();
   }, [missions, metricMissionStatus]);
+
+  const filteredUserCount = useMemo(() => {
+    if (!users) return "0";
+    if (metricUserRole === "Todos") return users.length.toString();
+    
+    const roleMapping: Record<string, string> = {
+      "Coordenadores": "Coordinator",
+      "Líderes": "Leader"
+    };
+    
+    return users.filter(u => u.profileType === roleMapping[metricUserRole]).length.toString();
+  }, [users, metricUserRole]);
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
@@ -238,12 +251,23 @@ function AdminDashboardContent() {
             </MetricCard>
             <MetricCard 
               title="Usuários na Nuvem" 
-              value={users?.length || "0"} 
+              value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
               icon={Users} 
-              description="Contas autenticadas no Firebase"
-            />
+              description="Filtro de cargos ativos"
+            >
+              <Select value={metricUserRole} onValueChange={setMetricUserRole}>
+                <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
+                  <SelectValue placeholder="Cargo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Todos">Todos</SelectItem>
+                  <SelectItem value="Coordenadores">Coordenadores</SelectItem>
+                  <SelectItem value="Líderes">Líderes</SelectItem>
+                </SelectContent>
+              </Select>
+            </MetricCard>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
