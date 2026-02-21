@@ -5,7 +5,7 @@ import { useState, Suspense, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead, TableCell as TableCellUI } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { 
@@ -90,12 +90,7 @@ function AdminDashboardContent() {
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
 
   const handleSeedData = () => {
-    if (missions && missions.length > 5 && users && users.length > 5) {
-      toast({ title: "Base já populada", description: "O sistema já possui dados suficientes para apresentação." });
-      return;
-    }
-
-    // Gerar 30 Missões
+    // Gerar 30 Missões com IDs fixos para permitir reset e evitar duplicidade
     const demoMissions = [
       { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
       { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
@@ -106,16 +101,18 @@ function AdminDashboardContent() {
 
     for (let i = 0; i < 30; i++) {
       const template = demoMissions[i % demoMissions.length];
-      addDocumentNonBlocking(collection(db, "missions"), {
+      const missionId = `mock-mission-${i}`;
+      setDocumentNonBlocking(doc(db, "missions", missionId), {
         ...template,
+        id: missionId,
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
         createdAt: new Date(Date.now() - i * 3600000).toISOString(),
         updatedAt: new Date().toISOString()
-      });
+      }, { merge: true });
     }
 
-    // Gerar 31 Usuários
+    // Gerar 31 Usuários com IDs fixos
     for (let i = 0; i < 31; i++) {
       const isCoord = i < 10;
       const role = isCoord ? "Coordinator" : "Leader";
@@ -137,7 +134,7 @@ function AdminDashboardContent() {
       setDocumentNonBlocking(doc(db, `roles_${marker}`, id), { active: true }, { merge: true });
     }
 
-    toast({ title: "Apresentação Preparada", description: "30 missões e 31 usuários foram provisionados na nuvem." });
+    toast({ title: "Base Resetada/Provisionada", description: "30 missões e 31 usuários foram (re)configurados na nuvem com IDs persistentes." });
   };
 
   const handleCreateMission = () => {
@@ -399,12 +396,12 @@ function AdminDashboardContent() {
                 <TableBody>
                   {users?.map((u) => (
                     <TableRow key={u.id} className="border-white/5">
-                      <TableCell className="text-white font-bold">{u.fullName}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                      <TableCell><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{u.profileType}</Badge></TableCell>
-                      <TableCell className="text-right px-6">
+                      <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
+                      <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
+                      <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{u.profileType}</Badge></TableCellUI>
+                      <TableCellUI className="text-right px-6">
                         <Button variant="ghost" size="icon" className="text-muted-foreground"><Activity className="w-4 h-4" /></Button>
-                      </TableCell>
+                      </TableCellUI>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -444,7 +441,7 @@ function AdminDashboardContent() {
               </Button>
               <Button 
                 variant={missionFilter === "Finalizada" ? "default" : "secondary"}
-                onClick={() => setMissionFilter("Finalizada")}
+                onClick={() => setMetricMissionStatus("Finalizada")}
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
@@ -530,30 +527,30 @@ function AdminDashboardContent() {
                 <TableBody>
                   {filteredMissionsTable.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
-                      <TableCell className="text-white font-bold">{m.title}</TableCell>
-                      <TableCell>
+                      <TableCellUI className="text-white font-bold">{m.title}</TableCellUI>
+                      <TableCellUI>
                         <Badge className={m.urgency.includes("🔴") ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>
                           {m.urgency}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
+                      </TableCellUI>
+                      <TableCellUI>
                         <Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">
                           {m.status}
                         </Badge>
-                      </TableCell>
-                      <TableCell className="text-accent font-black">₵ {m.reward}</TableCell>
-                      <TableCell className="text-right px-6">
+                      </TableCellUI>
+                      <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
+                      <TableCellUI className="text-right px-6">
                         <Button variant="ghost" size="icon" onClick={() => handleDeleteMission(m.id)} className="text-destructive">
                           <Trash2 className="w-4 h-4" />
                         </Button>
-                      </TableCell>
+                      </TableCellUI>
                     </TableRow>
                   ))}
                   {filteredMissionsTable.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-10 text-muted-foreground italic">
+                      <TableCellUI colSpan={5} className="text-center py-10 text-muted-foreground italic">
                         Nenhuma missão encontrada com este filtro.
-                      </TableCell>
+                      </TableCellUIUI>
                     </TableRow>
                   )}
                 </TableBody>
