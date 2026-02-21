@@ -50,7 +50,8 @@ import {
   MoreVertical,
   Edit3,
   ShieldAlert,
-  XCircle
+  XCircle,
+  Settings
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -96,8 +97,6 @@ function AdminDashboardContent() {
   const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
-  const [isRewardOpen, setIsRewardOpen] = useState(false);
-  const [isBonusOpen, setIsBonusOpen] = useState(false);
   
   // States para Edição de Usuário (Gestão)
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
@@ -147,13 +146,13 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    // Seed Usuários (31 usuários fixos)
+    // Seed Usuários (31 usuários fixos: 1 Admin, 10 Coordenadores, 20 Líderes)
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
       else if (i < 11) role = "Coordinator";
       
-      const marker = role.toLowerCase();
+      const roleKey = role.toLowerCase();
       const id = `mock-user-${i}`;
       
       const userProfile = {
@@ -168,7 +167,9 @@ function AdminDashboardContent() {
       };
 
       setDocumentNonBlocking(doc(db, "userProfiles", id), userProfile, { merge: true });
-      setDocumentNonBlocking(doc(db, `roles_${marker}`, id), { active: true }, { merge: true });
+      
+      // Criar o marcador de papel
+      setDocumentNonBlocking(doc(db, `roles_${roleKey}`, id), { active: true }, { merge: true });
     }
 
     toast({ title: "Dados Sincronizados", description: "30 missões e 31 usuários foram (re)configurados na nuvem." });
@@ -229,6 +230,7 @@ function AdminDashboardContent() {
       updatedAt: new Date().toISOString()
     });
 
+    // Limpa papel antigo e cria novo
     deleteDocumentNonBlocking(doc(db, `roles_${oldRoleKey}`, selectedUser.id));
     setDocumentNonBlocking(doc(db, `roles_${newRoleKey}`, selectedUser.id), { active: true }, { merge: true });
 
@@ -733,65 +735,12 @@ function AdminDashboardContent() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white">Gestão de Recompensas</h2>
             <div className="flex gap-2">
-              <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 shadow-lg">
-                    <Plus className="w-4 h-4" /> Novo Item
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-card border-white/10 text-white">
-                  <DialogHeader>
-                    <DialogTitle>Adicionar Recompensa</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <Label>Nome do Item</Label>
-                      <Input className="bg-secondary/50 border-white/5" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Preço (₵)</Label>
-                      <Input type="number" className="bg-secondary/50 border-white/5" />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsRewardOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => setIsRewardOpen(false)} className="bg-primary">Salvar</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-
-              <Dialog open={isBonusOpen} onOpenChange={setIsBonusOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 gap-2 h-11">
-                    <Coins className="w-4 h-4" /> Bonificar Equipe
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-card border-white/10 text-white">
-                  <DialogHeader>
-                    <DialogTitle>Distribuição de Bônus</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <Label>Valor do Bônus (₵)</Label>
-                      <Input type="number" className="bg-secondary/50 border-white/5" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Público Alvo</Label>
-                      <Select>
-                        <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Todos os Líderes</SelectItem>
-                          <SelectItem value="top">Top 3 do Ranking</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsBonusOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => setIsBonusOpen(false)} className="bg-primary">Emitir Moedas</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+              <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 shadow-lg">
+                <Plus className="w-4 h-4" /> Novo Item
+              </Button>
+              <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 gap-2 h-11">
+                <Coins className="w-4 h-4" /> Bonificar Equipe
+              </Button>
             </div>
           </div>
           <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">
