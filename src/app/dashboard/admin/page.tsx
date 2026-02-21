@@ -49,7 +49,8 @@ import {
   CheckCircle2,
   MoreVertical,
   Edit3,
-  ShieldAlert
+  ShieldAlert,
+  XCircle
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -534,10 +535,22 @@ function AdminDashboardContent() {
                             <DropdownMenuContent align="end" className="bg-card border-white/10 text-white">
                               <DropdownMenuLabel>Opções do Usuário</DropdownMenuLabel>
                               <DropdownMenuSeparator className="bg-white/5" />
-                              <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => openEditDialog(u)}>
+                              <DropdownMenuItem 
+                                className="gap-2 cursor-pointer" 
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  openEditDialog(u);
+                                }}
+                              >
                                 <Edit3 className="w-4 h-4" /> Editar Perfil
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => openRoleDialog(u)}>
+                              <DropdownMenuItem 
+                                className="gap-2 cursor-pointer" 
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  openRoleDialog(u);
+                                }}
+                              >
                                 <ShieldAlert className="w-4 h-4" /> Alterar Cargo
                               </DropdownMenuItem>
                             </DropdownMenuContent>
