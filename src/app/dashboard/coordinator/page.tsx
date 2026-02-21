@@ -99,7 +99,7 @@ function CoordinatorDashboardContent() {
   }, [completedCount, totalCount]);
 
   const metrics = [
-    { name: "Somente por Líder", value: leaders?.length?.toString() || "0", icon: Users },
+    { name: "Líder", value: leaders?.length?.toString() || "0", icon: Users },
     { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity },
     { name: "Meta Semanal", value: metaValue, icon: Target, description: "Missões realizadas" },
     { name: "Média Resposta", value: "23m 39s", icon: Clock },
@@ -111,8 +111,8 @@ function CoordinatorDashboardContent() {
     { id: "s3", name: "Marcos Vinícius", progress: 35, color: "text-accent" },
     { id: "s4", name: "Ana Paula", progress: 67, color: "text-accent" },
     { id: "s5", name: "Felipe Torres", progress: 72, color: "text-accent" },
-    { id: "s6", name: "Beatriz Lemos", progress: 88, color: "text-green-500" },
-    { id: "s7", name: "Gustavo Henrique", progress: 95, color: "text-green-500" },
+    { id: "s6", name: "Beatriz Lemos", progress: 88, color: "text-accent" },
+    { id: "s7", name: "Gustavo Henrique", progress: 95, color: "text-accent" },
   ];
 
   const missionsFromAdmin = [
