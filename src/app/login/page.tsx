@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, Rocket } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
@@ -23,8 +23,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/fire-studio-dev.firebasestorage.app/o/user-files%2Fstudio-6460757963-3223d%2Fuploads%2Fimage_05ef1c84-18a7-4b72-970f-f13c267b2d5f?alt=media&token=c2c192f1-61f2-411a-85ba-3f82168f12cc";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -104,10 +102,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
           <div className="w-28 h-28 flex items-center justify-center mb-4 rounded-3xl overflow-hidden shadow-2xl bg-white p-3 border border-white/10">
-            <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            <Rocket className="w-full h-full text-primary" />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
-            Autenticação <span className="text-accent">Connecta</span>
+            Autenticação <span className="text-primary">Connecta</span>
           </h1>
         </div>
 
@@ -170,7 +168,7 @@ export default function LoginPage() {
               <p className="text-[9px] text-center text-muted-foreground uppercase tracking-[0.2em] leading-relaxed opacity-50 font-medium">
                 DICA: O SISTEMA CRIARÁ SUA CONTA NO PRIMEIRO ACESSO
               </p>
-              <p className="text-[9px] text-center text-accent uppercase tracking-[0.2em] font-black">
+              <p className="text-[9px] text-center text-primary uppercase tracking-[0.2em] font-black">
                 adm@connecta.com | coord@connecta.com | lider@connecta.com
               </p>
             </div>

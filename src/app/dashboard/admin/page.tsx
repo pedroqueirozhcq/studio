@@ -165,7 +165,7 @@ function AdminDashboardContent() {
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
         createdAt,
-        deliveredAt: deliveredAtValue, // Garante que seja string ou null
+        deliveredAt: deliveredAtValue, 
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
@@ -185,7 +185,7 @@ function AdminDashboardContent() {
       status: "Em Andamento",
       assignedLeaderId: "global",
       createdAt,
-      deliveredAt: null, // Evita undefined
+      deliveredAt: null,
       updatedAt: createdAt
     });
 

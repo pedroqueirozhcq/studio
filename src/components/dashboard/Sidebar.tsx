@@ -26,7 +26,8 @@ import {
   Trophy,
   Gift,
   Inbox,
-  Megaphone
+  Megaphone,
+  Rocket
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -41,8 +42,6 @@ export default function DashboardSidebar() {
   const auth = useAuth();
   const currentTab = searchParams.get("tab");
   const [role, setRole] = useState<string | null>(null);
-
-  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/fire-studio-dev.firebasestorage.app/o/user-files%2Fstudio-6460757963-3223d%2Fuploads%2Fimage_05ef1c84-18a7-4b72-970f-f13c267b2d5f?alt=media&token=c2c192f1-61f2-411a-85ba-3f82168f12cc";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -100,14 +99,10 @@ export default function DashboardSidebar() {
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
           <div className="w-12 h-12 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm border border-white/10">
-            <img 
-              src={logoUrl} 
-              alt="Logo" 
-              className="w-full h-full object-contain" 
-            />
+            <Rocket className="w-full h-full text-primary" />
           </div>
           <span className="font-headline text-2xl text-white tracking-tighter">
-            CONNECT<span className="text-accent">A</span>
+            CONNECT<span className="text-primary">A</span>
           </span>
         </Link>
       </SidebarHeader>
@@ -125,7 +120,7 @@ export default function DashboardSidebar() {
                   return (
                     <SidebarMenuItem key={item.name}>
                       <SidebarMenuButton asChild isActive={isActive}>
-                        <Link href={item.href} className="gap-3 py-6">
+                        <Link href={item.href} className="gap-3 py-6 text-primary-foreground/80 hover:text-primary">
                           <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
                           <span className="font-medium">{item.name}</span>
                         </Link>
