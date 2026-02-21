@@ -185,11 +185,11 @@ export default function DashboardSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
-              className="bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer rounded-xl h-11 px-4 flex items-center gap-3 border-none shadow-lg" 
+              className="bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer rounded-xl h-11 px-4 flex items-center justify-center gap-3 border-none shadow-lg" 
               onClick={handleSignOut}
             >
               <LogOut className="w-4 h-4 text-white" />
-              <span className="font-bold">Sair do Sistema</span>
+              <span className="font-bold uppercase tracking-widest text-xs">Sair</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
