@@ -105,6 +105,17 @@ function CoordinatorDashboardContent() {
     { name: "Média Resposta", value: "4h 20m", icon: Clock },
   ];
 
+  // Dados simulados para visualização conforme solicitado
+  const simulatedLeaders = [
+    { id: "s1", name: "Ricardo Silva", progress: 42, color: "text-accent" },
+    { id: "s2", name: "Juliana Mendes", progress: 58, color: "text-accent" },
+    { id: "s3", name: "Marcos Vinícius", progress: 35, color: "text-accent" },
+    { id: "s4", name: "Ana Paula", progress: 67, color: "text-accent" },
+    { id: "s5", name: "Felipe Torres", progress: 72, color: "text-accent" },
+    { id: "s6", name: "Beatriz Lemos", progress: 88, color: "text-green-500" },
+    { id: "s7", name: "Gustavo Henrique", progress: 95, color: "text-green-500" },
+  ];
+
   const missionsFromAdmin = [
     { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados.", createdAt: new Date().toISOString() },
     { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
@@ -112,8 +123,8 @@ function CoordinatorDashboardContent() {
   ];
 
   const leaderDeliveries = [
-    { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
-    { id: "L-505", title: "Relatório de Impacto Sul", leader: "Elena Gilbert", status: "Aguardando Avaliação", reward: 250 },
+    { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Ricardo Silva", status: "Aguardando Avaliação", reward: 500 },
+    { id: "L-505", title: "Relatório de Impacto Sul", leader: "Beatriz Lemos", status: "Aguardando Avaliação", reward: 250 },
   ];
 
   const handleRate = (missionId: string, rating: number) => {
@@ -169,30 +180,27 @@ function CoordinatorDashboardContent() {
           <div className="grid grid-cols-1 gap-6">
             <Card className="bg-card border-none border-l-4 border-primary">
               <CardHeader>
-                <CardTitle className="text-xl font-headline">Desempenho da Equipe: {profile?.team}</CardTitle>
-                <CardDescription>Média de eficiência por líder ativo sob sua gestão direta.</CardDescription>
+                <CardTitle className="text-xl font-headline">Desempenho da Equipe: {profile?.team || "Operacional"}</CardTitle>
+                <CardDescription>Visualização de eficiência por líder ativo sob sua gestão direta.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {leaders?.map((leader) => (
+                {simulatedLeaders.map((leader) => (
                   <div key={leader.id} className="space-y-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold ring-1 ring-primary/20 text-primary">
-                          {leader.fullName.split(' ').map((n: string) => n[0]).join('')}
+                          {leader.name.split(' ').map((n: string) => n[0]).join('')}
                         </div>
-                        <span className="text-sm text-white font-medium">{leader.fullName}</span>
+                        <span className="text-sm text-white font-medium">{leader.name}</span>
                       </div>
-                      <span className="text-xs text-muted-foreground font-black">LVL {12 + (leader.id.length % 5)}</span>
+                      <span className="text-xs text-muted-foreground font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Progress value={85 + (leader.id.length % 15)} className="h-2 flex-1" />
-                      <span className="text-xs font-bold text-accent">{85 + (leader.id.length % 15)}%</span>
+                      <Progress value={leader.progress} className="h-2 flex-1" />
+                      <span className={`text-xs font-bold ${leader.color}`}>{leader.progress}%</span>
                     </div>
                   </div>
                 ))}
-                {(!leaders || leaders.length === 0) && !leadersLoading && (
-                  <p className="text-center text-muted-foreground italic text-sm">Nenhum líder vinculado a esta equipe no momento.</p>
-                )}
               </CardContent>
             </Card>
           </div>
@@ -209,23 +217,23 @@ function CoordinatorDashboardContent() {
           </div>
           <Card className="bg-card border-none p-6">
             <div className="space-y-4">
-              {leaders?.map((leader) => (
+              {simulatedLeaders.map((leader) => (
                 <div key={leader.id} className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl border border-white/5 hover:border-accent/30 transition-colors">
                   <div className="flex items-center gap-4">
                     <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-accent/20">
                       <AvatarFallback className="bg-accent/10 text-accent font-bold">
-                         {leader.fullName.split(' ').map((n: string) => n[0]).join('')}
+                         {leader.name.split(' ').map((n: string) => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="text-white font-bold">{leader.fullName}</h4>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{leader.email}</p>
+                      <h4 className="text-white font-bold">{leader.name}</h4>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest">lider.{leader.id}@connecta.com</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-6">
                     <div className="text-right hidden sm:block">
                       <div className="text-[9px] font-black text-muted-foreground uppercase">Performance</div>
-                      <div className="text-accent font-black">₵ {(2500 + (leader.id.length * 10)).toLocaleString()}</div>
+                      <div className="text-accent font-black">₵ {(2500 + (leader.progress * 10)).toLocaleString()}</div>
                     </div>
                     
                     <Dialog>
@@ -238,10 +246,10 @@ function CoordinatorDashboardContent() {
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                              <AvatarFallback>{leader.fullName.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
+                              <AvatarFallback>{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <div className="text-left">
-                              <div className="text-lg font-headline">{leader.fullName}</div>
+                              <div className="text-lg font-headline">{leader.name}</div>
                               <div className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Líder Operacional</div>
                             </div>
                           </DialogTitle>
@@ -254,7 +262,7 @@ function CoordinatorDashboardContent() {
                             </div>
                             <div className="bg-secondary/50 p-4 rounded-xl border border-primary/10">
                               <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Equipe</div>
-                              <div className="text-[10px] font-black text-white">{leader.team}</div>
+                              <div className="text-[10px] font-black text-white">{profile?.team || "---"}</div>
                             </div>
                           </div>
                           <div className="space-y-2">
@@ -269,7 +277,7 @@ function CoordinatorDashboardContent() {
                         </div>
                         <DialogFooter>
                           <Button 
-                            onClick={() => handleSendMessage(leader.fullName)}
+                            onClick={() => handleSendMessage(leader.name)}
                             className="w-full bg-accent text-accent-foreground font-black gap-2"
                           >
                             <Send className="w-4 h-4" /> MANDAR ORIENTAÇÃO
