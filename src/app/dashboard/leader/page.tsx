@@ -1,18 +1,62 @@
 
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2 } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
+import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urgency: string; status: string }) {
+  const [timeLeft, setTimeLeft] = useState<string>("");
+
+  useEffect(() => {
+    if (status === "Concluída" || status === "Finalizada") return;
+
+    const updateTimer = () => {
+      const hoursToAdd = parseInt(urgency.split("h")[0]);
+      const deadline = addHours(new Date(createdAt), hoursToAdd);
+      const now = new Date();
+      
+      if (isAfter(now, deadline)) {
+        setTimeLeft("EXPIRADA");
+        return;
+      }
+
+      const diff = differenceInMinutes(deadline, now);
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      setTimeLeft(`${h}h ${m}m restantes`);
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 60000);
+    return () => clearInterval(interval);
+  }, [createdAt, urgency, status]);
+
+  if (status === "Concluída" || status === "Finalizada") {
+    return (
+      <span className="text-green-500 font-black flex items-center gap-1">
+        <Clock className="w-3 h-3" /> ENTREGUE
+      </span>
+    );
+  }
+
+  return (
+    <span className={`font-black flex items-center gap-1 ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-accent"}`}>
+      <Clock className="w-3 h-3" /> {timeLeft || "Calculando..."}
+    </span>
+  );
+}
 
 function LeaderDashboardContent() {
   const db = useFirestore();
@@ -31,7 +75,6 @@ function LeaderDashboardContent() {
   const [levelProgress] = useState(65);
 
   const handleFinishMission = (missionId: string, title: string, reward: number) => {
-    // Atualiza a missão no Firestore com o tempo de entrega
     updateDocumentNonBlocking(doc(db, "missions", missionId), {
       status: "Concluída",
       deliveredAt: new Date().toISOString(),
@@ -69,7 +112,12 @@ function LeaderDashboardContent() {
                   <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
-                      <Badge variant="secondary" className="bg-secondary/80 text-white font-mono text-[10px]">ID: {mission.id.slice(0,5)}</Badge>
+                      <div className="flex flex-col gap-1">
+                        <Badge variant="secondary" className="bg-secondary/80 text-white font-mono text-[10px] w-fit">ID: {mission.id.slice(0,5)}</Badge>
+                        <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1">
+                          <Calendar className="w-3 h-3" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                        </span>
+                      </div>
                       <div className="flex items-center gap-1 text-accent font-black">
                         <Zap className="w-4 h-4" /> ₵ {mission.reward}
                       </div>
@@ -78,13 +126,15 @@ function LeaderDashboardContent() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <p className="text-sm text-muted-foreground line-clamp-2">{mission.description}</p>
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Timer className="w-4 h-4" /> Urgência: <span className="text-white font-bold">{mission.urgency}</span>
+                    <div className="flex flex-col gap-3 p-4 bg-secondary/30 rounded-xl border border-white/5">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-muted-foreground uppercase font-black tracking-widest">Urgência</span>
+                        <span className="text-white font-bold">{mission.urgency}</span>
                       </div>
-                      <Badge variant="outline" className="w-fit text-[10px] uppercase font-bold border-white/10">
-                        {mission.status}
-                      </Badge>
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-muted-foreground uppercase font-black tracking-widest">Prazo</span>
+                        <CountdownTimer createdAt={mission.createdAt} urgency={mission.urgency} status={mission.status} />
+                      </div>
                     </div>
 
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (

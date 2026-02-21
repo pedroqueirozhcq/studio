@@ -61,13 +61,14 @@ import {
   AlertTriangle,
   Send,
   Timer,
-  Clock
+  Clock,
+  Calendar
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
-import { formatDistanceToNow, format } from "date-fns";
+import { formatDistanceToNow, format, addHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const dataBI = [
@@ -179,12 +180,13 @@ function AdminDashboardContent() {
       return;
     }
 
+    const createdAt = new Date().toISOString();
     addDoc(collection(db, "missions"), {
       ...newMission,
       status: "Em Andamento",
       assignedLeaderId: "global",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt,
+      updatedAt: createdAt
     });
 
     toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada na nuvem." });
@@ -469,7 +471,7 @@ function AdminDashboardContent() {
               <Table>
                 <TableHeader className="bg-secondary/30">
                   <TableRow className="border-white/5">
-                    <TableHead>Título</TableHead>
+                    <TableHead>Missão / Criação</TableHead>
                     <TableHead>Urgência</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Tempo Exec.</TableHead>
@@ -480,7 +482,14 @@ function AdminDashboardContent() {
                 <TableBody>
                   {filteredMissionsTable.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
-                      <TableCellUI className="text-white font-bold">{m.title}</TableCellUI>
+                      <TableCellUI>
+                        <div className="flex flex-col">
+                          <span className="text-white font-bold">{m.title}</span>
+                          <span className="text-[9px] text-muted-foreground font-black uppercase flex items-center gap-1 mt-1">
+                            <Calendar className="w-3 h-3" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                          </span>
+                        </div>
+                      </TableCellUI>
                       <TableCellUI>
                         <Badge className={m.urgency?.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency?.includes("3h") ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
                           {m.urgency}
@@ -495,7 +504,7 @@ function AdminDashboardContent() {
                             </span>
                           ) : (
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" /> {m.status === 'Em Andamento' ? 'Rodando...' : '---'}
+                              <Clock className="w-3 h-3" /> {m.status === 'Em Andamento' ? 'Operando...' : '---'}
                             </span>
                           )}
                         </div>

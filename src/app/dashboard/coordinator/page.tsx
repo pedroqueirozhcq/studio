@@ -1,17 +1,20 @@
+
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle } from "lucide-react";
+import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle, Calendar } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 const metrics = [
   { name: "Líderes Ativos", value: "24", icon: Users },
@@ -28,15 +31,48 @@ const leadersMock = [
 ];
 
 const missionsFromAdmin = [
-  { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados." },
-  { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%." },
-  { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca." },
+  { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados.", createdAt: new Date().toISOString() },
+  { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
+  { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca.", createdAt: new Date(Date.now() - 7200000).toISOString() },
 ];
 
 const leaderDeliveries = [
   { id: "L-501", title: "Vistoria Técnica Quadra 42", leader: "Roberto Junior", status: "Aguardando Avaliação", reward: 500 },
   { id: "L-505", title: "Relatório de Impacto Sul", leader: "Elena Gilbert", status: "Aguardando Avaliação", reward: 250 },
 ];
+
+function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: string }) {
+  const [timeLeft, setTimeLeft] = useState<string>("");
+
+  useEffect(() => {
+    const updateTimer = () => {
+      const hoursToAdd = parseInt(urgency.split("h")[0]);
+      const deadline = addHours(new Date(createdAt), hoursToAdd);
+      const now = new Date();
+      
+      if (isAfter(now, deadline)) {
+        setTimeLeft("ATRASADA");
+        return;
+      }
+
+      const diff = differenceInMinutes(deadline, now);
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      setTimeLeft(`${h}h ${m}m restantes`);
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 60000);
+    return () => clearInterval(interval);
+  }, [createdAt, urgency]);
+
+  return (
+    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-2">
+      <Clock className="w-3.5 h-3.5" /> 
+      Prazo: <span className={timeLeft === "ATRASADA" ? "text-red-500" : "text-accent ml-1"}>{timeLeft}</span>
+    </div>
+  );
+}
 
 function CoordinatorDashboardContent() {
   const searchParams = useSearchParams();
@@ -212,13 +248,14 @@ function CoordinatorDashboardContent() {
                         <h3 className="text-lg font-bold text-white">{m.title}</h3>
                       </div>
                       <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
-                      <div className="flex gap-4 items-center">
-                         <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                      <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
+                         <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                            <Calendar className="w-3.5 h-3.5" /> Emitida em: <span className="text-white ml-1">{format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}</span>
+                         </div>
+                         <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                             <Clock className="w-3.5 h-3.5" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
                          </div>
-                         <Badge className={m.urgency.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency.includes("3h") ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
-                            {m.urgency}
-                         </Badge>
+                         <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
                       </div>
                     </div>
                     <Button className="bg-white/5 hover:bg-white/10 text-white text-xs font-bold uppercase tracking-widest px-6 h-11 border border-white/10">
