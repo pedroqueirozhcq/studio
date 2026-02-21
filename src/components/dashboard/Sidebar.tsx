@@ -99,7 +99,7 @@ export default function DashboardSidebar() {
     <Sidebar variant="sidebar" className="border-r border-border">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-12 h-12 flex items-center justify-center overflow-hidden rounded-xl border border-white/5 shadow-sm">
+          <div className="w-12 h-12 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm border border-white/10">
             <img 
               src={logoUrl} 
               alt="Logo" 

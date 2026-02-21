@@ -99,11 +99,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-30" />
+      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-30" />
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-24 h-24 flex items-center justify-center mb-4 rounded-2xl overflow-hidden shadow-lg border border-white/5">
+          <div className="w-28 h-28 flex items-center justify-center mb-4 rounded-3xl overflow-hidden shadow-2xl bg-white p-3 border border-white/10">
             <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
@@ -135,7 +135,7 @@ export default function LoginPage() {
                   placeholder="ex: adm@connecta.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl"
+                  className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl text-white"
                   required
                 />
               </div>
@@ -148,7 +148,7 @@ export default function LoginPage() {
                   placeholder="••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl"
+                  className="bg-secondary/40 border-border/50 focus:border-primary/50 transition-all h-14 text-lg rounded-xl text-white"
                   required
                 />
               </div>
@@ -156,10 +156,10 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20 border-none"
               >
                 {isLoading ? (
-                  <Loader2 className="w-6 h-6 animate-spin" />
+                  <Loader2 className="w-6 h-6 animate-spin text-primary-foreground" />
                 ) : (
                   "ENTRAR NO SISTEMA"
                 )}
