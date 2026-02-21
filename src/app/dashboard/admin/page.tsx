@@ -17,6 +17,14 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -40,7 +48,10 @@ import {
   Coins,
   Database,
   CheckCircle2,
-  XCircle
+  XCircle,
+  MoreVertical,
+  Edit3,
+  ShieldAlert
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -178,6 +189,11 @@ function AdminDashboardContent() {
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
 
+  const handleDeleteUser = (id: string, fullName: string) => {
+    deleteDocumentNonBlocking(doc(db, "userProfiles", id));
+    toast({ title: "Usuário Removido", description: `${fullName} foi excluído do sistema.` });
+  };
+
   const filteredMissionsTable = useMemo(() => {
     if (!missions) return [];
     if (missionFilter === "Todas") return missions;
@@ -199,7 +215,8 @@ function AdminDashboardContent() {
   const filteredUserCount = useMemo(() => {
     if (!users) return "0";
     if (metricUserRole === "Todos") return users.length.toString();
-    return users.filter(u => u.profileType === metricUserRole).length.toString();
+    const roleKey = metricUserRole === "Administradores" ? "Admin" : metricUserRole === "Coordenadores" ? "Coordinator" : "Leader";
+    return users.filter(u => u.profileType === roleKey).length.toString();
   }, [users, metricUserRole]);
 
   return (
@@ -281,7 +298,7 @@ function AdminDashboardContent() {
               </Select>
             </MetricCard>
             <MetricCard 
-              title="Usuário" 
+              title="Usuários" 
               value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
@@ -294,9 +311,9 @@ function AdminDashboardContent() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Todos">Todos</SelectItem>
-                  <SelectItem value="Admin">Administradores</SelectItem>
-                  <SelectItem value="Coordinator">Coordenadores</SelectItem>
-                  <SelectItem value="Leader">Líderes</SelectItem>
+                  <SelectItem value="Administradores">Administradores</SelectItem>
+                  <SelectItem value="Coordenadores">Coordenadores</SelectItem>
+                  <SelectItem value="Líderes">Líderes</SelectItem>
                 </SelectContent>
               </Select>
             </MetricCard>
@@ -444,7 +461,8 @@ function AdminDashboardContent() {
                     <TableHead>Nome</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Cargo</TableHead>
-                    <TableHead className="text-right px-6">Status</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right px-6">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -453,16 +471,45 @@ function AdminDashboardContent() {
                       <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
                       <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
                       <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{roleLabels[u.profileType] || u.profileType}</Badge></TableCellUI>
-                      <TableCellUI className="text-right px-6">
+                      <TableCellUI>
                         <Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20">
                           <CheckCircle2 className="w-3 h-3" /> Ativado
                         </Badge>
+                      </TableCellUI>
+                      <TableCellUI className="text-right px-6">
+                        <div className="flex items-center justify-end gap-2">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="bg-card border-white/10 text-white">
+                              <DropdownMenuLabel>Opções do Usuário</DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-white/5" />
+                              <DropdownMenuItem className="gap-2 cursor-pointer">
+                                <Edit3 className="w-4 h-4" /> Editar Perfil
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="gap-2 cursor-pointer">
+                                <ShieldAlert className="w-4 h-4" /> Alterar Cargo
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={() => handleDeleteUser(u.id, u.fullName)} 
+                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </TableCellUI>
                     </TableRow>
                   ))}
                   {filteredUsersTable.length === 0 && (
                     <TableRow>
-                      <TableCellUI colSpan={4} className="text-center py-10 text-muted-foreground italic">
+                      <TableCellUI colSpan={5} className="text-center py-10 text-muted-foreground italic">
                         Nenhum usuário encontrado com este filtro.
                       </TableCellUI>
                     </TableRow>
