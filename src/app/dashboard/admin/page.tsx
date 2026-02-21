@@ -37,13 +37,11 @@ import {
   BellRing,
   Loader2,
   TrendingUp,
-  Filter,
-  Coins,
-  ShieldPlus
+  Coins
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
 
 // DADOS DE BI
@@ -58,12 +56,20 @@ const dataBI = [
 
 function AdminDashboardContent() {
   const db = useFirestore();
+  const { user } = useUser();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
   
-  // Queries Firestore
-  const usersQuery = useMemoFirebase(() => query(collection(db, "userProfiles"), orderBy("fullName", "asc")), [db]);
-  const missionsQuery = useMemoFirebase(() => query(collection(db, "missions"), orderBy("createdAt", "desc")), [db]);
+  // Queries Firestore - protegidas por estado de autenticação
+  const usersQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "userProfiles"), orderBy("fullName", "asc"));
+  }, [db, user]);
+
+  const missionsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "missions"), orderBy("createdAt", "desc"));
+  }, [db, user]);
   
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);

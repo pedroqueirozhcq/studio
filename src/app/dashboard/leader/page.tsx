@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Camera, Timer, Zap, Trophy, TrendingUp, MapPin, ClipboardList, Loader2 } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
@@ -20,8 +20,12 @@ function LeaderDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "missions";
   
-  // Query Missões Reais
-  const missionsQuery = useMemoFirebase(() => query(collection(db, "missions"), orderBy("createdAt", "desc")), [db]);
+  // Query Missões Reais - Só ativa se o usuário estiver logado
+  const missionsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "missions"), orderBy("createdAt", "desc"));
+  }, [db, user]);
+
   const { data: missions, isLoading } = useCollection(missionsQuery);
 
   const [coins, setCoins] = useState(1250);
