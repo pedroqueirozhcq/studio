@@ -5,47 +5,50 @@
 
 @layer base {
   :root {
+    /* Fundo Chumbo Escuro */
     --background: 180 38% 6%;
     --foreground: 0 0% 98%;
+    
     --card: 180 38% 9%;
     --card-foreground: 0 0% 98%;
+    
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Turquesa Blue #7B9DEF como Primário */
-    --primary: 222 79% 71%;
-    --primary-foreground: 222 10% 10%;
+    /* Roxo Profundo como Primário (Base Tecnológica) */
+    --primary: 263 70% 50%;
+    --primary-foreground: 0 0% 100%;
     
     --secondary: 180 20% 14%;
     --secondary-foreground: 0 0% 98%;
+    
     --muted: 180 15% 18%;
     --muted-foreground: 180 5% 65%;
     
-    /* Pink Magenta #AA3581 como Acento */
+    /* Magenta/Rosa como Acento (Destaque da Logo) */
     --accent: 321 53% 55%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
+    
     --border: 180 15% 15%;
     --input: 180 15% 15%;
-    --ring: 222 79% 71%;
+    --ring: 263 70% 50%;
     --radius: 0.75rem;
     
-    --chart-1: 222 79% 71%;
+    --chart-1: 263 70% 50%;
     --chart-2: 321 53% 55%;
-    --chart-3: 50 100% 50%;
-    --chart-4: 23 100% 62%;
-    --chart-5: 280 100% 50%;
+    --chart-3: 180 38% 40%;
     
     --sidebar-background: 180 45% 4%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 222 79% 71%;
-    --sidebar-primary-foreground: 222 10% 10%;
+    --sidebar-primary: 263 70% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 180 20% 12%;
     --sidebar-accent-foreground: 321 53% 55%;
     --sidebar-border: 180 15% 10%;
-    --sidebar-ring: 222 79% 71%;
+    --sidebar-ring: 263 70% 50%;
   }
 }
 

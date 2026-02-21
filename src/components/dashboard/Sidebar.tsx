@@ -98,10 +98,12 @@ export default function DashboardSidebar() {
     <Sidebar variant="sidebar" className="border-r border-border">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Rocket className="text-white w-5 h-5" />
+          <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 ring-2 ring-primary/10">
+            <Rocket className="text-accent w-6 h-6 fill-accent/10" />
           </div>
-          <span className="font-headline text-xl text-white tracking-tighter">CONNECTA</span>
+          <span className="font-headline text-2xl text-white tracking-tighter">
+            CONNECT<span className="text-accent">A</span>
+          </span>
         </Link>
       </SidebarHeader>
 
@@ -119,7 +121,7 @@ export default function DashboardSidebar() {
                     <SidebarMenuItem key={item.name}>
                       <SidebarMenuButton asChild isActive={isActive}>
                         <Link href={item.href} className="gap-3 py-6">
-                          <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
+                          <item.icon className={isActive ? "text-accent" : "text-muted-foreground"} />
                           <span className="font-medium">{item.name}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -139,7 +141,7 @@ export default function DashboardSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/store"}>
                     <Link href="/dashboard/store" className="gap-3 py-6">
-                      <ShoppingBag className={pathname === "/dashboard/store" ? "text-primary" : "text-muted-foreground"} />
+                      <ShoppingBag className={pathname === "/dashboard/store" ? "text-accent" : "text-muted-foreground"} />
                       <span>Loja de Prêmios</span>
                     </Link>
                   </SidebarMenuButton>
@@ -147,7 +149,7 @@ export default function DashboardSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/chest"}>
                     <Link href="/dashboard/chest" className="gap-3 py-6">
-                      <Box className={pathname === "/dashboard/chest" ? "text-primary" : "text-muted-foreground"} />
+                      <Box className={pathname === "/dashboard/chest" ? "text-accent" : "text-muted-foreground"} />
                       <span>Meu Baú Digital</span>
                     </Link>
                   </SidebarMenuButton>
@@ -164,7 +166,7 @@ export default function DashboardSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname === "/dashboard/profile"}>
                   <Link href="/dashboard/profile" className="gap-3 py-6">
-                    <UserCircle className={pathname === "/dashboard/profile" ? "text-primary" : "text-muted-foreground"} />
+                    <UserCircle className={pathname === "/dashboard/profile" ? "text-accent" : "text-muted-foreground"} />
                     <span>Meu Perfil</span>
                   </Link>
                 </SidebarMenuButton>

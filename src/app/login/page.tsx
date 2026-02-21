@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Loader2, AlertCircle, Rocket } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
@@ -47,7 +47,6 @@ export default function LoginPage() {
     const roleTitle = role === "admin" ? "Admin" : role === "coordinator" ? "Coordinator" : "Leader";
     const team = determineTeam(email);
     
-    // Create UserProfile
     const userRef = doc(db, "userProfiles", userId);
     setDocumentNonBlocking(userRef, {
       id: userId,
@@ -60,7 +59,6 @@ export default function LoginPage() {
       updatedAt: new Date().toISOString()
     }, { merge: true });
 
-    // Create Role Marker for Security Rules
     const roleRef = doc(db, `roles_${role}`, userId);
     setDocumentNonBlocking(roleRef, { active: true }, { merge: true });
 
@@ -99,15 +97,15 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-30" />
+      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-30" />
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 bg-card border border-border rounded-2xl flex items-center justify-center mb-4 shadow-lg">
-            <ShieldCheck className="text-primary w-10 h-10" />
+          <div className="w-16 h-16 bg-card border border-primary/20 rounded-2xl flex items-center justify-center mb-4 shadow-lg ring-2 ring-primary/10">
+            <Rocket className="text-accent w-10 h-10" />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase">
-            Autenticação <span className="text-primary">Connecta</span>
+            Autenticação <span className="text-accent">Connecta</span>
           </h1>
         </div>
 
@@ -170,7 +168,7 @@ export default function LoginPage() {
               <p className="text-[9px] text-center text-muted-foreground uppercase tracking-[0.2em] leading-relaxed opacity-50 font-medium">
                 DICA: O SISTEMA CRIARÁ SUA CONTA NO PRIMEIRO ACESSO
               </p>
-              <p className="text-[9px] text-center text-primary uppercase tracking-[0.2em] font-black">
+              <p className="text-[9px] text-center text-accent uppercase tracking-[0.2em] font-black">
                 adm@connecta.com | coord@connecta.com | lider@connecta.com
               </p>
             </div>

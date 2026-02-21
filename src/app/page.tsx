@@ -8,18 +8,18 @@ import { Rocket, ChevronRight } from "lucide-react";
 export default function WelcomePage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background relative overflow-hidden">
-      {/* Elementos decorativos de fundo inspirados na logo */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
+      {/* Gradientes inspirados na logo Magenta/Roxa */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
+      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/15 rounded-full blur-[100px] pointer-events-none" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
-        <div className="w-24 h-24 bg-card border border-primary/20 rounded-[2rem] flex items-center justify-center shadow-2xl shadow-primary/10 mb-2 transform hover:rotate-12 transition-transform duration-500">
-          <Rocket className="text-primary w-12 h-12" />
+        <div className="w-24 h-24 bg-card border border-primary/30 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-primary/20 mb-2 transform hover:rotate-12 transition-transform duration-500 ring-4 ring-primary/10">
+          <Rocket className="text-accent w-12 h-12 fill-accent/10" />
         </div>
 
         <div className="space-y-2">
           <h1 className="text-7xl md:text-8xl font-headline tracking-tighter text-white">
-            CONNECT<span className="text-primary font-black">A</span>
+            CONNECT<span className="text-accent font-black">A</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed">
             Gestão estratégica de missões e equipes de alto impacto.
@@ -40,7 +40,7 @@ export default function WelcomePage() {
 
       <footer className="absolute bottom-10 text-center text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.2em] space-y-2">
         <p>© 2024 CONNECTA SYSTEM • SECURE ACCESS ONLY</p>
-        <p className="text-primary/60 tracking-widest font-black">Desenvolvido por Pedro Queiroz</p>
+        <p className="text-accent/60 tracking-widest font-black">Desenvolvido por Pedro Queiroz</p>
       </footer>
     </div>
   );
