@@ -157,7 +157,7 @@ function AdminDashboardContent() {
       const template = demoMissions[i % demoMissions.length];
       const missionId = `mock-mission-${i}-${Date.now()}`;
       const createdAt = new Date(Date.now() - i * 3600000).toISOString();
-      const deliveredAt = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : null;
+      const deliveredAtValue = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : null;
 
       setDocumentNonBlocking(doc(db, "missions", missionId), {
         ...template,
@@ -165,7 +165,7 @@ function AdminDashboardContent() {
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
         createdAt,
-        deliveredAt: deliveredAt,
+        deliveredAt: deliveredAtValue, // Garante que seja string ou null
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
@@ -185,6 +185,7 @@ function AdminDashboardContent() {
       status: "Em Andamento",
       assignedLeaderId: "global",
       createdAt,
+      deliveredAt: null, // Evita undefined
       updatedAt: createdAt
     });
 

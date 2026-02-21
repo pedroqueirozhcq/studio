@@ -10,17 +10,21 @@ export default function WelcomePage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background relative overflow-hidden">
-      {/* Brilhos em tons de Magenta/Roxo */}
+      {/* Brilhos em tons de Magenta/Roxo - Retornando ao visual original conforme solicitado */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
-        <div className="w-32 h-32 flex items-center justify-center mb-2 transform hover:scale-105 transition-transform duration-500">
+        <div className="w-48 h-48 flex items-center justify-center mb-2 transform hover:scale-105 transition-transform duration-500">
           <img 
             src={logoUrl} 
             alt="CONNECTA Logo" 
             className="w-full h-full object-contain"
-            style={{ filter: 'drop-shadow(0 0 20px rgba(170, 53, 129, 0.4))' }}
+            style={{ 
+              filter: 'drop-shadow(0 0 20px rgba(170, 53, 129, 0.4))',
+              // Tentativa de remover o branco se a imagem não for transparente
+              mixBlendMode: 'multiply'
+            }}
           />
         </div>
 
@@ -33,7 +37,6 @@ export default function WelcomePage() {
           </p>
         </div>
 
-        {/* Botão na cor original (Magenta/Roxo Escuro) */}
         <Button 
           asChild
           size="lg" 
