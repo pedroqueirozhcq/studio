@@ -50,8 +50,8 @@ service cloud.firestore {
     match /userProfiles/{userId} {
       allow get: if isOwner(userId) || isAdmin() || isCoordinator();
       allow list: if isAdmin() || isCoordinator();
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if existsInDb() && isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow create: if (isOwner(userId) && request.resource.data.id == userId) || isAdmin() || isCoordinator();
+      allow update: if (existsInDb() && isOwner(userId)) || isAdmin() || isCoordinator();
       allow delete: if existsInDb() && isAdmin();
     }
 
@@ -63,25 +63,24 @@ service cloud.firestore {
       allow delete: if existsInDb() && isAdmin();
     }
 
-    // Permite que o usuário crie seu próprio marcador de cargo no primeiro login (auto-signup do protótipo)
     match /roles_admin/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId);
+      allow create: if isOwner(userId) || isAdmin();
       allow update, delete: if isAdmin();
     }
 
     match /roles_coordinator/{userId} {
       allow get: if isOwner(userId) || isAdmin() || isCoordinator();
       allow list: if isAdmin() || isCoordinator();
-      allow create: if isOwner(userId);
+      allow create: if isOwner(userId) || isAdmin();
       allow update, delete: if isAdmin();
     }
 
     match /roles_leader/{userId} {
       allow get: if isOwner(userId) || isAdmin() || isCoordinator() || isLeader();
       allow list: if isAdmin() || isCoordinator();
-      allow create: if isOwner(userId);
+      allow create: if isOwner(userId) || isAdmin() || isCoordinator();
       allow update, delete: if isAdmin();
     }
   }
