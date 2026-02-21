@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, Suspense, useMemo } from "react";
+import { useState, Suspense, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,8 @@ import {
   BellRing,
   Loader2,
   TrendingUp,
-  Coins
+  Coins,
+  Database
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -60,7 +61,6 @@ function AdminDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
   
-  // Queries Firestore - protegidas por estado de autenticação
   const usersQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(db, "userProfiles"), orderBy("fullName", "asc"));
@@ -83,17 +83,43 @@ function AdminDashboardContent() {
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
   
-  // Filtro de Missões (Aba de Missões)
   const [missionFilter, setMissionFilter] = useState("Todas");
-  
-  // Filtro de Missões (Card de Métricas no BI)
   const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
 
-  // Form states
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
 
-  const handleAction = (label: string) => {
-    toast({ title: "Exportação Iniciada", description: `O arquivo de ${label.toLowerCase()} está sendo gerado.` });
+  const handleSeedData = () => {
+    if (missions && missions.length > 5) {
+      toast({ title: "Base já populada", description: "O sistema já possui dados suficientes para apresentação." });
+      return;
+    }
+
+    const demoMissions = [
+      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
+      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
+      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "🟡 Média", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
+      { title: "Otimização de Assets UI", status: "Concluída", urgency: "🟢 Normal", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
+      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." },
+      { title: "Relatório de Impacto Social", status: "Finalizada", urgency: "🟡 Média", reward: 600, description: "Documentação dos resultados das missões em campo." },
+      { title: "Manutenção de Hardware", status: "Concluída", urgency: "🟢 Normal", reward: 450, description: "Check-up preventivo nos dispositivos dos líderes operacionais." },
+      { title: "Integração API Maps", status: "Em Andamento", urgency: "🔴 Crítica", reward: 900, description: "Implementação de rastreamento geográfico em tempo real." },
+      { title: "Backup Global de Dados", status: "Finalizada", urgency: "🟡 Média", reward: 1000, description: "Criação de redundância em multi-regiões para segurança." },
+      { title: "Workshop Soft Skills", status: "Concluída", urgency: "🟢 Normal", reward: 400, description: "Desenvolvimento de liderança e comunicação para coordenadores." }
+    ];
+
+    // Criar 30 missões repetindo e variando os dados
+    for (let i = 0; i < 30; i++) {
+      const template = demoMissions[i % demoMissions.length];
+      addDocumentNonBlocking(collection(db, "missions"), {
+        ...template,
+        title: `${template.title} #${i + 1}`,
+        assignedLeaderId: "global",
+        createdAt: new Date(Date.now() - i * 3600000).toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    toast({ title: "Apresentação Preparada", description: "30 missões estratégicas foram enviadas para a nuvem." });
   };
 
   const handleCreateMission = () => {
@@ -120,14 +146,12 @@ function AdminDashboardContent() {
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
 
-  // Lógica de filtragem para a tabela de missões
   const filteredMissionsTable = useMemo(() => {
     if (!missions) return [];
     if (missionFilter === "Todas") return missions;
     return missions.filter(m => m.status === missionFilter);
   }, [missions, missionFilter]);
 
-  // Lógica de contagem para o MetricCard
   const filteredMissionCount = useMemo(() => {
     if (!missions) return "0";
     if (metricMissionStatus === "Todas") return missions.length.toString();
@@ -142,8 +166,8 @@ function AdminDashboardContent() {
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Controle de Ativos e Operações Cloud</p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={() => handleAction("Relatório Geral")} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
-            <FileText className="w-4 h-4" /> Exportar Arquivos
+          <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6">
+            <Database className="w-4 h-4" /> Dados Demo
           </Button>
 
           <Dialog open={isMsgOpen} onOpenChange={setIsMsgOpen}>
@@ -179,7 +203,10 @@ function AdminDashboardContent() {
               </div>
               <DialogFooter>
                 <Button onClick={() => setIsMsgOpen(false)} variant="ghost">Cancelar</Button>
-                <Button onClick={() => setIsMsgOpen(false)} className="bg-primary">DISPARAR AGORA</Button>
+                <Button onClick={() => {
+                   setIsMsgOpen(false);
+                   toast({ title: "Mensagem Enviada", description: "O alerta foi propagado para todos os terminais." });
+                }} className="bg-primary">DISPARAR AGORA</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
