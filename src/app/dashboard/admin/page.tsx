@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,8 @@ import {
   Trash2,
   BellRing,
   Loader2,
-  TrendingUp
+  TrendingUp,
+  Filter
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -69,6 +70,9 @@ function AdminDashboardContent() {
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
+  
+  // Filtro de Missões
+  const [missionFilter, setMissionFilter] = useState("Todas");
 
   // Form states
   const [newMission, setNewMission] = useState({ title: "", urgency: "🟢 Normal", reward: 100, description: "" });
@@ -100,6 +104,13 @@ function AdminDashboardContent() {
     deleteDocumentNonBlocking(doc(db, "missions", id));
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
+
+  // Lógica de filtragem de missões
+  const filteredMissions = useMemo(() => {
+    if (!missions) return [];
+    if (missionFilter === "Todas") return missions;
+    return missions.filter(m => m.status === missionFilter);
+  }, [missions, missionFilter]);
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
@@ -256,68 +267,105 @@ function AdminDashboardContent() {
         </TabsContent>
 
         <TabsContent value="missions" className="space-y-4 m-0 outline-none">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white">Gestão de Missões</h2>
-            <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white gap-2">
-                  <Plus className="w-4 h-4" /> Lançar Nova Missão
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-card border-white/10 text-white">
-                <DialogHeader>
-                  <DialogTitle>Nova Missão Estratégica</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label>Título</Label>
-                    <Input 
-                      value={newMission.title} 
-                      onChange={(e) => setNewMission({...newMission, title: e.target.value})}
-                      className="bg-secondary/50 border-white/5" 
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+            
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                variant={missionFilter === "Todas" ? "default" : "secondary"}
+                onClick={() => setMissionFilter("Todas")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Todas
+              </Button>
+              <Button 
+                variant={missionFilter === "Concluída" ? "default" : "secondary"}
+                onClick={() => setMissionFilter("Concluída")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Concluídas
+              </Button>
+              <Button 
+                variant={missionFilter === "Em Andamento" ? "default" : "secondary"}
+                onClick={() => setMissionFilter("Em Andamento")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Em Andamento
+              </Button>
+              <Button 
+                variant={missionFilter === "Finalizada" ? "default" : "secondary"}
+                onClick={() => setMissionFilter("Finalizada")}
+                size="sm"
+                className="h-8 text-[10px] font-black uppercase tracking-widest"
+              >
+                Finalizadas
+              </Button>
+              
+              <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest">
+                    <Plus className="w-4 h-4" /> Lançar Nova Missão
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-white/10 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Nova Missão Estratégica</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label>Urgência</Label>
-                      <Select 
-                        value={newMission.urgency} 
-                        onValueChange={(v) => setNewMission({...newMission, urgency: v})}
-                      >
-                        <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="🔴 Crítica">🔴 Crítica</SelectItem>
-                          <SelectItem value="🟡 Média">🟡 Média</SelectItem>
-                          <SelectItem value="🟢 Normal">🟢 Normal</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Label>Título</Label>
+                      <Input 
+                        value={newMission.title} 
+                        onChange={(e) => setNewMission({...newMission, title: e.target.value})}
+                        className="bg-secondary/50 border-white/5" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Urgência</Label>
+                        <Select 
+                          value={newMission.urgency} 
+                          onValueChange={(v) => setNewMission({...newMission, urgency: v})}
+                        >
+                          <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="🔴 Crítica">🔴 Crítica</SelectItem>
+                            <SelectItem value="🟡 Média">🟡 Média</SelectItem>
+                            <SelectItem value="🟢 Normal">🟢 Normal</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Recompensa (₵)</Label>
+                        <Input 
+                          type="number" 
+                          value={newMission.reward} 
+                          onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})}
+                          className="bg-secondary/50 border-white/5" 
+                        />
+                      </div>
                     </div>
                     <div className="space-y-2">
-                      <Label>Recompensa (₵)</Label>
-                      <Input 
-                        type="number" 
-                        value={newMission.reward} 
-                        onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})}
+                      <Label>Descrição</Label>
+                      <Textarea 
+                        value={newMission.description} 
+                        onChange={(e) => setNewMission({...newMission, description: e.target.value})}
                         className="bg-secondary/50 border-white/5" 
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Descrição</Label>
-                    <Textarea 
-                      value={newMission.description} 
-                      onChange={(e) => setNewMission({...newMission, description: e.target.value})}
-                      className="bg-secondary/50 border-white/5" 
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button>
-                  <Button onClick={handleCreateMission} className="bg-primary">Publicar na Nuvem</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                  <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button>
+                    <Button onClick={handleCreateMission} className="bg-primary">Publicar na Nuvem</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
+          
           <Card className="bg-card border-none">
             {missionsLoading ? (
               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
@@ -327,17 +375,23 @@ function AdminDashboardContent() {
                   <TableRow className="border-white/5">
                     <TableHead>Título</TableHead>
                     <TableHead>Urgência</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Recompensa</TableHead>
                     <TableHead className="text-right px-6">Ação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {missions?.map((m) => (
+                  {filteredMissions.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
                       <TableCell className="text-white font-bold">{m.title}</TableCell>
                       <TableCell>
                         <Badge className={m.urgency.includes("🔴") ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>
                           {m.urgency}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">
+                          {m.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-accent font-black">₵ {m.reward}</TableCell>
@@ -348,6 +402,13 @@ function AdminDashboardContent() {
                       </TableCell>
                     </TableRow>
                   ))}
+                  {filteredMissions.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-10 text-muted-foreground italic">
+                        Nenhuma missão encontrada com este filtro.
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             )}
