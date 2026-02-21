@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -20,7 +19,6 @@ function LeaderDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "missions";
   
-  // Query Missões Reais - Só ativa se o usuário estiver logado
   const missionsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(db, "missions"), orderBy("createdAt", "desc"));
@@ -29,7 +27,7 @@ function LeaderDashboardContent() {
   const { data: missions, isLoading } = useCollection(missionsQuery);
 
   const [coins, setCoins] = useState(1250);
-  const [levelProgress, setLevelProgress] = useState(65);
+  const [levelProgress] = useState(65);
 
   const handleFinishMission = (title: string, reward: number) => {
     toast({
@@ -60,7 +58,7 @@ function LeaderDashboardContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {missions?.map((mission) => (
                 <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-primary/50 transition-all overflow-hidden group">
-                  <div className={`h-1 w-full ${mission.urgency.includes("🔴") ? "bg-red-500" : "bg-green-500"}`} />
+                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <Badge variant="secondary" className="bg-secondary/80 text-white font-mono text-[10px]">ID: {mission.id.slice(0,5)}</Badge>
@@ -74,7 +72,7 @@ function LeaderDashboardContent() {
                     <p className="text-sm text-muted-foreground line-clamp-2">{mission.description}</p>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Timer className="w-4 h-4" /> Prazo: <span className="text-white">{mission.urgency}</span>
+                        <Timer className="w-4 h-4" /> Urgência: <span className="text-white">{mission.urgency}</span>
                       </div>
                     </div>
 

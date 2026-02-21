@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useState } from "react";
@@ -6,13 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle, MessageSquare } from "lucide-react";
+import { Users, Target, Activity, Clock, Trophy, ClipboardList, Star, Inbox, Send, UserCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const metrics = [
   { name: "Líderes Ativos", value: "24", icon: Users },
@@ -29,8 +28,9 @@ const leadersMock = [
 ];
 
 const missionsFromAdmin = [
-  { id: "ADM-99", title: "Implementação LGPD Setor 01", priority: "🔴 Alta", deadline: "48h", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados." },
-  { id: "ADM-102", title: "Otimização de Custos Q3", priority: "🟡 Média", deadline: "120h", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%." },
+  { id: "ADM-99", title: "Implementação LGPD Setor 01", urgency: "1h - Urgente", status: "Pendente", desc: "Necessário alinhar com o jurídico as novas cláusulas de proteção de dados." },
+  { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%." },
+  { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca." },
 ];
 
 const leaderDeliveries = [
@@ -197,7 +197,6 @@ function CoordinatorDashboardContent() {
         </TabsContent>
 
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          {/* Missões Recebidas do ADMIN */}
           <div className="space-y-4">
             <h2 className="text-xl font-headline text-white flex items-center gap-2">
               <Inbox className="w-5 h-5 text-primary" /> Missões Recebidas (Estratégico)
@@ -205,7 +204,7 @@ function CoordinatorDashboardContent() {
             <div className="grid grid-cols-1 gap-4">
               {missionsFromAdmin.map(m => (
                 <Card key={m.id} className="bg-secondary/20 border-white/5 overflow-hidden group">
-                  <div className={`h-1 w-full ${m.priority.includes("🔴") ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                  <div className={`h-1 w-full ${m.urgency.includes("1h") ? 'bg-red-500' : m.urgency.includes("3h") ? 'bg-yellow-500' : 'bg-green-500'}`} />
                   <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start gap-6">
                     <div className="space-y-3 flex-1">
                       <div className="flex items-center gap-2">
@@ -215,10 +214,10 @@ function CoordinatorDashboardContent() {
                       <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
                       <div className="flex gap-4 items-center">
                          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                            <Clock className="w-3.5 h-3.5" /> Prazo: <span className="text-white ml-1">{m.deadline}</span>
+                            <Clock className="w-3.5 h-3.5" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
                          </div>
-                         <Badge className={m.priority.includes("🔴") ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"}>
-                            {m.priority}
+                         <Badge className={m.urgency.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency.includes("3h") ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
+                            {m.urgency}
                          </Badge>
                       </div>
                     </div>
@@ -231,7 +230,6 @@ function CoordinatorDashboardContent() {
             </div>
           </div>
 
-          {/* Avaliação de Entregas dos LÍDERES */}
           <div className="space-y-4">
             <h2 className="text-xl font-headline text-white flex items-center gap-2">
               <ClipboardList className="w-5 h-5 text-accent" /> Avaliação de Entregas (Operacional)
@@ -297,21 +295,6 @@ function CoordinatorDashboardContent() {
                 ))}
               </div>
             </Card>
-          </div>
-
-          <div className="space-y-4">
-            <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Performance da Minha Equipe (Líderes)</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {leadersMock.sort((a, b) => b.performance - a.performance).map((l, idx) => (
-                <div key={l.id} className="flex items-center justify-between p-4 rounded-xl bg-secondary/10 border border-white/5">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-black text-white/40">#{idx + 1}</span>
-                    <span className="text-white font-medium text-sm">{l.name}</span>
-                  </div>
-                  <Badge className="bg-green-500/20 text-green-500 border-green-500/30">{l.performance}%</Badge>
-                </div>
-              ))}
-            </div>
           </div>
         </TabsContent>
       </Tabs>

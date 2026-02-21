@@ -1,13 +1,12 @@
-
 "use client";
 
-import { useState, Suspense, useMemo, useEffect } from "react";
+import { useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead, TableCell as TableCellUI } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { 
   Dialog,
   DialogContent,
@@ -51,31 +50,29 @@ import {
   Megaphone,
   Activity,
   Trash2,
-  BellRing,
   Loader2,
   TrendingUp,
-  Coins,
   Database,
   CheckCircle2,
   MoreVertical,
   Edit3,
   ShieldAlert,
-  Settings,
   AlertTriangle,
-  Send
+  Send,
+  Trophy,
+  Gift
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
 
-// DADOS DE BI
 const dataBI = [
   { name: 'Jan', missoes: 400, moedas: 2400 },
   { name: 'Fev', missoes: 300, moedas: 1398 },
   { name: 'Mar', missoes: 600, moedas: 9800 },
   { name: 'Abr', missoes: 278, moedas: 3908 },
-  { name: 'Mai', missoes: 489, firestore: 4800 },
+  { name: 'Mai', missoes: 489, moedas: 4800 },
   { name: 'Jun', missoes: 590, moedas: 6800 },
 ];
 
@@ -104,11 +101,8 @@ function AdminDashboardContent() {
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
-  // States para Modais Globais
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
-  
-  // States para Gestão de Usuários (Controlados para evitar travamentos)
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
@@ -123,10 +117,8 @@ function AdminDashboardContent() {
   
   const [missionFilter, setMissionFilter] = useState("Todas");
   const [userFilter, setUserFilter] = useState("Todos");
-  const [metricMissionStatus, setMetricMissionStatus] = useState("Todas");
-  const [metricUserRole, setMetricUserRole] = useState("Todos");
 
-  const [newMission, setNewMission] = useState({ title: "", urgency: "Normal", reward: 100, description: "" });
+  const [newMission, setNewMission] = useState({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
 
   const tabTitles: Record<string, string> = {
     bi: "Painel Estratégico",
@@ -139,14 +131,14 @@ function AdminDashboardContent() {
 
   const handleSeedData = () => {
     const demoMissions = [
-      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
-      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
-      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "Média", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
-      { title: "Otimização de Assets UI", status: "Concluída", urgency: "Normal", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
-      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
+      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
+      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "1h - Urgente", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
+      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "3h - Importante", reward: 800, description: "Capacitação técnica para uso da plataforma Connecta." },
+      { title: "Otimização de Assets UI", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 300, description: "Compressão de imagens e melhoria de performance no dashboard." },
+      { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "1h - Urgente", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
     ];
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 15; i++) {
       const template = demoMissions[i % demoMissions.length];
       const missionId = `mock-mission-${i}`;
       setDocumentNonBlocking(doc(db, "missions", missionId), {
@@ -159,30 +151,7 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    for (let i = 0; i < 31; i++) {
-      let role = "Leader";
-      if (i === 0) role = "Admin";
-      else if (i < 11) role = "Coordinator";
-      
-      const roleKey = role.toLowerCase();
-      const id = `mock-user-${i}`;
-      
-      const userProfile = {
-        id,
-        username: `user_${i}`,
-        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coordenador Extra #${i}` : `Líder Operacional #${i - 10}`,
-        email: `user${i}@connecta.com`,
-        profileType: role,
-        jobTitle: `${roleLabels[role]} do Sistema`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-
-      setDocumentNonBlocking(doc(db, "userProfiles", id), userProfile, { merge: true });
-      setDocumentNonBlocking(doc(db, `roles_${roleKey}`, id), { active: true }, { merge: true });
-    }
-
-    toast({ title: "Dados Sincronizados", description: "31 membros e 30 missões foram configurados na nuvem." });
+    toast({ title: "Dados Sincronizados", description: "Missões de demonstração foram configuradas com novos níveis de urgência." });
   };
 
   const handleCreateMission = () => {
@@ -201,7 +170,7 @@ function AdminDashboardContent() {
 
     toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada na nuvem." });
     setIsMissionOpen(false);
-    setNewMission({ title: "", urgency: "Normal", reward: 100, description: "" });
+    setNewMission({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
   };
 
   const handleDeleteMission = (id: string) => {
@@ -211,11 +180,9 @@ function AdminDashboardContent() {
 
   const confirmDeleteUser = () => {
     if (!selectedUser) return;
-    
     deleteDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id));
     const roleKey = selectedUser.profileType.toLowerCase();
     deleteDocumentNonBlocking(doc(db, `roles_${roleKey}`, selectedUser.id));
-    
     toast({ title: "Usuário Removido", description: `${selectedUser.fullName} foi excluído do sistema.` });
     setIsDeleteConfirmOpen(false);
     setSelectedUser(null);
@@ -235,19 +202,15 @@ function AdminDashboardContent() {
 
   const handleChangeUserRole = () => {
     if (!selectedUser || !newRole) return;
-    
     const oldRoleKey = selectedUser.profileType.toLowerCase();
     const newRoleKey = newRole.toLowerCase();
-
     updateDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id), {
       profileType: newRole,
       jobTitle: `${roleLabels[newRole]} do Sistema`,
       updatedAt: new Date().toISOString()
     });
-
     deleteDocumentNonBlocking(doc(db, `roles_${oldRoleKey}`, selectedUser.id));
     setDocumentNonBlocking(doc(db, `roles_${newRoleKey}`, selectedUser.id), { active: true }, { merge: true });
-
     toast({ title: "Cargo Alterado", description: `O usuário agora possui acesso de ${roleLabels[newRole]}.` });
     setIsChangeRoleOpen(false);
     setSelectedUser(null);
@@ -258,10 +221,7 @@ function AdminDashboardContent() {
       toast({ variant: "destructive", title: "Erro", description: "Preencha todos os campos do comunicado." });
       return;
     }
-    toast({
-      title: "Comunicado Disparado",
-      description: `Mensagem enviada para: ${msgTarget}.`,
-    });
+    toast({ title: "Comunicado Disparado", description: `Mensagem enviada para: ${msgTarget}.` });
     setMsgTitle("");
     setMsgContent("");
   };
@@ -313,31 +273,8 @@ function AdminDashboardContent() {
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <MetricCard title="Missões" value={missions?.length || "0"} change="+12.5%" color="text-accent" icon={Activity} description="Volume operacional de rede">
-               <Select value={metricMissionStatus} onValueChange={setMetricMissionStatus}>
-                <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Todas">Todas</SelectItem>
-                  <SelectItem value="Concluída">Concluídas</SelectItem>
-                  <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                  <SelectItem value="Finalizada">Finalizadas</SelectItem>
-                </SelectContent>
-              </Select>
-            </MetricCard>
-            <MetricCard title="Usuários" value={users?.length || "0"} change="+5.2%" color="text-primary" icon={Users} description="Membros ativos no ecossistema">
-              <Select value={metricUserRole} onValueChange={setMetricUserRole}>
-                <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
-                  <SelectValue placeholder="Cargo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Todos">Todos</SelectItem>
-                  <SelectItem value="Coordenadores">Coordenadores</SelectItem>
-                  <SelectItem value="Líderes">Líderes</SelectItem>
-                </SelectContent>
-              </Select>
-            </MetricCard>
+            <MetricCard title="Missões" value={missions?.length || "0"} change="+12.5%" color="text-accent" icon={Activity} description="Volume operacional de rede" />
+            <MetricCard title="Usuários" value={users?.length || "0"} change="+5.2%" color="text-primary" icon={Users} description="Membros ativos no ecossistema" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
@@ -476,7 +413,19 @@ function AdminDashboardContent() {
                   <div className="space-y-4 py-4">
                     <div className="space-y-2"><Label>Título</Label><Input value={newMission.title} onChange={(e) => setNewMission({...newMission, title: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2"><Label>Urgência</Label><Select value={newMission.urgency} onValueChange={(v) => setNewMission({...newMission, urgency: v})}><SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Crítica">🔴 Crítica</SelectItem><SelectItem value="Média">🟡 Média</SelectItem><SelectItem value="Normal">🟢 Normal</SelectItem></SelectContent></Select></div>
+                      <div className="space-y-2">
+                        <Label>Urgência</Label>
+                        <Select value={newMission.urgency} onValueChange={(v) => setNewMission({...newMission, urgency: v})}>
+                          <SelectTrigger className="bg-secondary/50 border-white/5">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1h - Urgente">🔴 1h - Urgente</SelectItem>
+                            <SelectItem value="3h - Importante">🟡 3h - Importante</SelectItem>
+                            <SelectItem value="5h - Pouco Urgente">🟢 5h - Pouco Urgente</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                       <div className="space-y-2"><Label>Recompensa (₵)</Label><Input type="number" value={newMission.reward} onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5" /></div>
                     </div>
                     <div className="space-y-2"><Label>Descrição</Label><Textarea value={newMission.description} onChange={(e) => setNewMission({...newMission, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
@@ -498,7 +447,11 @@ function AdminDashboardContent() {
                   {filteredMissionsTable.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
                       <TableCellUI className="text-white font-bold">{m.title}</TableCellUI>
-                      <TableCellUI><Badge className={m.urgency === "Crítica" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>{m.urgency}</Badge></TableCellUI>
+                      <TableCellUI>
+                        <Badge className={m.urgency?.includes("1h") ? "bg-red-500/10 text-red-500 border-red-500/20" : m.urgency?.includes("3h") ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}>
+                          {m.urgency}
+                        </Badge>
+                      </TableCellUI>
                       <TableCellUI><Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
                       <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
                       <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => handleDeleteMission(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
@@ -550,6 +503,9 @@ function AdminDashboardContent() {
         <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
           <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Visualize e gerencie aqui os itens da loja de prêmios.</Card>
         </TabsContent>
+        <TabsContent value="ranking" className="space-y-4 m-0 outline-none">
+          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Ranking global de performance.</Card>
+        </TabsContent>
       </Tabs>
 
       <Dialog open={isEditUserOpen} onOpenChange={(open) => { setIsEditUserOpen(open); if(!open) setSelectedUser(null); }}>
@@ -589,7 +545,7 @@ function AdminDashboardContent() {
   );
 }
 
-function MetricCard({ title, value, change, color, icon: Icon, description, children }: any) {
+function MetricCard({ title, value, change, color, icon: Icon, description }: any) {
   return (
     <Card className="bg-card border-none shadow-2xl relative overflow-hidden group">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -597,10 +553,7 @@ function MetricCard({ title, value, change, color, icon: Icon, description, chil
           <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{title}</CardTitle>
           <CardDescription className="text-[10px]">{description}</CardDescription>
         </div>
-        <div className="flex items-center gap-3">
-          {children}
-          <div className={`p-3 rounded-2xl bg-secondary/50 ${color}`}><Icon className="h-6 w-6" /></div>
-        </div>
+        <div className={`p-3 rounded-2xl bg-secondary/50 ${color}`}><Icon className="h-6 w-6" /></div>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="text-4xl font-black text-white">{value}</div>
