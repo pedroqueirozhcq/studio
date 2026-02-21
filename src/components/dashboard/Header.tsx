@@ -1,4 +1,3 @@
-
 "use client";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -34,7 +33,7 @@ export default function Header() {
         </Button>
         <div className="w-px h-6 bg-border mx-2" />
         <Link href="/dashboard/profile">
-          <Avatar className="h-9 w-9 ring-2 ring-primary/20 ring-offset-2 ring-offset-background cursor-pointer hover:scale-105 transition-transform">
+          <Avatar className="h-9 w-9 ring-2 ring-accent/20 ring-offset-2 ring-offset-background cursor-pointer hover:scale-105 transition-transform">
             <AvatarImage src={userImage} alt="User" />
             <AvatarFallback>CN</AvatarFallback>
           </Avatar>

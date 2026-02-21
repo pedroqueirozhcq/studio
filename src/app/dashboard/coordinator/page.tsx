@@ -186,7 +186,7 @@ function CoordinatorDashboardContent() {
                   <div key={leader.id} className="space-y-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold ring-1 ring-primary/20 text-primary">
+                        <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-xs font-bold ring-1 ring-accent/20 text-accent">
                           {leader.name.split(' ').map((n: string) => n[0]).join('')}
                         </div>
                         <span className="text-sm text-white font-medium">{leader.name}</span>
@@ -244,7 +244,7 @@ function CoordinatorDashboardContent() {
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                              <AvatarFallback>{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
+                              <AvatarFallback className="bg-accent/10 text-accent font-bold">{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <div className="text-left">
                               <div className="text-lg font-headline">{leader.name}</div>

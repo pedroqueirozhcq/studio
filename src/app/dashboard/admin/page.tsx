@@ -656,8 +656,8 @@ function AdminDashboardContent() {
                        <TableCellUI className="font-black text-white">{idx + 1}</TableCellUI>
                        <TableCellUI>
                          <div className="flex items-center gap-3">
-                           <div className={`w-10 h-10 rounded-xl ${idx === 0 ? 'bg-accent/20 border-accent/40' : 'bg-primary/10 border-primary/20'} flex items-center justify-center border`}>
-                             {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-primary" />}
+                           <div className={`w-10 h-10 rounded-xl bg-accent/10 border-accent/20 flex items-center justify-center border`}>
+                             {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-accent" />}
                            </div>
                            <div className="flex flex-col">
                              <span className="text-white font-bold">{u.fullName}</span>
