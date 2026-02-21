@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, Suspense, useMemo, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead, TableCell as TableCellUI } from "@/components/ui/table";
@@ -14,7 +14,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
@@ -38,7 +37,6 @@ import {
 import { 
   Users, 
   Plus, 
-  FileText,
   Megaphone,
   Activity,
   Trash2,
@@ -48,7 +46,6 @@ import {
   Coins,
   Database,
   CheckCircle2,
-  XCircle,
   MoreVertical,
   Edit3,
   ShieldAlert
@@ -93,14 +90,14 @@ function AdminDashboardContent() {
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
-  // States para Modais
+  // States para Modais Globais
   const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   const [isRewardOpen, setIsRewardOpen] = useState(false);
   const [isBonusOpen, setIsBonusOpen] = useState(false);
   
-  // States para Edição de Usuário
+  // States para Edição de Usuário (Gestão)
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -126,7 +123,6 @@ function AdminDashboardContent() {
   };
 
   const handleSeedData = () => {
-    // Semente inteligente: IDs fixos para evitar duplicatas e permitir reset
     const demoMissions = [
       { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "🟢 Normal", reward: 500, description: "Migração completa dos bancos de dados locais para instâncias Firestore." },
       { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "🔴 Crítica", reward: 1200, description: "Revisão de Security Rules e políticas de acesso IAM." },
@@ -148,7 +144,6 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    // 31 Usuários: 1 Admin (fixo), 10 Coords, 20 Leaders
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
@@ -160,7 +155,7 @@ function AdminDashboardContent() {
       const userProfile = {
         id,
         username: `user_${i}`,
-        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coord. Extra #${i}` : `Líder Operacional #${i - 10}`,
+        fullName: i === 0 ? "Administrador Master" : role === "Coordinator" ? `Coordenador Extra #${i}` : `Líder Operacional #${i - 10}`,
         email: `user${i}@connecta.com`,
         profileType: role,
         jobTitle: `${roleLabels[role]} do Sistema`,
@@ -351,7 +346,7 @@ function AdminDashboardContent() {
               </Select>
             </MetricCard>
             <MetricCard 
-              title="Usuário" 
+              title="Usuários" 
               value={filteredUserCount} 
               change="+5.2%" 
               color="text-primary" 
