@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    /* Fundo Chumbo Escuro */
+    /* Fundo Chumbo Escuro Profundo */
     --background: 180 38% 6%;
     --foreground: 0 0% 98%;
     
@@ -15,7 +15,7 @@
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Roxo Profundo como Primário (Base Tecnológica) */
+    /* Roxo Profundo como Primário (A cor do botão Entrar) */
     --primary: 263 70% 50%;
     --primary-foreground: 0 0% 100%;
     
@@ -25,7 +25,7 @@
     --muted: 180 15% 18%;
     --muted-foreground: 180 5% 65%;
     
-    /* Magenta/Rosa como Acento (Destaque da Logo) */
+    /* Magenta como Acento (Destaque da Logo 'A') */
     --accent: 321 53% 55%;
     --accent-foreground: 0 0% 100%;
     
