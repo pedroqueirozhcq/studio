@@ -3,18 +3,24 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Rocket, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 export default function WelcomePage() {
+  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/fire-studio-dev.firebasestorage.app/o/user-files%2Fstudio-6460757963-3223d%2Fuploads%2Fimage_05ef1c84-18a7-4b72-970f-f13c267b2d5f?alt=media&token=c2c192f1-61f2-411a-85ba-3f82168f12cc";
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background relative overflow-hidden">
-      {/* Gradientes inspirados na logo Magenta/Roxa */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/15 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
+      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700">
-        <div className="w-24 h-24 bg-card border border-primary/30 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-primary/20 mb-2 transform hover:rotate-12 transition-transform duration-500 ring-4 ring-primary/10">
-          <Rocket className="text-accent w-12 h-12 fill-accent/10" />
+        <div className="w-32 h-32 flex items-center justify-center mb-2 transform hover:scale-105 transition-transform duration-500">
+          <img 
+            src={logoUrl} 
+            alt="CONNECTA Logo" 
+            className="w-full h-full object-contain"
+            style={{ filter: 'drop-shadow(0 0 20px rgba(170, 53, 129, 0.3))' }}
+          />
         </div>
 
         <div className="space-y-2">

@@ -21,7 +21,6 @@ import {
   BarChart3, 
   LogOut, 
   UserCircle,
-  Rocket,
   ShoppingBag,
   Box,
   Trophy,
@@ -42,6 +41,8 @@ export default function DashboardSidebar() {
   const auth = useAuth();
   const currentTab = searchParams.get("tab");
   const [role, setRole] = useState<string | null>(null);
+
+  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/fire-studio-dev.firebasestorage.app/o/user-files%2Fstudio-6460757963-3223d%2Fuploads%2Fimage_05ef1c84-18a7-4b72-970f-f13c267b2d5f?alt=media&token=c2c192f1-61f2-411a-85ba-3f82168f12cc";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -98,8 +99,8 @@ export default function DashboardSidebar() {
     <Sidebar variant="sidebar" className="border-r border-border">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 ring-2 ring-primary/10">
-            <Rocket className="text-accent w-6 h-6 fill-accent/10" />
+          <div className="w-10 h-10 flex items-center justify-center">
+            <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <span className="font-headline text-2xl text-white tracking-tighter">
             CONNECT<span className="text-accent">A</span>
