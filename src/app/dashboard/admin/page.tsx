@@ -58,9 +58,7 @@ import {
   Edit3,
   ShieldAlert,
   AlertTriangle,
-  Send,
-  Trophy,
-  Gift
+  Send
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -106,8 +104,10 @@ function AdminDashboardContent() {
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isMissionDeleteConfirmOpen, setIsMissionDeleteConfirmOpen] = useState(false);
   
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   const [editUserData, setEditUserData] = useState({ fullName: "", email: "" });
   const [newRole, setNewRole] = useState("");
 
@@ -173,9 +173,17 @@ function AdminDashboardContent() {
     setNewMission({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
   };
 
-  const handleDeleteMission = (id: string) => {
-    deleteDocumentNonBlocking(doc(db, "missions", id));
+  const openMissionDeleteDialog = (id: string) => {
+    setSelectedMissionId(id);
+    setIsMissionDeleteConfirmOpen(true);
+  };
+
+  const confirmDeleteMission = () => {
+    if (!selectedMissionId) return;
+    deleteDocumentNonBlocking(doc(db, "missions", selectedMissionId));
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
+    setIsMissionDeleteConfirmOpen(false);
+    setSelectedMissionId(null);
   };
 
   const confirmDeleteUser = () => {
@@ -454,7 +462,7 @@ function AdminDashboardContent() {
                       </TableCellUI>
                       <TableCellUI><Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
                       <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
-                      <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => handleDeleteMission(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
+                      <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => openMissionDeleteDialog(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -539,6 +547,19 @@ function AdminDashboardContent() {
         <AlertDialogContent className="bg-card border-white/10 text-white">
           <AlertDialogHeader><AlertDialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="w-5 h-5" /> Confirmar Exclusão</AlertDialogTitle><AlertDialogDescription>Deseja excluir permanentemente o usuário {selectedUser?.fullName}?</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel className="bg-transparent border-white/10 text-white">Cancelar</AlertDialogCancel><AlertDialogAction onClick={confirmDeleteUser} className="bg-destructive hover:bg-destructive/90 text-white font-bold">Confirmar Exclusão</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isMissionDeleteConfirmOpen} onOpenChange={setIsMissionDeleteConfirmOpen}>
+        <AlertDialogContent className="bg-card border-white/10 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="w-5 h-5" /> Confirmar Exclusão de Missão</AlertDialogTitle>
+            <AlertDialogDescription>Deseja remover esta missão estrategica permanentemente do sistema?</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-white/10 text-white">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteMission} className="bg-destructive hover:bg-destructive/90 text-white font-bold">Remover Missão</AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
