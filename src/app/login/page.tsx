@@ -103,7 +103,7 @@ export default function LoginPage() {
       
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-20 h-20 flex items-center justify-center mb-4">
+          <div className="w-24 h-24 flex items-center justify-center mb-4 rounded-2xl overflow-hidden shadow-lg border border-white/5">
             <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
