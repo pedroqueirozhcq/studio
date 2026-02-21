@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, Suspense, useMemo, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useState, Suspense, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead, TableCell as TableCellUI } from "@/components/ui/table";
@@ -17,6 +17,16 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,8 +60,8 @@ import {
   MoreVertical,
   Edit3,
   ShieldAlert,
-  XCircle,
-  Settings
+  Settings,
+  AlertTriangle
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -98,9 +108,11 @@ function AdminDashboardContent() {
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   
-  // States para Edição de Usuário (Gestão)
+  // States para Gestão de Usuários
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [editUserData, setEditUserData] = useState({ fullName: "", email: "" });
   const [newRole, setNewRole] = useState("");
@@ -146,7 +158,7 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    // Seed Usuários (31 usuários fixos: 1 Admin, 10 Coordenadores, 20 Líderes)
+    // Seed Usuários (31 usuários fixos)
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
@@ -167,12 +179,10 @@ function AdminDashboardContent() {
       };
 
       setDocumentNonBlocking(doc(db, "userProfiles", id), userProfile, { merge: true });
-      
-      // Criar o marcador de papel
       setDocumentNonBlocking(doc(db, `roles_${roleKey}`, id), { active: true }, { merge: true });
     }
 
-    toast({ title: "Dados Sincronizados", description: "30 missões e 31 usuários foram (re)configurados na nuvem." });
+    toast({ title: "Dados Sincronizados", description: "31 membros e 30 missões foram (re)configurados na nuvem." });
   };
 
   const handleCreateMission = () => {
@@ -199,11 +209,16 @@ function AdminDashboardContent() {
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
 
-  const handleDeleteUser = (id: string, fullName: string, role: string) => {
-    deleteDocumentNonBlocking(doc(db, "userProfiles", id));
-    const roleKey = role.toLowerCase();
-    deleteDocumentNonBlocking(doc(db, `roles_${roleKey}`, id));
-    toast({ title: "Usuário Removido", description: `${fullName} foi excluído do sistema.` });
+  const confirmDeleteUser = () => {
+    if (!selectedUser) return;
+    
+    deleteDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id));
+    const roleKey = selectedUser.profileType.toLowerCase();
+    deleteDocumentNonBlocking(doc(db, `roles_${roleKey}`, selectedUser.id));
+    
+    toast({ title: "Usuário Removido", description: `${selectedUser.fullName} foi excluído do sistema.` });
+    setIsDeleteConfirmOpen(false);
+    setSelectedUser(null);
   };
 
   const handleUpdateUser = () => {
@@ -249,6 +264,11 @@ function AdminDashboardContent() {
     setSelectedUser(u);
     setNewRole(u.profileType);
     setIsChangeRoleOpen(true);
+  };
+
+  const openDeleteDialog = (u: any) => {
+    setSelectedUser(u);
+    setIsDeleteConfirmOpen(true);
   };
 
   const filteredMissionsTable = useMemo(() => {
@@ -561,7 +581,7 @@ function AdminDashboardContent() {
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            onClick={() => handleDeleteUser(u.id, u.fullName, u.profileType)} 
+                            onClick={() => openDeleteDialog(u)} 
                             className="h-8 w-8 text-destructive hover:bg-destructive/10"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -750,7 +770,7 @@ function AdminDashboardContent() {
         </TabsContent>
       </Tabs>
 
-      {/* Diálogos de Gestão (Fora da Tabela para evitar bloqueio de foco) */}
+      {/* Diálogos de Gestão Controlados */}
       <Dialog open={isEditUserOpen} onOpenChange={(open) => {
         setIsEditUserOpen(open);
         if(!open) setSelectedUser(null);
@@ -822,6 +842,27 @@ function AdminDashboardContent() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Confirmação de Exclusão */}
+      <AlertDialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+        <AlertDialogContent className="bg-card border-white/10 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="w-5 h-5" /> Confirmar Exclusão
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Você tem certeza que deseja excluir o perfil de <span className="text-white font-bold">{selectedUser?.fullName}</span>? 
+              Esta ação é irreversível e removerá todos os acessos do usuário.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-white/10 hover:bg-white/5 text-white">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteUser} className="bg-destructive hover:bg-destructive/90 text-white font-bold">
+              Confirmar Exclusão
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
