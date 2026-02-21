@@ -260,7 +260,8 @@ function AdminDashboardContent() {
   const filteredUsersTable = useMemo(() => {
     if (!users) return [];
     if (userFilter === "Todos") return users;
-    return users.filter(u => u.profileType === userFilter);
+    const roleKey = userFilter === "Administradores" ? "Admin" : userFilter === "Coordenadores" ? "Coordinator" : "Leader";
+    return users.filter(u => u.profileType === roleKey);
   }, [users, userFilter]);
 
   const filteredMissionCount = useMemo(() => {
@@ -435,24 +436,24 @@ function AdminDashboardContent() {
                 Todos
               </Button>
               <Button 
-                variant={userFilter === "Admin" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Admin")}
+                variant={userFilter === "Administradores" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Administradores")}
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
                 Administradores
               </Button>
               <Button 
-                variant={userFilter === "Coordinator" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Coordinator")}
+                variant={userFilter === "Coordenadores" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Coordenadores")}
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
                 Coordenadores
               </Button>
               <Button 
-                variant={userFilter === "Leader" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Leader")}
+                variant={userFilter === "Líderes" ? "default" : "secondary"}
+                onClick={() => setUserFilter("Líderes")}
                 size="sm"
                 className="h-8 text-[10px] font-black uppercase tracking-widest"
               >
