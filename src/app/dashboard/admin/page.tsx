@@ -55,7 +55,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
 
 // DADOS DE BI
@@ -64,7 +64,7 @@ const dataBI = [
   { name: 'Fev', missoes: 300, moedas: 1398 },
   { name: 'Mar', missoes: 600, moedas: 9800 },
   { name: 'Abr', missoes: 278, moedas: 3908 },
-  { name: 'Mai', missoes: 489, moedas: 4800 },
+  { name: 'Mai', missoes: 489, firestore: 4800 },
   { name: 'Jun', missoes: 590, moedas: 6800 },
 ];
 
@@ -93,11 +93,19 @@ function AdminDashboardContent() {
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
+  // States para Modais
   const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   const [isRewardOpen, setIsRewardOpen] = useState(false);
   const [isBonusOpen, setIsBonusOpen] = useState(false);
+  
+  // States para Edição de Usuário
+  const [isEditUserOpen, setIsEditUserOpen] = useState(false);
+  const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [editUserData, setEditUserData] = useState({ fullName: "", email: "" });
+  const [newRole, setNewRole] = useState("");
 
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
@@ -189,9 +197,55 @@ function AdminDashboardContent() {
     toast({ title: "Missão Removida", description: "O registro foi excluído do sistema." });
   };
 
-  const handleDeleteUser = (id: string, fullName: string) => {
+  const handleDeleteUser = (id: string, fullName: string, role: string) => {
     deleteDocumentNonBlocking(doc(db, "userProfiles", id));
+    const roleKey = role.toLowerCase();
+    deleteDocumentNonBlocking(doc(db, `roles_${roleKey}`, id));
     toast({ title: "Usuário Removido", description: `${fullName} foi excluído do sistema.` });
+  };
+
+  const handleUpdateUser = () => {
+    if (!selectedUser) return;
+    updateDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id), {
+      fullName: editUserData.fullName,
+      email: editUserData.email,
+      updatedAt: new Date().toISOString()
+    });
+    toast({ title: "Perfil Atualizado", description: "As informações do usuário foram salvas." });
+    setIsEditUserOpen(false);
+  };
+
+  const handleChangeUserRole = () => {
+    if (!selectedUser || !newRole) return;
+    
+    const oldRoleKey = selectedUser.profileType.toLowerCase();
+    const newRoleKey = newRole.toLowerCase();
+
+    // Atualiza Perfil
+    updateDocumentNonBlocking(doc(db, "userProfiles", selectedUser.id), {
+      profileType: newRole,
+      jobTitle: `${roleLabels[newRole]} do Sistema`,
+      updatedAt: new Date().toISOString()
+    });
+
+    // Remove marcador antigo e adiciona novo
+    deleteDocumentNonBlocking(doc(db, `roles_${oldRoleKey}`, selectedUser.id));
+    setDocumentNonBlocking(doc(db, `roles_${newRoleKey}`, selectedUser.id), { active: true }, { merge: true });
+
+    toast({ title: "Cargo Alterado", description: `O usuário agora possui acesso de ${roleLabels[newRole]}.` });
+    setIsChangeRoleOpen(false);
+  };
+
+  const openEditDialog = (u: any) => {
+    setSelectedUser(u);
+    setEditUserData({ fullName: u.fullName, email: u.email });
+    setIsEditUserOpen(true);
+  };
+
+  const openRoleDialog = (u: any) => {
+    setSelectedUser(u);
+    setNewRole(u.profileType);
+    setIsChangeRoleOpen(true);
   };
 
   const filteredMissionsTable = useMemo(() => {
@@ -433,9 +487,9 @@ function AdminDashboardContent() {
                           <SelectValue placeholder="Selecione o cargo" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="admin">Administrador</SelectItem>
-                          <SelectItem value="coordinator">Coordenador</SelectItem>
-                          <SelectItem value="leader">Líder</SelectItem>
+                          <SelectItem value="Admin">Administrador</SelectItem>
+                          <SelectItem value="Coordinator">Coordenador</SelectItem>
+                          <SelectItem value="Leader">Líder</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -487,10 +541,10 @@ function AdminDashboardContent() {
                             <DropdownMenuContent align="end" className="bg-card border-white/10 text-white">
                               <DropdownMenuLabel>Opções do Usuário</DropdownMenuLabel>
                               <DropdownMenuSeparator className="bg-white/5" />
-                              <DropdownMenuItem className="gap-2 cursor-pointer">
+                              <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => openEditDialog(u)}>
                                 <Edit3 className="w-4 h-4" /> Editar Perfil
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-2 cursor-pointer">
+                              <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => openRoleDialog(u)}>
                                 <ShieldAlert className="w-4 h-4" /> Alterar Cargo
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -498,7 +552,7 @@ function AdminDashboardContent() {
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            onClick={() => handleDeleteUser(u.id, u.fullName)} 
+                            onClick={() => handleDeleteUser(u.id, u.fullName, u.profileType)} 
                             className="h-8 w-8 text-destructive hover:bg-destructive/10"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -745,6 +799,72 @@ function AdminDashboardContent() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Dialog para Editar Usuário */}
+      <Dialog open={isEditUserOpen} onOpenChange={setIsEditUserOpen}>
+        <DialogContent className="bg-card border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Editar Perfil do Usuário</DialogTitle>
+            <DialogDescription>Atualize os dados básicos do membro.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Nome Completo</Label>
+              <Input 
+                value={editUserData.fullName}
+                onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})}
+                className="bg-secondary/50 border-white/5"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>E-mail Corporativo</Label>
+              <Input 
+                value={editUserData.email}
+                onChange={(e) => setEditUserData({...editUserData, email: e.target.value})}
+                className="bg-secondary/50 border-white/5"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button>
+            <Button onClick={handleUpdateUser} className="bg-primary">Salvar Alterações</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog para Alterar Cargo */}
+      <Dialog open={isChangeRoleOpen} onOpenChange={setIsChangeRoleOpen}>
+        <DialogContent className="bg-card border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Alterar Nível de Acesso</DialogTitle>
+            <DialogDescription>Defina o novo cargo do usuário no sistema.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="bg-secondary/30 p-4 rounded-xl border border-white/5 mb-4">
+              <div className="text-[10px] font-black uppercase text-muted-foreground opacity-60">Usuário Selecionado</div>
+              <div className="text-white font-bold">{selectedUser?.fullName}</div>
+              <div className="text-[10px] text-primary uppercase font-bold">{selectedUser ? roleLabels[selectedUser.profileType] : ""}</div>
+            </div>
+            <div className="space-y-2">
+              <Label>Novo Cargo</Label>
+              <Select value={newRole} onValueChange={setNewRole}>
+                <SelectTrigger className="bg-secondary/50 border-white/5">
+                  <SelectValue placeholder="Selecione o cargo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Admin">Administrador</SelectItem>
+                  <SelectItem value="Coordinator">Coordenador</SelectItem>
+                  <SelectItem value="Leader">Líder</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button>
+            <Button onClick={handleChangeUserRole} className="bg-primary">Confirmar Transição</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
