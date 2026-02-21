@@ -15,9 +15,9 @@
     --popover: 180 38% 6%;
     --popover-foreground: 0 0% 98%;
     
-    /* Amarelo Vibrante como Primário (Substituindo o Roxo) */
-    --primary: 48 96% 53%;
-    --primary-foreground: 180 38% 6%; /* Texto escuro sobre fundo claro */
+    /* Amarelo Refinado (Menos saturado, tom de ouro) */
+    --primary: 45 85% 50%;
+    --primary-foreground: 180 38% 6%;
     
     --secondary: 180 20% 14%;
     --secondary-foreground: 0 0% 98%;
@@ -29,26 +29,23 @@
     --accent: 321 53% 55%;
     --accent-foreground: 0 0% 100%;
     
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    
     --border: 180 15% 15%;
     --input: 180 15% 15%;
-    --ring: 48 96% 53%;
+    --ring: 45 85% 50%;
     --radius: 0.75rem;
     
-    --chart-1: 48 96% 53%;
+    --chart-1: 45 85% 50%;
     --chart-2: 321 53% 55%;
     --chart-3: 180 38% 40%;
     
     --sidebar-background: 180 45% 4%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 48 96% 53%;
+    --sidebar-primary: 45 85% 50%;
     --sidebar-primary-foreground: 180 38% 6%;
     --sidebar-accent: 180 20% 12%;
-    --sidebar-accent-foreground: 48 96% 53%;
+    --sidebar-accent-foreground: 45 85% 50%;
     --sidebar-border: 180 15% 10%;
-    --sidebar-ring: 48 96% 53%;
+    --sidebar-ring: 45 85% 50%;
   }
 }
 
