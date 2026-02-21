@@ -26,7 +26,8 @@ import {
   Box,
   Trophy,
   Gift,
-  Inbox
+  Inbox,
+  Megaphone
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -68,6 +69,7 @@ export default function DashboardSidebar() {
         { name: "Painel Estratégico", href: "/dashboard/admin?tab=bi", icon: BarChart3, tab: "bi" },
         { name: "Gestão de Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
         { name: "Gestão de Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
+        { name: "Comunicado Global", href: "/dashboard/admin?tab=broadcast", icon: Megaphone, tab: "broadcast" },
         { name: "Gestão de Recompensas", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
         { name: "Ranking Global", href: "/dashboard/admin?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
@@ -84,7 +86,7 @@ export default function DashboardSidebar() {
       return [
         { name: "Minhas Missões", href: "/dashboard/leader?tab=missions", icon: ClipboardList, tab: "missions" },
         { name: "Ranking Geral", href: "/dashboard/leader?tab=ranking", icon: Trophy, tab: "ranking" },
-        { name: "Modo Operacional", href: "/dashboard/leader?tab=operational", icon: Target, tab: "operational" },
+        { name: "Modo Operacional", href: "/dashboard/leader?tab=target", icon: Target, tab: "target" },
       ];
     }
     return [];

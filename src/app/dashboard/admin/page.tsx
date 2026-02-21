@@ -61,7 +61,8 @@ import {
   Edit3,
   ShieldAlert,
   Settings,
-  AlertTriangle
+  AlertTriangle,
+  Send
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -104,7 +105,6 @@ function AdminDashboardContent() {
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
 
   // States para Modais Globais
-  const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   
@@ -119,6 +119,7 @@ function AdminDashboardContent() {
 
   const [msgTitle, setMsgTitle] = useState("");
   const [msgContent, setMsgContent] = useState("");
+  const [msgTarget, setMsgTarget] = useState("Todos");
   
   const [missionFilter, setMissionFilter] = useState("Todas");
   const [userFilter, setUserFilter] = useState("Todos");
@@ -131,6 +132,7 @@ function AdminDashboardContent() {
     bi: "Painel Estratégico",
     users: "Gestão de Usuários",
     missions: "Gestão de Missões",
+    broadcast: "Comunicado Global",
     rewards: "Gestão de Recompensas",
     ranking: "Ranking Global"
   };
@@ -144,7 +146,6 @@ function AdminDashboardContent() {
       { title: "Deploy Microserviços API", status: "Em Andamento", urgency: "Crítica", reward: 1500, description: "Lançamento da nova arquitetura de backend em Node.js." }
     ];
 
-    // Seed Missões (IDs fixos para resetar/sobrescrever)
     for (let i = 0; i < 30; i++) {
       const template = demoMissions[i % demoMissions.length];
       const missionId = `mock-mission-${i}`;
@@ -158,7 +159,6 @@ function AdminDashboardContent() {
       }, { merge: true });
     }
 
-    // Seed Usuários (31 usuários fixos)
     for (let i = 0; i < 31; i++) {
       let role = "Leader";
       if (i === 0) role = "Admin";
@@ -182,7 +182,7 @@ function AdminDashboardContent() {
       setDocumentNonBlocking(doc(db, `roles_${roleKey}`, id), { active: true }, { merge: true });
     }
 
-    toast({ title: "Dados Sincronizados", description: "31 membros e 30 missões foram (re)configurados na nuvem." });
+    toast({ title: "Dados Sincronizados", description: "31 membros e 30 missões foram configurados na nuvem." });
   };
 
   const handleCreateMission = () => {
@@ -245,13 +245,25 @@ function AdminDashboardContent() {
       updatedAt: new Date().toISOString()
     });
 
-    // Limpa papel antigo e cria novo
     deleteDocumentNonBlocking(doc(db, `roles_${oldRoleKey}`, selectedUser.id));
     setDocumentNonBlocking(doc(db, `roles_${newRoleKey}`, selectedUser.id), { active: true }, { merge: true });
 
     toast({ title: "Cargo Alterado", description: `O usuário agora possui acesso de ${roleLabels[newRole]}.` });
     setIsChangeRoleOpen(false);
     setSelectedUser(null);
+  };
+
+  const handleSendBroadcast = () => {
+    if (!msgTitle || !msgContent) {
+      toast({ variant: "destructive", title: "Erro", description: "Preencha todos os campos do comunicado." });
+      return;
+    }
+    toast({
+      title: "Comunicado Disparado",
+      description: `Mensagem enviada para: ${msgTarget}.`,
+    });
+    setMsgTitle("");
+    setMsgContent("");
   };
 
   const openEditDialog = (u: any) => {
@@ -284,19 +296,6 @@ function AdminDashboardContent() {
     return users.filter(u => u.profileType === roleKey);
   }, [users, userFilter]);
 
-  const filteredMissionCount = useMemo(() => {
-    if (!missions) return "0";
-    if (metricMissionStatus === "Todas") return missions.length.toString();
-    return missions.filter(m => m.status === metricMissionStatus).length.toString();
-  }, [missions, metricMissionStatus]);
-
-  const filteredUserCount = useMemo(() => {
-    if (!users) return "0";
-    if (metricUserRole === "Todos") return users.length.toString();
-    const roleKey = metricUserRole === "Coordenadores" ? "Coordinator" : metricUserRole === "Líderes" ? "Leader" : "Admin";
-    return users.filter(u => u.profileType === roleKey).length.toString();
-  }, [users, metricUserRole]);
-
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
@@ -308,58 +307,13 @@ function AdminDashboardContent() {
           <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6">
             <Database className="w-4 h-4" /> Dados Demo
           </Button>
-
-          <Dialog open={isMsgOpen} onOpenChange={setIsMsgOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 px-6 shadow-lg shadow-primary/20">
-                <Megaphone className="w-4 h-4" /> Comunicado Global
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-card border-white/10 text-white">
-              <DialogHeader>
-                <DialogTitle className="text-2xl font-headline flex items-center gap-2">
-                  <BellRing className="w-6 h-6 text-primary" /> Disparo Global
-                </DialogTitle>
-                <DialogDescription>Mensagem transmitida via WebSocket para toda a rede.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label>Título do Alerta</Label>
-                  <Input 
-                    value={msgTitle}
-                    onChange={(e) => setMsgTitle(e.target.value)}
-                    className="bg-secondary/50 border-white/5"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Mensagem</Label>
-                  <Textarea 
-                    value={msgContent}
-                    onChange={(e) => setMsgContent(e.target.value)}
-                    className="bg-secondary/50 border-white/5 min-h-[120px]"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button onClick={() => setIsMsgOpen(false)} variant="ghost">Cancelar</Button>
-                <Button onClick={() => setIsMsgOpen(false)} className="bg-primary">DISPARAR AGORA</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
 
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <MetricCard 
-              title="Missões" 
-              value={filteredMissionCount} 
-              change="+12.5%" 
-              color="text-accent" 
-              icon={Activity} 
-              description="Filtro reativo de operações"
-            >
+            <MetricCard title="Missões" value={missions?.length || "0"} change="+12.5%" color="text-accent" icon={Activity} description="Volume operacional de rede">
                <Select value={metricMissionStatus} onValueChange={setMetricMissionStatus}>
                 <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
                   <SelectValue placeholder="Status" />
@@ -372,14 +326,7 @@ function AdminDashboardContent() {
                 </SelectContent>
               </Select>
             </MetricCard>
-            <MetricCard 
-              title="Usuários" 
-              value={filteredUserCount} 
-              change="+5.2%" 
-              color="text-primary" 
-              icon={Users} 
-              description="Filtro de cargos ativos"
-            >
+            <MetricCard title="Usuários" value={users?.length || "0"} change="+5.2%" color="text-primary" icon={Users} description="Membros ativos no ecossistema">
               <Select value={metricUserRole} onValueChange={setMetricUserRole}>
                 <SelectTrigger className="w-[140px] h-8 text-[10px] font-bold bg-secondary/50 border-white/5 uppercase tracking-widest">
                   <SelectValue placeholder="Cargo" />
@@ -445,41 +392,12 @@ function AdminDashboardContent() {
         <TabsContent value="users" className="space-y-4 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white">Gestão de Usuários</h2>
-            
             <div className="flex flex-wrap gap-2">
-              <Button 
-                variant={userFilter === "Todos" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Todos")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Todos
-              </Button>
-              <Button 
-                variant={userFilter === "Administradores" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Administradores")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Administradores
-              </Button>
-              <Button 
-                variant={userFilter === "Coordenadores" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Coordenadores")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Coordenadores
-              </Button>
-              <Button 
-                variant={userFilter === "Líderes" ? "default" : "secondary"}
-                onClick={() => setUserFilter("Líderes")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Líderes
-              </Button>
-
+              {["Todos", "Administradores", "Coordenadores", "Líderes"].map((f) => (
+                <Button key={f} variant={userFilter === f ? "default" : "secondary"} onClick={() => setUserFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">
+                  {f}
+                </Button>
+              ))}
               <Dialog open={isUserOpen} onOpenChange={setIsUserOpen}>
                 <DialogTrigger asChild>
                   <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest px-4 shadow-lg">
@@ -492,32 +410,16 @@ function AdminDashboardContent() {
                     <DialogDescription>Cadastre um novo membro no sistema.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <Label>Nome Completo</Label>
-                      <Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Email Corporativo</Label>
-                      <Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" />
-                    </div>
+                    <div className="space-y-2"><Label>Nome Completo</Label><Input className="bg-secondary/50 border-white/5" placeholder="Ex: João Silva" /></div>
+                    <div className="space-y-2"><Label>Email Corporativo</Label><Input className="bg-secondary/50 border-white/5" placeholder="joao@connecta.com" /></div>
                     <div className="space-y-2">
                       <Label>Cargo</Label>
-                      <Select>
-                        <SelectTrigger className="bg-secondary/50 border-white/5">
-                          <SelectValue placeholder="Selecione o cargo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Admin">Administrador</SelectItem>
-                          <SelectItem value="Coordinator">Coordenador</SelectItem>
-                          <SelectItem value="Leader">Líder</SelectItem>
-                        </SelectContent>
+                      <Select><SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione o cargo" /></SelectTrigger>
+                        <SelectContent><SelectItem value="Admin">Administrador</SelectItem><SelectItem value="Coordinator">Coordenador</SelectItem><SelectItem value="Leader">Líder</SelectItem></SelectContent>
                       </Select>
                     </div>
                   </div>
-                  <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button>
-                    <Button onClick={() => setIsUserOpen(false)} className="bg-primary">Cadastrar</Button>
-                  </DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsUserOpen(false)}>Cancelar</Button><Button onClick={() => setIsUserOpen(false)} className="bg-primary">Cadastrar</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
@@ -529,11 +431,7 @@ function AdminDashboardContent() {
               <Table>
                 <TableHeader className="bg-secondary/30">
                   <TableRow className="border-white/5">
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Cargo</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right px-6">Ações</TableHead>
+                    <TableHead>Nome</TableHead><TableHead>Email</TableHead><TableHead>Cargo</TableHead><TableHead>Status</TableHead><TableHead className="text-right px-6">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -542,61 +440,22 @@ function AdminDashboardContent() {
                       <TableCellUI className="text-white font-bold">{u.fullName}</TableCellUI>
                       <TableCellUI className="text-muted-foreground">{u.email}</TableCellUI>
                       <TableCellUI><Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">{roleLabels[u.profileType] || u.profileType}</Badge></TableCellUI>
-                      <TableCellUI>
-                        <Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20">
-                          <CheckCircle2 className="w-3 h-3" /> Ativado
-                        </Badge>
-                      </TableCellUI>
+                      <TableCellUI><Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20"><CheckCircle2 className="w-3 h-3" /> Ativado</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
                         <div className="flex items-center justify-end gap-2">
                           <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
+                            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white"><MoreVertical className="w-4 h-4" /></Button></DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-card border-white/10 text-white">
-                              <DropdownMenuLabel>Opções do Usuário</DropdownMenuLabel>
-                              <DropdownMenuSeparator className="bg-white/5" />
-                              <DropdownMenuItem 
-                                className="gap-2 cursor-pointer" 
-                                onSelect={(e) => {
-                                  e.preventDefault();
-                                  openEditDialog(u);
-                                }}
-                              >
-                                <Edit3 className="w-4 h-4" /> Editar Perfil
-                              </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                className="gap-2 cursor-pointer" 
-                                onSelect={(e) => {
-                                  e.preventDefault();
-                                  openRoleDialog(u);
-                                }}
-                              >
-                                <ShieldAlert className="w-4 h-4" /> Alterar Cargo
-                              </DropdownMenuItem>
+                              <DropdownMenuLabel>Opções do Usuário</DropdownMenuLabel><DropdownMenuSeparator className="bg-white/5" />
+                              <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={(e) => { e.preventDefault(); openEditDialog(u); }}><Edit3 className="w-4 h-4" /> Editar Perfil</DropdownMenuItem>
+                              <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={(e) => { e.preventDefault(); openRoleDialog(u); }}><ShieldAlert className="w-4 h-4" /> Alterar Cargo</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            onClick={() => openDeleteDialog(u)} 
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(u)} className="h-8 w-8 text-destructive hover:bg-destructive/10"><Trash2 className="w-4 h-4" /></Button>
                         </div>
                       </TableCellUI>
                     </TableRow>
                   ))}
-                  {filteredUsersTable.length === 0 && (
-                    <TableRow>
-                      <TableCellUI colSpan={5} className="text-center py-10 text-muted-foreground italic">
-                        Nenhum usuário encontrado com este filtro.
-                      </TableCellUI>
-                    </TableRow>
-                  )}
                 </TableBody>
               </Table>
             )}
@@ -606,261 +465,124 @@ function AdminDashboardContent() {
         <TabsContent value="missions" className="space-y-4 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white">Gestão de Missões</h2>
-            
             <div className="flex flex-wrap gap-2">
-              <Button 
-                variant={missionFilter === "Todas" ? "default" : "secondary"}
-                onClick={() => setMissionFilter("Todas")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Todas
-              </Button>
-              <Button 
-                variant={missionFilter === "Concluída" ? "default" : "secondary"}
-                onClick={() => setMissionFilter("Concluída")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Concluídas
-              </Button>
-              <Button 
-                variant={missionFilter === "Em Andamento" ? "default" : "secondary"}
-                onClick={() => setMissionFilter("Em Andamento")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Em Andamento
-              </Button>
-              <Button 
-                variant={missionFilter === "Finalizada" ? "default" : "secondary"}
-                onClick={() => setMissionFilter("Finalizada")}
-                size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest"
-              >
-                Finalizadas
-              </Button>
-              
+              {["Todas", "Concluída", "Em Andamento", "Finalizada"].map((f) => (
+                <Button key={f} variant={missionFilter === f ? "default" : "secondary"} onClick={() => setMissionFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">{f}</Button>
+              ))}
               <Dialog open={isMissionOpen} onOpenChange={setIsMissionOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest">
-                    <Plus className="w-4 h-4" /> Lançar Nova Missão
-                  </Button>
-                </DialogTrigger>
+                <DialogTrigger asChild><Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-8 text-[10px] font-black uppercase tracking-widest"><Plus className="w-4 h-4" /> Nova Missão</Button></DialogTrigger>
                 <DialogContent className="bg-card border-white/10 text-white">
-                  <DialogHeader>
-                    <DialogTitle>Nova Missão Estratégica</DialogTitle>
-                  </DialogHeader>
+                  <DialogHeader><DialogTitle>Nova Missão Estratégica</DialogTitle></DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <Label>Título</Label>
-                      <Input 
-                        value={newMission.title} 
-                        onChange={(e) => setNewMission({...newMission, title: e.target.value})}
-                        className="bg-secondary/50 border-white/5" 
-                      />
-                    </div>
+                    <div className="space-y-2"><Label>Título</Label><Input value={newMission.title} onChange={(e) => setNewMission({...newMission, title: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Urgência</Label>
-                        <Select 
-                          value={newMission.urgency} 
-                          onValueChange={(v) => setNewMission({...newMission, urgency: v})}
-                        >
-                          <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Crítica">🔴 Crítica</SelectItem>
-                            <SelectItem value="Média">🟡 Média</SelectItem>
-                            <SelectItem value="Normal">🟢 Normal</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Recompensa (₵)</Label>
-                        <Input 
-                          type="number" 
-                          value={newMission.reward} 
-                          onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})}
-                          className="bg-secondary/50 border-white/5" 
-                        />
-                      </div>
+                      <div className="space-y-2"><Label>Urgência</Label><Select value={newMission.urgency} onValueChange={(v) => setNewMission({...newMission, urgency: v})}><SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Crítica">🔴 Crítica</SelectItem><SelectItem value="Média">🟡 Média</SelectItem><SelectItem value="Normal">🟢 Normal</SelectItem></SelectContent></Select></div>
+                      <div className="space-y-2"><Label>Recompensa (₵)</Label><Input type="number" value={newMission.reward} onChange={(e) => setNewMission({...newMission, reward: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5" /></div>
                     </div>
-                    <div className="space-y-2">
-                      <Label>Descrição</Label>
-                      <Textarea 
-                        value={newMission.description} 
-                        onChange={(e) => setNewMission({...newMission, description: e.target.value})}
-                        className="bg-secondary/50 border-white/5" 
-                      />
-                    </div>
+                    <div className="space-y-2"><Label>Descrição</Label><Textarea value={newMission.description} onChange={(e) => setNewMission({...newMission, description: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
                   </div>
-                  <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button>
-                    <Button onClick={handleCreateMission} className="bg-primary">Publicar na Nuvem</Button>
-                  </DialogFooter>
+                  <DialogFooter><Button variant="ghost" onClick={() => setIsMissionOpen(false)}>Cancelar</Button><Button onClick={handleCreateMission} className="bg-primary">Publicar na Nuvem</Button></DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
           </div>
-          
           <Card className="bg-card border-none">
             {missionsLoading ? (
               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
             ) : (
               <Table>
                 <TableHeader className="bg-secondary/30">
-                  <TableRow className="border-white/5">
-                    <TableHead>Título</TableHead>
-                    <TableHead>Urgência</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Recompensa</TableHead>
-                    <TableHead className="text-right px-6">Ação</TableHead>
-                  </TableRow>
+                  <TableRow className="border-white/5"><TableHead>Título</TableHead><TableHead>Urgência</TableHead><TableHead>Status</TableHead><TableHead>Recompensa</TableHead><TableHead className="text-right px-6">Ação</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredMissionsTable.map((m) => (
                     <TableRow key={m.id} className="border-white/5">
                       <TableCellUI className="text-white font-bold">{m.title}</TableCellUI>
-                      <TableCellUI>
-                        <Badge className={m.urgency === "Crítica" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>
-                          {m.urgency === "Crítica" ? "🔴 Crítica" : m.urgency === "Média" ? "🟡 Média" : "🟢 Normal"}
-                        </Badge>
-                      </TableCellUI>
-                      <TableCellUI>
-                        <Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">
-                          {m.status}
-                        </Badge>
-                      </TableCellUI>
+                      <TableCellUI><Badge className={m.urgency === "Crítica" ? "bg-red-500/10 text-red-500" : "bg-green-500/10 text-green-500"}>{m.urgency}</Badge></TableCellUI>
+                      <TableCellUI><Badge variant="outline" className="border-white/10 text-[10px] uppercase font-bold">{m.status}</Badge></TableCellUI>
                       <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
-                      <TableCellUI className="text-right px-6">
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteMission(m.id)} className="text-destructive">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </TableCellUI>
+                      <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => handleDeleteMission(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
                     </TableRow>
                   ))}
-                  {filteredMissionsTable.length === 0 && (
-                    <TableRow>
-                      <TableCellUI colSpan={5} className="text-center py-10 text-muted-foreground italic">
-                        Nenhuma missão encontrada com este filtro.
-                      </TableCellUI>
-                    </TableRow>
-                  )}
                 </TableBody>
               </Table>
             )}
           </Card>
         </TabsContent>
 
-        <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-            <h2 className="text-2xl font-headline text-white">Gestão de Recompensas</h2>
-            <div className="flex gap-2">
-              <Button className="bg-primary hover:bg-primary/90 text-white gap-2 h-11 shadow-lg">
-                <Plus className="w-4 h-4" /> Novo Item
-              </Button>
-              <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 gap-2 h-11">
-                <Coins className="w-4 h-4" /> Bonificar Equipe
-              </Button>
-            </div>
+        <TabsContent value="broadcast" className="space-y-6 m-0 outline-none">
+          <div className="max-w-3xl">
+            <h2 className="text-2xl font-headline text-white mb-6">Disparo de Comunicado Global</h2>
+            <Card className="bg-card border-none shadow-2xl p-8 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Destinatários</Label>
+                  <Select value={msgTarget} onValueChange={setMsgTarget}>
+                    <SelectTrigger className="bg-secondary/50 border-white/5 h-12">
+                      <SelectValue placeholder="Selecione o alvo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Todos">Todos os Membros</SelectItem>
+                      <SelectItem value="Líder">Somente Líderes</SelectItem>
+                      <SelectItem value="Coordenador">Somente Coordenadores</SelectItem>
+                      <SelectItem value="Equipe">Equipe Operacional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Título do Alerta</Label>
+                  <Input value={msgTitle} onChange={(e) => setMsgTitle(e.target.value)} placeholder="Ex: Manutenção de Sistema" className="bg-secondary/50 border-white/5 h-12" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Mensagem</Label>
+                <Textarea value={msgContent} onChange={(e) => setMsgContent(e.target.value)} placeholder="Digite o conteúdo da transmissão..." className="bg-secondary/50 border-white/5 min-h-[150px] resize-none" />
+              </div>
+              <div className="flex justify-end pt-4">
+                <Button onClick={handleSendBroadcast} className="bg-primary hover:bg-primary/90 text-white font-black h-14 px-10 rounded-xl gap-2 shadow-lg shadow-primary/20">
+                  <Send className="w-5 h-5" /> DISPARAR COMUNICADO AGORA
+                </Button>
+              </div>
+            </Card>
           </div>
-          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">
-            Visualize e gerencie aqui os itens da loja de prêmios.
-          </Card>
+        </TabsContent>
+
+        <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
+          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Visualize e gerencie aqui os itens da loja de prêmios.</Card>
         </TabsContent>
       </Tabs>
 
-      {/* Diálogos de Gestão Controlados */}
-      <Dialog open={isEditUserOpen} onOpenChange={(open) => {
-        setIsEditUserOpen(open);
-        if(!open) setSelectedUser(null);
-      }}>
+      <Dialog open={isEditUserOpen} onOpenChange={(open) => { setIsEditUserOpen(open); if(!open) setSelectedUser(null); }}>
         <DialogContent className="bg-card border-white/10 text-white">
-          <DialogHeader>
-            <DialogTitle>Editar Perfil do Usuário</DialogTitle>
-            <DialogDescription>Atualize os dados básicos do membro.</DialogDescription>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>Editar Perfil do Usuário</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Nome Completo</Label>
-              <Input 
-                value={editUserData.fullName}
-                onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})}
-                className="bg-secondary/50 border-white/5"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>E-mail Corporativo</Label>
-              <Input 
-                value={editUserData.email}
-                onChange={(e) => setEditUserData({...editUserData, email: e.target.value})}
-                className="bg-secondary/50 border-white/5"
-              />
-            </div>
+            <div className="space-y-2"><Label>Nome Completo</Label><Input value={editUserData.fullName} onChange={(e) => setEditUserData({...editUserData, fullName: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
+            <div className="space-y-2"><Label>E-mail Corporativo</Label><Input value={editUserData.email} onChange={(e) => setEditUserData({...editUserData, email: e.target.value})} className="bg-secondary/50 border-white/5" /></div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" type="button" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button>
-            <Button onClick={handleUpdateUser} className="bg-primary">Salvar Alterações</Button>
-          </DialogFooter>
+          <DialogFooter><Button variant="ghost" onClick={() => setIsEditUserOpen(false)}>Cancelar</Button><Button onClick={handleUpdateUser} className="bg-primary">Salvar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isChangeRoleOpen} onOpenChange={(open) => {
-        setIsChangeRoleOpen(open);
-        if(!open) setSelectedUser(null);
-      }}>
+      <Dialog open={isChangeRoleOpen} onOpenChange={(open) => { setIsChangeRoleOpen(open); if(!open) setSelectedUser(null); }}>
         <DialogContent className="bg-card border-white/10 text-white">
-          <DialogHeader>
-            <DialogTitle>Alterar Nível de Acesso</DialogTitle>
-            <DialogDescription>Defina o novo cargo do usuário no sistema.</DialogDescription>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>Alterar Nível de Acesso</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
-            {selectedUser && (
-              <div className="bg-secondary/30 p-4 rounded-xl border border-white/5 mb-4">
-                <div className="text-[10px] font-black uppercase text-muted-foreground opacity-60">Usuário Selecionado</div>
-                <div className="text-white font-bold">{selectedUser.fullName}</div>
-                <div className="text-[10px] text-primary uppercase font-bold">{roleLabels[selectedUser.profileType]}</div>
-              </div>
-            )}
             <div className="space-y-2">
               <Label>Novo Cargo</Label>
               <Select value={newRole} onValueChange={setNewRole}>
-                <SelectTrigger className="bg-secondary/50 border-white/5">
-                  <SelectValue placeholder="Selecione o cargo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Admin">Administrador</SelectItem>
-                  <SelectItem value="Coordinator">Coordenador</SelectItem>
-                  <SelectItem value="Leader">Líder</SelectItem>
-                </SelectContent>
+                <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue placeholder="Selecione o cargo" /></SelectTrigger>
+                <SelectContent><SelectItem value="Admin">Administrador</SelectItem><SelectItem value="Coordinator">Coordenador</SelectItem><SelectItem value="Leader">Líder</SelectItem></SelectContent>
               </Select>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" type="button" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button>
-            <Button onClick={handleChangeUserRole} className="bg-primary">Confirmar Transição</Button>
-          </DialogFooter>
+          <DialogFooter><Button variant="ghost" onClick={() => setIsChangeRoleOpen(false)}>Cancelar</Button><Button onClick={handleChangeUserRole} className="bg-primary">Confirmar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Confirmação de Exclusão */}
       <AlertDialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
         <AlertDialogContent className="bg-card border-white/10 text-white">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" /> Confirmar Exclusão
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-muted-foreground">
-              Você tem certeza que deseja excluir o perfil de <span className="text-white font-bold">{selectedUser?.fullName}</span>? 
-              Esta ação é irreversível e removerá todos os acessos do usuário.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="bg-transparent border-white/10 hover:bg-white/5 text-white">Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeleteUser} className="bg-destructive hover:bg-destructive/90 text-white font-bold">
-              Confirmar Exclusão
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          <AlertDialogHeader><AlertDialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="w-5 h-5" /> Confirmar Exclusão</AlertDialogTitle><AlertDialogDescription>Deseja excluir permanentemente o usuário {selectedUser?.fullName}?</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel className="bg-transparent border-white/10 text-white">Cancelar</AlertDialogCancel><AlertDialogAction onClick={confirmDeleteUser} className="bg-destructive hover:bg-destructive/90 text-white font-bold">Confirmar Exclusão</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
@@ -882,9 +604,7 @@ function MetricCard({ title, value, change, color, icon: Icon, description, chil
       </CardHeader>
       <CardContent className="pt-4">
         <div className="text-4xl font-black text-white">{value}</div>
-        <div className="flex items-center gap-2 mt-4">
-          <Badge className="bg-green-500/20 text-green-500 text-[10px]">{change}</Badge>
-        </div>
+        <div className="flex items-center gap-2 mt-4"><Badge className="bg-green-500/20 text-green-500 text-[10px]">{change}</Badge></div>
       </CardContent>
     </Card>
   );
