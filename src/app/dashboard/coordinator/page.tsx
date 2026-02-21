@@ -99,13 +99,12 @@ function CoordinatorDashboardContent() {
   }, [completedCount, totalCount]);
 
   const metrics = [
-    { name: "Líderes Ativos", value: leaders?.length?.toString() || "0", icon: Users },
+    { name: "Somente por Líder", value: leaders?.length?.toString() || "0", icon: Users },
     { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity },
     { name: "Meta Semanal", value: metaValue, icon: Target, description: "Missões realizadas" },
-    { name: "Média Resposta", value: "4h 20m", icon: Clock },
+    { name: "Média Resposta", value: "23m 39s", icon: Clock },
   ];
 
-  // Dados simulados para visualização conforme solicitado
   const simulatedLeaders = [
     { id: "s1", name: "Ricardo Silva", progress: 42, color: "text-accent" },
     { id: "s2", name: "Juliana Mendes", progress: 58, color: "text-accent" },
