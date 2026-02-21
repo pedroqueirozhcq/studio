@@ -62,13 +62,16 @@ import {
   Send,
   Timer,
   Clock,
-  Calendar
+  Calendar,
+  Trophy,
+  Medal,
+  UserCheck
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, doc, addDoc } from "firebase/firestore";
-import { formatDistanceToNow, format, addHours } from "date-fns";
+import { format, addHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const dataBI = [
@@ -123,6 +126,7 @@ function AdminDashboardContent() {
   
   const [missionFilter, setMissionFilter] = useState("Todas");
   const [userFilter, setUserFilter] = useState("Todos");
+  const [rankingFilter, setRankingFilter] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
 
@@ -143,8 +147,8 @@ function AdminDashboardContent() {
     
     if (diffInMinutes < 60) return `${diffInMinutes}m`;
     const hours = Math.floor(diffInMinutes / 60);
-    const mins = diffInMinutes / 60 % 60;
-    return `${hours}h ${Math.floor(mins)}m`;
+    const mins = Math.floor(diffInMinutes % 60);
+    return `${hours}h ${mins}m`;
   };
 
   const handleSeedData = () => {
@@ -158,7 +162,7 @@ function AdminDashboardContent() {
       const template = demoMissions[i % demoMissions.length];
       const missionId = `mock-mission-${i}-${Date.now()}`;
       const createdAt = new Date(Date.now() - i * 3600000).toISOString();
-      const deliveredAt = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : undefined;
+      const deliveredAt = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : null;
 
       setDocumentNonBlocking(doc(db, "missions", missionId), {
         ...template,
@@ -166,7 +170,7 @@ function AdminDashboardContent() {
         title: `${template.title} #${i + 1}`,
         assignedLeaderId: "global",
         createdAt,
-        deliveredAt,
+        deliveredAt: deliveredAt || null,
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
@@ -192,11 +196,6 @@ function AdminDashboardContent() {
     toast({ title: "Missão Lançada", description: "A nova missão estratégica foi publicada na nuvem." });
     setIsMissionOpen(false);
     setNewMission({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
-  };
-
-  const openMissionDeleteDialog = (id: string) => {
-    setSelectedMissionId(id);
-    setIsMissionDeleteConfirmOpen(true);
   };
 
   const confirmDeleteMission = () => {
@@ -285,6 +284,21 @@ function AdminDashboardContent() {
     return users.filter(u => u.profileType === roleKey);
   }, [users, userFilter]);
 
+  const filteredRanking = useMemo(() => {
+    if (!users) return [];
+    let list = [...users];
+    if (rankingFilter === "Equipe") list = users.filter(u => u.profileType === "Leader" || u.profileType === "Coordinator");
+    else if (rankingFilter === "Coordenador") list = users.filter(u => u.profileType === "Coordinator");
+    else if (rankingFilter === "Líder") list = users.filter(u => u.profileType === "Leader");
+    
+    // Simulação de Score baseada no ID para o mock
+    return list.map((u, idx) => ({
+      ...u,
+      score: 5000 - (idx * 150),
+      level: 15 - (idx % 5)
+    })).sort((a, b) => b.score - a.score);
+  }, [users, rankingFilter]);
+
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
@@ -293,7 +307,7 @@ function AdminDashboardContent() {
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Monitoramento e Gestão de Ativos Cloud</p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6">
+          <Button onClick={handleSeedData} variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 h-11 px-6">
             <Database className="w-4 h-4" /> Dados Demo
           </Button>
         </div>
@@ -510,7 +524,7 @@ function AdminDashboardContent() {
                         </div>
                       </TableCellUI>
                       <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
-                      <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => openMissionDeleteDialog(m.id)} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
+                      <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => { setSelectedMissionId(m.id); setIsMissionDeleteConfirmOpen(true); }} className="text-destructive"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -556,11 +570,82 @@ function AdminDashboardContent() {
           </div>
         </TabsContent>
 
+        <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <h2 className="text-2xl font-headline text-white flex items-center gap-2">
+              <Trophy className="w-6 h-6 text-accent" /> Classificação Operacional
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
+                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => setRankingFilter(f)} size="sm" className="h-8 text-[10px] font-black uppercase tracking-widest">
+                  {f}
+                </Button>
+              ))}
+            </div>
+          </div>
+          
+          <Card className="bg-card border-none overflow-hidden">
+             {usersLoading ? (
+               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+             ) : (
+               <Table>
+                 <TableHeader className="bg-secondary/30">
+                   <TableRow className="border-white/5">
+                     <TableHead className="w-20"># Rank</TableHead>
+                     <TableHead>Operador</TableHead>
+                     <TableHead>Cargo</TableHead>
+                     <TableHead>Nível</TableHead>
+                     <TableHead className="text-right px-6">Performance (₵)</TableHead>
+                   </TableRow>
+                 </TableHeader>
+                 <TableBody>
+                   {filteredRanking.map((u, idx) => (
+                     <TableRow key={u.id} className="border-white/5 hover:bg-white/5 transition-colors">
+                       <TableCellUI>
+                         <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-secondary/50 font-black text-white">
+                           {idx + 1}
+                         </div>
+                       </TableCellUI>
+                       <TableCellUI>
+                         <div className="flex items-center gap-3">
+                           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                             {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-primary" />}
+                           </div>
+                           <div className="flex flex-col">
+                             <span className="text-white font-bold">{u.fullName}</span>
+                             <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">Ativo no Sistema</span>
+                           </div>
+                         </div>
+                       </TableCellUI>
+                       <TableCellUI>
+                         <Badge variant="outline" className="text-primary border-primary/20 uppercase text-[10px]">
+                           {roleLabels[u.profileType] || u.profileType}
+                         </Badge>
+                       </TableCellUI>
+                       <TableCellUI>
+                         <div className="flex items-center gap-2">
+                           <span className="text-xs font-black text-white">LVL {u.level}</span>
+                           <div className="w-16 h-1.5 bg-secondary rounded-full overflow-hidden">
+                             <div className="h-full bg-accent" style={{ width: `${(u.level / 15) * 100}%` }} />
+                           </div>
+                         </div>
+                       </TableCellUI>
+                       <TableCellUI className="text-right px-6">
+                         <div className="flex flex-col items-end">
+                           <span className="text-accent font-black">₵ {u.score.toLocaleString()}</span>
+                           <span className="text-[9px] text-green-500 font-bold uppercase">+2.4% Estabilidade</span>
+                         </div>
+                       </TableCellUI>
+                     </TableRow>
+                   ))}
+                 </TableBody>
+               </Table>
+             )}
+          </Card>
+        </TabsContent>
+
         <TabsContent value="rewards" className="space-y-4 m-0 outline-none">
           <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Visualize e gerencie aqui os itens da loja de prêmios.</Card>
-        </TabsContent>
-        <TabsContent value="ranking" className="space-y-4 m-0 outline-none">
-          <Card className="bg-card border-none p-12 text-center text-muted-foreground italic">Ranking global de performance.</Card>
         </TabsContent>
       </Tabs>
 
@@ -603,7 +688,7 @@ function AdminDashboardContent() {
         <AlertDialogContent className="bg-card border-white/10 text-white">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="w-5 h-5" /> Confirmar Exclusão de Missão</AlertDialogTitle>
-            <AlertDialogDescription>Deseja remover esta missão estrategica permanentemente do sistema?</AlertDialogDescription>
+            <AlertDialogDescription>Deseja remover esta missão estratégica permanentemente do sistema?</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-transparent border-white/10 text-white">Cancelar</AlertDialogCancel>
