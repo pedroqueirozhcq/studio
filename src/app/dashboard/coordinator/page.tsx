@@ -145,25 +145,27 @@ function CoordinatorDashboardContent() {
 
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-sm group hover:scale-[1.02] transition-transform border-b-2 border-accent">
+              <Card key={metric.name} className="bg-card border-none shadow-xl group hover:scale-[1.01] transition-transform border-b-2 border-accent min-h-[160px] flex flex-col justify-center p-4">
                 <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                   <div className="flex flex-col">
-                    <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
-                    {metric.description && <span className="text-[9px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
+                    <CardTitle className="text-sm font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
+                    {metric.description && <span className="text-[10px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
                   </div>
-                  <metric.icon className={`h-4 w-4 ${metric.iconColor}`} />
+                  <div className={`p-3 rounded-xl bg-secondary/50 ${metric.iconColor}`}>
+                    <metric.icon className="h-6 w-6" />
+                  </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-black text-white">{metric.value}</div>
+                <CardContent className="pt-2">
+                  <div className="text-4xl font-black text-white">{metric.value}</div>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-6">
-            <Card className="bg-card border-none border-l-4 border-primary">
+          <div className="grid grid-cols-1 gap-6 mt-8">
+            <Card className="bg-card border-none border-l-4 border-primary shadow-2xl">
               <CardHeader>
                 <CardTitle className="text-xl font-headline">Desempenho da Equipe: {profile?.team || "Operacional"}</CardTitle>
                 <CardDescription>Visualização de eficiência por líder ativo sob sua gestão direta.</CardDescription>
@@ -181,7 +183,7 @@ function CoordinatorDashboardContent() {
                       <span className="text-xs text-muted-foreground font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Progress value={leader.progress} className="h-2 flex-1" indicatorClassName="bg-accent" />
+                      <Progress value={leader.progress} className="h-3 flex-1" indicatorClassName="bg-accent" />
                       <span className={`text-xs font-bold text-accent`}>{leader.progress}%</span>
                     </div>
                   </div>
