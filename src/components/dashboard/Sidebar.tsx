@@ -109,7 +109,7 @@ export default function DashboardSidebar() {
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           </div>
-          <span className="font-headline text-2xl text-white tracking-tighter">
+          <span className="font-headline text-2xl text-foreground tracking-tighter">
             CONNECT<span className="text-primary font-black">A</span>
           </span>
         </Link>
