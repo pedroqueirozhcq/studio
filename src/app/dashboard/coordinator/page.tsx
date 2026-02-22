@@ -23,7 +23,10 @@ import {
   Filter,
   Check,
   ClipboardList,
-  AlertCircle
+  AlertCircle,
+  Medal,
+  Award,
+  ShieldCheck
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -34,6 +37,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { addHours, differenceInMinutes, isAfter } from "date-fns";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -95,6 +99,10 @@ function CoordinatorDashboardContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [deliverySearch, setDeliverySearch] = useState("");
   const [participantSearch, setParticipantSearch] = useState("");
+
+  // Ranking Filters
+  const [rankingCategory, setRankingCategory] = useState<"Coordinator" | "Leader">("Leader");
+  const [rankingTeam, setRankingTeam] = useState<string>("Todos");
 
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -176,6 +184,22 @@ function CoordinatorDashboardContent() {
     });
     setMessage("");
   };
+
+  const rankingData = useMemo(() => {
+    const baseData = [
+      { id: "r1", name: "Ricardo Silva", role: "Leader", team: "Equipe da Comunicação", score: 5400 },
+      { id: "r2", name: "Juliana Mendes", role: "Leader", team: "Equipe do Externo", score: 4800 },
+      { id: "r3", name: "Marcos Vinícius", role: "Leader", team: "Equipe da Comunicação", score: 3200 },
+      { id: "r4", name: "Ana Paula", role: "Leader", team: "Equipe do Externo", score: 6100 },
+      { id: "c1", name: "Pedro Queiroz", role: "Coordinator", team: "Equipe da Comunicação", score: 8500 },
+      { id: "c2", name: "Carla Souza", role: "Coordinator", team: "Equipe do Externo", score: 7900 },
+    ];
+
+    return baseData
+      .filter(item => item.role === rankingCategory)
+      .filter(item => rankingTeam === "Todos" || item.team === rankingTeam)
+      .sort((a, b) => b.score - a.score);
+  }, [rankingCategory, rankingTeam]);
 
   return (
     <div className="p-4 md:p-6 space-y-6 animate-in fade-in duration-500">
@@ -440,28 +464,108 @@ function CoordinatorDashboardContent() {
         </TabsContent>
 
         <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
-          <div className="space-y-3">
-            <h2 className="text-lg font-headline text-white flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-yellow-500" /> Ranking de Equipe
-            </h2>
-            <Card className="bg-card border-none overflow-hidden">
-              <div className="p-3 space-y-2">
-                {[
-                  { pos: 1, name: "Ana Beatriz", score: 4500 },
-                  { pos: 2, name: "Você", score: 4200, current: true },
-                  { pos: 3, name: "Carlos Eduardo", score: 3800 },
-                ].map((l) => (
-                  <div key={l.pos} className={`flex items-center justify-between p-3 rounded-lg ${l.current ? 'bg-accent/10 border border-accent/30' : 'bg-secondary/10 border border-white/5'}`}>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-md font-black ${l.current ? 'text-accent' : 'text-white/20'}`}>#{l.pos}</span>
-                      <span className="text-[11px] text-white font-bold">{l.name}</span>
-                    </div>
-                    <span className="text-accent font-black text-[11px]">{l.score} pts</span>
-                  </div>
-                ))}
-              </div>
-            </Card>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h2 className="text-xl font-headline text-white flex items-center gap-2">
+                <Trophy className="w-6 h-6 text-yellow-500" /> Classificação Operacional
+              </h2>
+              <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Ranking de Performance por Categoria</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                variant={rankingCategory === "Coordinator" ? "default" : "secondary"} 
+                onClick={() => { setRankingCategory("Coordinator"); setRankingTeam("Todos"); }}
+                size="sm"
+                className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingCategory === "Coordinator" ? "bg-accent text-accent-foreground" : ""}`}
+              >
+                Coordenadores
+              </Button>
+              <Button 
+                variant={rankingCategory === "Leader" ? "default" : "secondary"} 
+                onClick={() => setRankingCategory("Leader")}
+                size="sm"
+                className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingCategory === "Leader" ? "bg-accent text-accent-foreground" : ""}`}
+              >
+                Líderes
+              </Button>
+            </div>
           </div>
+
+          {rankingCategory === "Leader" && (
+            <div className="flex gap-2 border-b border-white/5 pb-4">
+              {["Todos", "Equipe da Comunicação", "Equipe do Externo"].map(team => (
+                <Button 
+                  key={team}
+                  variant={rankingTeam === team ? "outline" : "ghost"}
+                  onClick={() => setRankingTeam(team)}
+                  size="sm"
+                  className={`h-7 text-[9px] font-bold uppercase tracking-widest ${rankingTeam === team ? "border-accent text-accent" : "text-muted-foreground"}`}
+                >
+                  {team}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <Card className="bg-card border-none overflow-hidden shadow-2xl">
+            <Table>
+              <TableHeader className="bg-secondary/30">
+                <TableRow className="border-white/5">
+                  <TableHead className="w-16 text-center">Pos</TableHead>
+                  <TableHead>Operador</TableHead>
+                  <TableHead>Equipe</TableHead>
+                  <TableHead className="text-right px-8">Pontuação (₵)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rankingData.map((item, index) => (
+                  <TableRow key={item.id} className="border-white/5 hover:bg-white/5 transition-colors group">
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center">
+                        <span className={`text-sm font-black ${index === 0 ? "text-yellow-500" : index === 1 ? "text-slate-400" : index === 2 ? "text-amber-700" : "text-muted-foreground"}`}>
+                          #{index + 1}
+                        </span>
+                        {index === 0 && <Trophy className="w-3.5 h-3.5 text-yellow-500 mt-0.5" />}
+                        {index === 1 && <Medal className="w-3.5 h-3.5 text-slate-400 mt-0.5" />}
+                        {index === 2 && <Award className="w-3.5 h-3.5 text-amber-700 mt-0.5" />}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="relative">
+                          <Avatar className="h-10 w-10 border border-white/10 group-hover:border-accent/50 transition-colors">
+                            <AvatarFallback className="bg-accent/10 text-accent font-black text-xs">{item.name[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
+                            {item.role === "Coordinator" ? <ShieldCheck className="w-3.5 h-3.5 text-primary" /> : <Star className="w-3.5 h-3.5 text-accent fill-accent" />}
+                          </div>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-white font-bold text-sm">{item.name}</span>
+                          <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">{item.role === 'Coordinator' ? 'Coordenador Master' : 'Líder Operacional'}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase tracking-widest">
+                        {item.team}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right px-8">
+                      <span className="text-accent font-black text-lg">₵ {item.score.toLocaleString()}</span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {rankingData.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic text-sm">
+                      Nenhum operador encontrado nesta categoria.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>
