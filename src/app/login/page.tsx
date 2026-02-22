@@ -109,7 +109,7 @@ export default function LoginPage() {
             />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
-            Autenticação CONNECT<span className="text-accent">A</span>
+            Autenticação CONNECT<span className="text-primary">A</span>
           </h1>
         </div>
 
