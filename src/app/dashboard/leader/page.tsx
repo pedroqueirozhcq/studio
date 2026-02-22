@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense, useEffect, useMemo } from "react";
@@ -89,7 +90,7 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
   }
 
   return (
-    <span className={`font-black flex items-center gap-1 text-sm ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-accent"}`}>
+    <span className={`font-black flex items-center gap-1 text-sm ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-primary"}`}>
       <Clock className="w-4 h-4" /> {timeLeft || "Calculando..."}
     </span>
   );
@@ -208,33 +209,31 @@ function LeaderDashboardContent() {
     return filtered.sort((a, b) => b.missionsDone - a.missionsDone);
   }, [user, profile, rankingTeam]);
 
-  const tabHeaderInfo = useMemo(() => {
-    const infos: Record<string, { title: string; highlight: string; subtitle: string }> = {
-      missions: { title: "Minhas", highlight: "Missões", subtitle: "Operações e Metas em Tempo Real" },
-      chat: { title: "Chat", highlight: "Direto", subtitle: "Canal de Comunicação com a Coordenação" },
-      ranking: { title: "Ranking", highlight: "Geral", subtitle: "Performance e Classificação da Equipe" },
-      operational: { title: "Modo", highlight: "Operacional", subtitle: "Status Cloud e Nível do Operador" },
-    };
-    return infos[currentTab] || infos.missions;
+  const tabTitle = useMemo(() => {
+    if (currentTab === "missions") return "Minhas Missões";
+    if (currentTab === "chat") return "Chat Direto";
+    if (currentTab === "ranking") return "Ranking Geral";
+    if (currentTab === "operational") return "Modo Operacional";
+    return "";
   }, [currentTab]);
 
   if (!isMounted) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-10 h-10 text-accent animate-spin" />
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/5 pb-6">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">
-            {tabHeaderInfo.title} <span className="text-primary">{tabHeaderInfo.highlight}</span>
+            {tabTitle.split(' ')[0]} <span className="text-primary">{tabTitle.split(' ').slice(1).join(' ')}</span>
           </h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
-            {tabHeaderInfo.subtitle}
+            Sincronização Cloud em Tempo Real
           </p>
         </div>
         {profile?.team && (
@@ -246,27 +245,27 @@ function LeaderDashboardContent() {
 
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-4xl mx-auto">
-            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-6 h-6 text-primary" /> Missões Recentes
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-3xl mx-auto">
+            <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+              <ClipboardList className="w-5 h-5 text-primary" /> Lista de Operações
             </h2>
-            <div className="flex items-center gap-4 bg-primary/10 px-6 py-2 rounded-full ring-1 ring-primary/30 shadow-lg">
+            <div className="flex items-center gap-4 bg-secondary/50 px-6 py-2 rounded-full ring-1 ring-primary/30 shadow-lg">
               <Zap className="w-4 h-4 text-primary fill-primary" />
               <span className="text-white font-black">₵ {coins}</span>
             </div>
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
+            <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-primary" /></div>
           ) : (
-            <div className="flex flex-col gap-4 max-w-3xl mx-auto">
+            <div className="flex flex-col gap-4 max-w-2xl mx-auto">
               {missions?.map((mission) => (
                 <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-primary/30 transition-all overflow-hidden group border-l-4 border-primary">
                   <CardHeader className="py-3 px-5">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="bg-primary/20 text-primary-foreground font-mono text-[8px] px-1.5 h-4 border border-primary/20">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
+                          <Badge variant="secondary" className="bg-primary/20 text-primary-foreground font-mono text-[8px] px-1.5 h-4 border border-primary/20 uppercase tracking-tighter">ID: {mission.id.slice(0,8)}</Badge>
                           <span className="text-[9px] text-muted-foreground font-black uppercase flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-primary" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                           </span>
@@ -310,8 +309,8 @@ function LeaderDashboardContent() {
 
         <TabsContent value="chat" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-6">
-            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <MessageSquare className="w-6 h-6 text-primary" /> Chat Direto
+            <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+              <MessageSquare className="w-5 h-5 text-primary" /> Canal de Orientação
             </h2>
             <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-primary">
               <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
@@ -328,7 +327,7 @@ function LeaderDashboardContent() {
               <div className="p-4 border-t border-white/5 bg-secondary/10">
                 <div className="flex gap-3">
                   <Textarea 
-                    placeholder="Mensagem..." 
+                    placeholder="Sincronizar mensagem..." 
                     className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-primary"
                     value={chatMsg}
                     onChange={(e) => setChatMsg(e.target.value)}
@@ -344,8 +343,8 @@ function LeaderDashboardContent() {
 
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 max-w-5xl mx-auto">
-            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking
+            <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+              <Trophy className="w-5 h-5 text-primary" /> Ranking Operacional
             </h2>
             <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
               {["Todos", ...TEAMS].map((team) => (
@@ -376,8 +375,8 @@ function LeaderDashboardContent() {
                   <TableRow key={item.id} className={`border-white/5 ${item.name.includes("Você") ? "bg-primary/5" : "hover:bg-white/5 transition-colors"}`}>
                     <TableCell className="font-black text-lg px-6">
                       <div className="flex items-center gap-2">
-                        <span className={idx === 0 ? "text-yellow-500" : "text-muted-foreground"}>#{idx + 1}</span>
-                        {idx === 0 && <Crown className="w-4 h-4 text-yellow-500" />}
+                        <span className={idx === 0 ? "text-primary" : "text-muted-foreground"}>#{idx + 1}</span>
+                        {idx === 0 && <Crown className="w-4 h-4 text-primary" />}
                       </div>
                     </TableCell>
                     <TableCell className="text-white font-bold">{item.name}</TableCell>
@@ -392,8 +391,8 @@ function LeaderDashboardContent() {
 
         <TabsContent value="operational" className="space-y-8 m-0 outline-none">
           <div className="max-w-5xl mx-auto space-y-8">
-            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" /> Modo Operacional
+            <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+              <ShieldCheck className="w-5 h-5 text-emerald-400" /> Status do Sistema
             </h2>
             <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-primary shadow-2xl">
               <div>
@@ -407,8 +406,8 @@ function LeaderDashboardContent() {
               </div>
               <div className="w-full md:w-64 space-y-2">
                 <Progress value={levelProgress} className="h-3" indicatorClassName="bg-primary" />
-                <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-                  <span>Progresso Nível</span>
+                <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  <span>Sincronização Nível</span>
                   <span className="text-primary">LVL 12</span>
                 </div>
               </div>
@@ -425,37 +424,37 @@ function LeaderDashboardContent() {
                 <UploadCloud className="w-6 h-6 text-primary" /> Sincronizar Prova
               </DialogTitle>
               <DialogDescription className="text-muted-foreground text-xs uppercase font-black tracking-widest mt-2">
-                Missão: <span className="text-white">{selectedMission?.title}</span>
+                Operação: <span className="text-white">{selectedMission?.title}</span>
               </DialogDescription>
             </DialogHeader>
           </div>
           
           <div className="p-6 space-y-6">
             <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Anexar Evidência</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Evidências Técnicas</Label>
               <div className="flex gap-3">
                 <label className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all cursor-pointer text-center">
                   <Camera className="w-5 h-5 text-primary" />
-                  <span className="text-[10px] font-bold">Câmera / Galeria</span>
+                  <span className="text-[10px] font-bold">Câmera</span>
                   <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
                 </label>
                 <label className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border border-dashed border-white/10 bg-secondary/40 hover:bg-white/5 transition-all cursor-pointer text-center">
                   <FileUp className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-[10px] font-bold">Arquivo Local</span>
+                  <span className="text-[10px] font-bold">Upload</span>
                   <input type="file" multiple className="hidden" onChange={handleFileChange} />
                 </label>
               </div>
               {attachedFiles.length > 0 && (
                 <p className="text-[10px] text-green-500 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> {attachedFiles.length} arquivo(s) selecionado(s)
+                  <CheckCircle2 className="w-3 h-3" /> {attachedFiles.length} arquivo(s) vinculados.
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Relatório</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Relatório de Execução</Label>
               <Textarea 
-                placeholder="Como a missão foi realizada?" 
+                placeholder="Detalhe a conclusão da missão..." 
                 className="bg-secondary/50 border-white/5 min-h-[100px] text-sm focus:ring-primary rounded-xl"
                 value={proofDescription}
                 onChange={(e) => setProofDescription(e.target.value)}
@@ -467,7 +466,7 @@ function LeaderDashboardContent() {
             <DialogFooter className="gap-3">
               <Button variant="ghost" onClick={() => setIsSubmitDialogOpen(false)} className="rounded-xl h-10">Cancelar</Button>
               <Button onClick={handleConfirmSubmission} disabled={isSubmitting} className="flex-1 bg-primary text-primary-foreground font-black px-8 rounded-xl h-10 gap-2 shadow-lg">
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> ENVIAR PROVA</>}
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> TRANSMITIR</>}
               </Button>
             </DialogFooter>
           </div>
