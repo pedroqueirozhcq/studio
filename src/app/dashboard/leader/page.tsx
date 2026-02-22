@@ -212,7 +212,7 @@ function LeaderDashboardContent() {
 
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
               <ClipboardList className="w-6 h-6 text-blue-400" /> Operações Disponíveis
             </h2>
@@ -225,43 +225,41 @@ function LeaderDashboardContent() {
           {isLoading ? (
             <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
           ) : (
-            <div className="flex flex-col gap-6 max-w-5xl mx-auto">
+            <div className="flex flex-col gap-4 max-w-5xl mx-auto">
               {missions?.map((mission) => (
-                <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-accent/50 transition-all overflow-hidden group border-l-4 border-primary">
-                  <CardHeader className="pb-4">
+                <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-accent/30 transition-all overflow-hidden group border-l-4 border-primary">
+                  <CardHeader className="py-4">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                      <div className="space-y-2">
+                      <div className="space-y-1">
                         <div className="flex items-center gap-3">
-                          <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[10px] px-2">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
-                          <span className="text-[11px] text-muted-foreground font-black uppercase flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-blue-400" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                          <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[9px] px-1.5 h-4">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
+                          <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1.5">
+                            <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                           </span>
                         </div>
-                        <CardTitle className="text-xl font-headline text-white tracking-tight group-hover:text-accent transition-colors">{mission.title}</CardTitle>
+                        <CardTitle className="text-lg font-headline text-white tracking-tight group-hover:text-accent transition-colors">{mission.title}</CardTitle>
                       </div>
-                      <div className="flex items-center gap-4">
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Recompensa</span>
-                          <div className="flex items-center gap-1.5 text-accent font-black text-xl">
-                            <Zap className="w-5 h-5 fill-accent" /> ₵ {mission.reward}
-                          </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Recompensa</span>
+                        <div className="flex items-center gap-1 text-accent font-black text-lg">
+                          <Zap className="w-4 h-4 fill-accent" /> ₵ {mission.reward}
                         </div>
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-6">
-                    <p className="text-sm text-muted-foreground leading-relaxed border-l border-white/5 pl-4">{mission.description}</p>
+                  <CardContent className="space-y-4 pb-4">
+                    <p className="text-xs text-muted-foreground leading-relaxed border-l border-white/5 pl-4 line-clamp-2">{mission.description}</p>
                     
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-5 bg-secondary/30 rounded-2xl border border-white/5">
-                      <div className="flex flex-wrap gap-8 items-center w-full md:w-auto">
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Urgência</span>
-                          <Badge variant="outline" className={`font-bold text-[10px] px-3 h-6 w-fit ${mission.urgency?.includes("1h") ? "border-red-500/50 text-red-500 bg-red-500/5" : "border-accent/50 text-accent bg-accent/5"}`}>
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 bg-secondary/30 rounded-xl border border-white/5">
+                      <div className="flex flex-wrap gap-6 items-center w-full md:w-auto">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Urgência</span>
+                          <Badge variant="outline" className={`font-bold text-[9px] px-2 h-5 w-fit ${mission.urgency?.includes("1h") ? "border-red-500/50 text-red-500 bg-red-500/5" : "border-accent/50 text-accent bg-accent/5"}`}>
                             {mission.urgency}
                           </Badge>
                         </div>
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Prazo Estimado</span>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Prazo Estimado</span>
                           <CountdownTimer createdAt={mission.createdAt} urgency={mission.urgency} status={mission.status} />
                         </div>
                       </div>
@@ -269,13 +267,13 @@ function LeaderDashboardContent() {
                       {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                         <Button 
                           onClick={() => handleOpenSubmit(mission)}
-                          className="w-full md:w-auto bg-accent text-accent-foreground font-black px-10 h-14 rounded-xl transition-all gap-3 hover:scale-[1.02] shadow-xl text-xs uppercase tracking-widest border-b-4 border-black/20"
+                          className="w-full md:w-auto bg-accent text-accent-foreground font-black px-6 h-10 rounded-lg transition-all gap-2 hover:scale-[1.02] shadow-lg text-[10px] uppercase tracking-widest border-b-2 border-black/20"
                         >
-                          <UploadCloud className="w-5 h-5" /> ENTREGAR MISSÃO
+                          <UploadCloud className="w-4 h-4" /> ENTREGAR MISSÃO
                         </Button>
                       ) : (
-                        <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-6 h-14 rounded-xl text-[10px] font-black uppercase tracking-widest border border-green-500/20">
-                          <CheckCircle2 className="w-5 h-5" /> MISSÃO SINCRONIZADA
+                        <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-4 h-10 rounded-lg text-[9px] font-black uppercase tracking-widest border border-green-500/20">
+                          <CheckCircle2 className="w-4 h-4" /> MISSÃO SINCRONIZADA
                         </div>
                       )}
                     </div>
