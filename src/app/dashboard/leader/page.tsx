@@ -293,7 +293,7 @@ function LeaderDashboardContent() {
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-3xl mx-auto">
             <h2 className="text-xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-5 h-5 text-primary" /> Lista de Operações
+              <ClipboardList className="w-5 h-5 text-primary" /> Painel de Missões
             </h2>
             <div className="flex items-center gap-4 bg-secondary/50 px-6 py-2 rounded-full ring-1 ring-primary/30 shadow-lg">
               <Zap className="w-4 h-4 text-primary fill-primary" />
