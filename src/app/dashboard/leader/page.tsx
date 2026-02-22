@@ -8,13 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar, Briefcase, Medal } from "lucide-react";
+import { Camera, Timer, Zap, Trophy, ClipboardList, Loader2, Clock, Calendar, Briefcase, Medal, MessageSquare, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc } from "firebase/firestore";
 import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Textarea } from "@/components/ui/textarea";
 
 function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urgency: string; status: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -80,6 +82,7 @@ function LeaderDashboardContent() {
 
   const [coins, setCoins] = useState(1250);
   const [levelProgress] = useState(65);
+  const [chatMsg, setChatMsg] = useState("");
 
   const handleFinishMission = (missionId: string, title: string, reward: number) => {
     updateDocumentNonBlocking(doc(db, "missions", missionId), {
@@ -90,9 +93,18 @@ function LeaderDashboardContent() {
 
     toast({
       title: "Prova Enviada! ☁️",
-      description: `Sua evidência para "${title}" foi salva no Firestore. O tempo de execução foi registrado.`,
+      description: `Sua evidência para "${title}" foi salva. Tempo de execução registrado.`,
     });
     setCoins(prev => prev + reward);
+  };
+
+  const handleSendChat = () => {
+    if (!chatMsg) return;
+    toast({
+      title: "Mensagem enviada",
+      description: "Seu coordenador receberá esta notificação no painel tático.",
+    });
+    setChatMsg("");
   };
 
   return (
@@ -173,6 +185,49 @@ function LeaderDashboardContent() {
               ))}
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="chat" className="space-y-6 m-0 outline-none">
+          <div className="max-w-3xl mx-auto space-y-6">
+            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
+              <MessageSquare className="w-6 h-6 text-accent" /> Chat Tático
+            </h2>
+            <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-accent">
+              <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
+                <div className="flex items-start gap-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">C</AvatarFallback>
+                  </Avatar>
+                  <div className="bg-primary/10 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
+                    <p className="text-xs text-white">Olá! Recebi sua atualização sobre a missão LGPD. Algum impedimento técnico?</p>
+                    <span className="text-[8px] text-muted-foreground mt-1 block">Coordenador • 14:20</span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 self-end flex-row-reverse">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-accent/20 text-accent font-bold text-[10px]">L</AvatarFallback>
+                  </Avatar>
+                  <div className="bg-accent/10 p-3 rounded-2xl rounded-tr-none max-w-[80%]">
+                    <p className="text-xs text-white">Tudo certo, Coordenador. Apenas revisando as últimas cláusulas. Envio até o final do dia.</p>
+                    <span className="text-[8px] text-muted-foreground mt-1 block text-right">Você • 14:22</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-4 border-t border-white/5 bg-secondary/10">
+                <div className="flex gap-3">
+                  <Textarea 
+                    placeholder="Responda ao coordenador..." 
+                    className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-accent"
+                    value={chatMsg}
+                    onChange={(e) => setChatMsg(e.target.value)}
+                  />
+                  <Button onClick={handleSendChat} className="bg-accent text-accent-foreground h-auto aspect-square p-0 w-14 rounded-xl">
+                    <Send className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">

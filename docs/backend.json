@@ -129,6 +129,18 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "receiverId", "text", "createdAt"]
     }
   },
   "auth": {
@@ -168,6 +180,18 @@
               "name": "missionId",
               "description": "The unique identifier for a mission."
             }
+          ]
+        }
+      },
+      {
+        "path": "/chats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": { "$ref": "#/backend/entities/ChatMessage" },
+          "description": "Stores messages between users.",
+          "params": [
+            { "name": "chatId", "description": "Unique ID for the chat session." },
+            { "name": "messageId", "description": "Unique ID for the message." }
           ]
         }
       },
