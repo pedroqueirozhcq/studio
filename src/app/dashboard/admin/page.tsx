@@ -126,6 +126,7 @@ function AdminDashboardContent() {
   const [missionFilter, setMissionFilter] = useState("Todas");
   const [userFilter, setUserFilter] = useState("Todos");
   const [rankingFilter, setRankingFilter] = useState("Todos");
+  const [rankingTeam, setRankingTeam] = useState("Todos");
 
   const [newMission, setNewMission] = useState({ title: "", urgency: "3h - Importante", reward: 100, description: "" });
   const [newReward, setNewReward] = useState({ title: "", cost: 500, target: "Todos", description: "" });
@@ -343,22 +344,31 @@ function AdminDashboardContent() {
   const filteredRanking = useMemo(() => {
     if (!users) return [];
     let list = [...users];
-    if (rankingFilter === "Equipe") list = users.filter(u => u.profileType === "Leader" || u.profileType === "Coordinator");
-    else if (rankingFilter === "Coordenador") list = users.filter(u => u.profileType === "Coordinator");
-    else if (rankingFilter === "Líder") list = users.filter(u => u.profileType === "Leader");
+    
+    if (rankingFilter === "Equipe") {
+      list = users.filter(u => u.profileType === "Leader" || u.profileType === "Coordinator");
+    } else if (rankingFilter === "Coordenador") {
+      list = users.filter(u => u.profileType === "Coordinator");
+    } else if (rankingFilter === "Líder") {
+      list = users.filter(u => u.profileType === "Leader");
+    }
+
+    if (rankingTeam !== "Todos") {
+      list = list.filter(u => u.team === rankingTeam);
+    }
     
     return list.map((u, idx) => ({
       ...u,
       score: 5000 - (idx * 150),
       level: 15 - (idx % 5)
     })).sort((a, b) => b.score - a.score);
-  }, [users, rankingFilter]);
+  }, [users, rankingFilter, rankingTeam]);
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">{currentTab === "bi" ? "Painel Estratégico" : currentTab === "users" ? "Gestão de Usuários" : currentTab === "missions" ? "Gestão de Missões" : currentTab === "broadcast" ? "Transmissão Global" : currentTab === "rewards" ? "Gestão de Prêmios" : "Ranking Geral"}</h1>
+          <h1 className="text-3xl font-headline text-white tracking-tight">{currentTab === "bi" ? "Painel Estratégico" : currentTab === "users" ? "Gestão de Usuários" : currentTab === "missions" ? "Gestão de Missões" : currentTab === "broadcast" ? "Transmissão Global" : currentTab === "rewards" ? "Loja" : "Ranking Geral"}</h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
             Sincronização de {currentTab === "rewards" ? "Prêmios" : "Ativos"} em Tempo Real
           </p>
@@ -651,12 +661,29 @@ function AdminDashboardContent() {
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
               <Trophy className="w-6 h-6 text-accent" /> Classificação Geral
             </h2>
-            <div className="flex flex-wrap gap-2">
-              {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
-                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => rankingFilter === f ? null : setRankingFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
-                  {f}
-                </Button>
-              ))}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap gap-2">
+                {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
+                  <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => { setRankingFilter(f); setRankingTeam("Todos"); }} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
+                    {f}
+                  </Button>
+                ))}
+              </div>
+              {rankingFilter === "Equipe" && (
+                <div className="flex flex-wrap gap-2 p-2 bg-secondary/30 rounded-lg border border-white/5 animate-in slide-in-from-top-2 duration-300">
+                  {["Todos", ...teams].map(t => (
+                    <Button 
+                      key={t} 
+                      variant={rankingTeam === t ? "outline" : "ghost"} 
+                      onClick={() => setRankingTeam(t)}
+                      size="sm"
+                      className={`h-8 text-[9px] font-black uppercase tracking-widest ${rankingTeam === t ? 'border-accent text-accent' : 'text-muted-foreground'}`}
+                    >
+                      {t}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           
