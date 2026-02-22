@@ -42,7 +42,7 @@ export default function ChestPage() {
 
         <div className="space-y-6">
           <h2 className="text-xl font-headline text-white mt-12 mb-6 flex items-center gap-2">
-            <Award className="text-primary w-6 h-6" /> Minhas Insígnias Dinâmicas
+            <Award className="text-primary w-6 h-6" /> Selo de Alta Performance
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
