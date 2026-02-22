@@ -78,11 +78,16 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
 }
 
 function LeaderDashboardContent() {
+  const [isMounted, setIsMounted] = useState(false);
   const db = useFirestore();
   const { user } = useUser();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "missions";
   
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "userProfiles", user.uid);
@@ -123,6 +128,14 @@ function LeaderDashboardContent() {
     });
     setChatMsg("");
   };
+
+  if (!isMounted) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-10 h-10 text-accent animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">

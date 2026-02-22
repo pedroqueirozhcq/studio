@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, Suspense, useMemo } from "react";
+import { useState, Suspense, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -90,10 +90,15 @@ const MOCK_USER_IDS = ["demo-user-1", "demo-user-2", "demo-user-3", "demo-user-4
 const MOCK_MISSION_IDS = ["demo-mission-1", "demo-mission-2", "demo-mission-3", "demo-mission-4", "demo-mission-5"];
 
 function AdminDashboardContent() {
+  const [isMounted, setIsMounted] = useState(false);
   const db = useFirestore();
   const { user } = useUser();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   
   const usersQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -404,6 +409,14 @@ function AdminDashboardContent() {
       level: 15 - (idx % 5)
     })).sort((a, b) => b.missionsDone - a.missionsDone);
   }, [users, rankingFilter, rankingTeam]);
+
+  if (!isMounted) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-8 animate-in fade-in duration-500">

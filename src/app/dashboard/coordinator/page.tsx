@@ -28,7 +28,8 @@ import {
   Award,
   ShieldCheck,
   Zap,
-  Crown
+  Crown,
+  Loader2
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -94,6 +95,7 @@ function StarRating({ rating, onRate }: { rating: number, onRate: (n: number) =>
 }
 
 function CoordinatorDashboardContent() {
+  const [isMounted, setIsMounted] = useState(false);
   const db = useFirestore();
   const { user } = useUser();
   const searchParams = useSearchParams();
@@ -106,6 +108,24 @@ function CoordinatorDashboardContent() {
 
   const [rankingCategory, setRankingCategory] = useState<"Coordinator" | "Leader">("Leader");
   const [rankingTeam, setRankingTeam] = useState<string>("Todos");
+  
+  const [teamDeliveries, setTeamDeliveries] = useState<any[]>([]);
+  const [operationalMissions, setOperationalMissions] = useState<any[]>([]);
+
+  useEffect(() => {
+    setIsMounted(true);
+    // Initialize dynamic state after mount to avoid hydration mismatch
+    setTeamDeliveries([
+      { id: "DEL-01", leaderName: "Ricardo Silva", missionTitle: "Auditoria Setor A", createdAt: new Date(Date.now() - 3600000).toISOString(), rating: 0, status: "Pendente" },
+      { id: "DEL-02", leaderName: "Juliana Mendes", missionTitle: "Otimização Cloud", createdAt: new Date(Date.now() - 7200000).toISOString(), rating: 0, status: "Pendente" },
+      { id: "DEL-03", leaderName: "Marcos Vinícius", missionTitle: "Sincronização de Dados", createdAt: new Date(Date.now() - 10800000).toISOString(), rating: 0, status: "Pendente" },
+      { id: "DEL-04", leaderName: "Ana Paula", missionTitle: "Segurança de Redes", createdAt: new Date(Date.now() - 14400000).toISOString(), rating: 0, status: "Pendente" },
+    ]);
+    setOperationalMissions([
+      { id: "OP-01", title: "Designar Tarefas do Ciclo de Equipe", description: "Organizar e distribuir as missões operacionais para os líderes da unidade.", urgency: "3h - Importante", reward: 800, createdAt: new Date().toISOString() },
+      { id: "OP-02", title: "Criar Projeto de Aplicativo Interno", description: "Desenvolver o escopo técnico do novo sistema de gerenciamento de ativos.", urgency: "1h - Urgente", reward: 1500, createdAt: new Date().toISOString() }
+    ]);
+  }, []);
 
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -145,18 +165,6 @@ function CoordinatorDashboardContent() {
       l.email.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [searchQuery]);
-
-  const [teamDeliveries, setTeamDeliveries] = useState([
-    { id: "DEL-01", leaderName: "Ricardo Silva", missionTitle: "Auditoria Setor A", createdAt: new Date(Date.now() - 3600000).toISOString(), rating: 0, status: "Pendente" },
-    { id: "DEL-02", leaderName: "Juliana Mendes", missionTitle: "Otimização Cloud", createdAt: new Date(Date.now() - 7200000).toISOString(), rating: 0, status: "Pendente" },
-    { id: "DEL-03", leaderName: "Marcos Vinícius", missionTitle: "Sincronização de Dados", createdAt: new Date(Date.now() - 10800000).toISOString(), rating: 0, status: "Pendente" },
-    { id: "DEL-04", leaderName: "Ana Paula", missionTitle: "Segurança de Redes", createdAt: new Date(Date.now() - 14400000).toISOString(), rating: 0, status: "Pendente" },
-  ]);
-
-  const operationalMissions = [
-    { id: "OP-01", title: "Designar Tarefas do Ciclo de Equipe", description: "Organizar e distribuir as missões operacionais para os líderes da unidade.", urgency: "3h - Importante", reward: 800, createdAt: new Date().toISOString() },
-    { id: "OP-02", title: "Criar Projeto de Aplicativo Interno", description: "Desenvolver o escopo técnico do novo sistema de gerenciamento de ativos.", urgency: "1h - Urgente", reward: 1500, createdAt: new Date().toISOString() }
-  ];
 
   const filteredDeliveries = useMemo(() => {
     return teamDeliveries.filter(d => 
@@ -209,6 +217,14 @@ function CoordinatorDashboardContent() {
       .filter(item => rankingTeam === "Todos" || item.team === rankingTeam)
       .sort((a, b) => b.missions - a.missions);
   }, [rankingCategory, rankingTeam]);
+
+  if (!isMounted) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-6 space-y-6 animate-in fade-in duration-500">
