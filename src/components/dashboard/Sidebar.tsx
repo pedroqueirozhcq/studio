@@ -72,7 +72,7 @@ export default function DashboardSidebar() {
         { name: "Gestão de Usuários", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
         { name: "Gestão de Missões", href: "/dashboard/admin?tab=missions", icon: ClipboardList, tab: "missions" },
         { name: "Comunicado Global", href: "/dashboard/admin?tab=broadcast", icon: Megaphone, tab: "broadcast" },
-        { name: "Gestão de Recompensas", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
+        { name: "Loja", href: "/dashboard/admin?tab=rewards", icon: Gift, tab: "rewards" },
         { name: "Ranking Global", href: "/dashboard/admin?tab=ranking", icon: Trophy, tab: "ranking" },
       ];
     }

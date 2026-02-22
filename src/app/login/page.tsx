@@ -110,7 +110,7 @@ export default function LoginPage() {
             />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
-            Autenticação <span className="text-primary">Connecta</span>
+            Autenticação <span className="text-primary font-black">CONNECTA</span>
           </h1>
         </div>
 
