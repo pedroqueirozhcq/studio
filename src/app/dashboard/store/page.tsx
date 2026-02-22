@@ -9,10 +9,10 @@ import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
 const rewards = [
-  { id: 1, name: "Voucher Coffee Break", price: 500, icon: Coffee, desc: "Vale café e acompanhamento na rede parceira." },
-  { id: 2, name: "Almoço VIP", price: 1500, icon: Pizza, desc: "Almoço completo com acompanhante." },
-  { id: 3, name: "Dia de Home Office Extra", price: 3000, icon: Laptop, desc: "Liberação de um dia extra de trabalho remoto." },
-  { id: 4, name: "Gift Card Connecta", price: 5000, icon: Gift, desc: "Crédito de R$ 200,00 em lojas conveniadas." },
+  { id: 1, name: "Voucher Coffee Break", price: 150, icon: Coffee, desc: "Vale café e acompanhamento na rede parceira." },
+  { id: 2, name: "Almoço VIP", price: 450, icon: Pizza, desc: "Almoço completo com acompanhante." },
+  { id: 3, name: "Dia de Home Office Extra", price: 750, icon: Laptop, desc: "Liberação de um dia extra de trabalho remoto." },
+  { id: 4, name: "Gift Card Connecta", price: 1000, icon: Gift, desc: "Crédito de R$ 100,00 em lojas conveniadas." },
 ];
 
 export default function StorePage() {
