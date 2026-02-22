@@ -40,7 +40,7 @@ function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: stri
 
   useEffect(() => {
     const updateTimer = () => {
-      const hoursToAdd = parseInt(urgency.split("h")[0]);
+      const hoursToAdd = parseInt(urgency.split("h")[0]) || 3;
       const deadline = addHours(new Date(createdAt), hoursToAdd);
       const now = new Date();
       
@@ -116,7 +116,6 @@ function CoordinatorDashboardContent() {
 
   const teamMissionsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    // For MVP, we'll fetch all missions and filter in UI or by team if structure allowed
     return query(collection(db, "missions"));
   }, [db]);
 
@@ -124,7 +123,8 @@ function CoordinatorDashboardContent() {
 
   const operationalMissions = useMemo(() => {
     if (!allMissions) return [];
-    return allMissions.filter(m => m.status === "Em Andamento" || m.status === "Pendente");
+    // Limita para 2 missões recebidas conforme pedido
+    return allMissions.filter(m => m.status === "Em Andamento" || m.status === "Pendente").slice(0, 2);
   }, [allMissions]);
 
   const metrics = [
@@ -148,9 +148,12 @@ function CoordinatorDashboardContent() {
     );
   }, [searchQuery]);
 
+  // Lista expandida para 4 entregas conforme pedido
   const [teamDeliveries, setTeamDeliveries] = useState([
     { id: "DEL-01", leaderName: "Ricardo Silva", missionTitle: "Auditoria Setor A", createdAt: new Date(Date.now() - 3600000).toISOString(), rating: 0, status: "Pendente" },
     { id: "DEL-02", leaderName: "Juliana Mendes", missionTitle: "Otimização Cloud", createdAt: new Date(Date.now() - 7200000).toISOString(), rating: 0, status: "Pendente" },
+    { id: "DEL-03", leaderName: "Marcos Vinícius", missionTitle: "Sincronização de Dados", createdAt: new Date(Date.now() - 10800000).toISOString(), rating: 0, status: "Pendente" },
+    { id: "DEL-04", leaderName: "Ana Paula", missionTitle: "Segurança de Redes", createdAt: new Date(Date.now() - 14400000).toISOString(), rating: 0, status: "Pendente" },
   ]);
 
   const filteredDeliveries = useMemo(() => {
@@ -201,7 +204,7 @@ function CoordinatorDashboardContent() {
         <TabsContent value="bi" className="space-y-4 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[100px] flex flex-col justify-center p-5">
+              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[110px] flex flex-col justify-center p-5">
                 <CardHeader className="flex flex-row items-center justify-between pb-1 space-y-0 p-0 mb-2">
                   <div className="flex flex-col">
                     <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
@@ -338,26 +341,41 @@ function CoordinatorDashboardContent() {
               <ClipboardList className="w-5 h-5 text-blue-400" /> Missões Designadas
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {operationalMissions.map(m => (
-                <Card key={m.id} className="bg-card border-none border-b-2 border-primary overflow-hidden group">
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-0.5">
-                        <h3 className="text-xs font-bold text-white group-hover:text-primary transition-colors">{m.title}</h3>
-                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">ID: {m.id.slice(0, 6)}</p>
+              {operationalMissions.map(m => {
+                // Cores baseadas na urgência
+                const urgencyColor = m.urgency?.includes("1h") 
+                  ? "border-red-500" 
+                  : m.urgency?.includes("3h") 
+                  ? "border-yellow-500" 
+                  : "border-green-500";
+                
+                const badgeColor = m.urgency?.includes("1h") 
+                  ? "bg-red-500/10 text-red-500 border-red-500/20" 
+                  : m.urgency?.includes("3h") 
+                  ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" 
+                  : "bg-green-500/10 text-green-500 border-green-500/20";
+
+                return (
+                  <Card key={m.id} className={`bg-card border-none border-b-2 ${urgencyColor} overflow-hidden group`}>
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="space-y-0.5">
+                          <h3 className="text-xs font-bold text-white group-hover:text-primary transition-colors">{m.title}</h3>
+                          <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">ID: {m.id.slice(0, 6)}</p>
+                        </div>
+                        <Badge variant="outline" className={`${badgeColor} text-[8px] font-black uppercase tracking-widest`}>
+                          {m.urgency}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className="border-primary/20 text-primary text-[8px] font-black uppercase tracking-widest">
-                        {m.status}
-                      </Badge>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground line-clamp-2">{m.description}</p>
-                    <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                      <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
-                      <div className="text-accent font-black text-[10px]">₵ {m.reward}</div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <p className="text-[10px] text-muted-foreground line-clamp-2">{m.description}</p>
+                      <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                        <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
+                        <div className="text-accent font-black text-[10px]">₵ {m.reward}</div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
               {operationalMissions.length === 0 && (
                 <div className="col-span-full py-8 bg-secondary/10 rounded-2xl border border-dashed border-white/5 text-center">
                   <AlertCircle className="w-6 h-6 text-muted-foreground/30 mx-auto mb-2" />
