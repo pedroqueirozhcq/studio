@@ -50,7 +50,9 @@ service cloud.firestore {
     match /missions/{missionId} {
       allow get: if isAdmin() || isCoordinator() || isAssignedLeader(resource.data);
       allow list: if isAdmin() || isCoordinator() || (isSignedIn() && isLeader());
-      allow create: if isAdmin() || isCoordinator();
+      // APENAS ADMIN PODE CRIAR MISSÕES
+      allow create: if isAdmin();
+      // ADMIN E COORDENADOR PODEM ATUALIZAR (COORDENADOR PARA AVALIAÇÃO)
       allow update: if existsInDb() && (isAdmin() || isCoordinator() || (isAssignedLeader(resource.data) && request.resource.data.assignedLeaderId == resource.data.assignedLeaderId));
       allow delete: if existsInDb() && isAdmin();
     }
