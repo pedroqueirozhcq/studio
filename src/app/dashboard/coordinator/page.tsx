@@ -96,6 +96,7 @@ function CoordinatorDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
   const [message, setMessage] = useState("");
+  const [sessionMessages, setSessionMessages] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [deliverySearch, setDeliverySearch] = useState("");
   const [participantSearch, setParticipantSearch] = useState("");
@@ -176,11 +177,17 @@ function CoordinatorDashboardContent() {
     toast({ title: "Missão Avaliada", description: `A nota de ${delivery.leaderName} foi registrada no sistema.` });
   };
 
-  const handleSendMessage = (leaderName: string) => {
-    if (!message) return;
+  const handleSendMessage = (leaderId: string, leaderName: string) => {
+    if (!message.trim()) return;
+    
+    setSessionMessages(prev => ({
+      ...prev,
+      [leaderId]: [...(prev[leaderId] || []), message]
+    }));
+
     toast({
-      title: `Mensagem enviada para ${leaderName}`,
-      description: "As diretrizes foram transmitidas via Chat Tático.",
+      title: "Mensagem enviada",
+      description: `As diretrizes foram transmitidas para ${leaderName}.`,
     });
     setMessage("");
   };
@@ -321,11 +328,17 @@ function CoordinatorDashboardContent() {
                         </DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 py-3">
-                        <div className="bg-secondary/20 p-4 rounded-xl border border-white/5 min-h-[120px] flex flex-col justify-end">
+                        <div className="bg-secondary/20 p-4 rounded-xl border border-white/5 min-h-[120px] max-h-[250px] overflow-y-auto flex flex-col gap-3">
                            <div className="bg-accent/10 p-2.5 rounded-2xl rounded-tr-none self-end max-w-[85%] border border-accent/20">
                             <p className="text-[10px] text-white">Olá {leader.name.split(' ')[0]}, precisamos alinhar os prazos das novas missões.</p>
                             <span className="text-[7px] text-muted-foreground mt-1 block text-right">Agora</span>
                           </div>
+                          {sessionMessages[leader.id]?.map((msg, idx) => (
+                            <div key={idx} className="bg-accent/20 p-2.5 rounded-2xl rounded-tr-none self-end max-w-[85%] border border-accent/30 animate-in fade-in slide-in-from-right-1">
+                              <p className="text-[10px] text-white">{msg}</p>
+                              <span className="text-[7px] text-muted-foreground mt-1 block text-right">Mensagem enviada</span>
+                            </div>
+                          ))}
                         </div>
                         <Textarea 
                           placeholder="Instruções ou orientações..." 
@@ -336,10 +349,10 @@ function CoordinatorDashboardContent() {
                       </div>
                       <DialogFooter>
                         <Button 
-                          onClick={() => handleSendMessage(leader.name)}
+                          onClick={() => handleSendMessage(leader.id, leader.name)}
                           className="w-full bg-accent text-accent-foreground font-black h-10 rounded-lg gap-2 text-[10px] uppercase tracking-widest"
                         >
-                          <Send className="w-3.5 h-3.5" /> ENVIAR DIRETRIZ
+                          <Send className="w-3.5 h-3.5" /> ENVIAR
                         </Button>
                       </DialogFooter>
                     </DialogContent>
