@@ -122,14 +122,14 @@ function LeaderDashboardContent() {
     return doc(db, "userProfiles", user.uid);
   }, [db, user]);
 
-  const { data: profile } = useDoc(userDocRef);
+  const { data: profile, isLoading: profileLoading } = useDoc(userDocRef);
 
   const missionsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(db, "missions"), orderBy("createdAt", "desc"), limit(4));
   }, [db, user]);
 
-  const { data: missions, isLoading } = useCollection(missionsQuery);
+  const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
   const [coins, setCoins] = useState(1250);
 
   const handleOpenSubmit = (mission: any) => {
@@ -204,7 +204,13 @@ function LeaderDashboardContent() {
     operational: "Status"
   }[currentTab as keyof typeof tabTitle] || "Painel";
 
-  if (!isMounted) return <div className="p-6 flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 text-primary animate-spin" /></div>;
+  if (!isMounted || profileLoading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-6 space-y-6 md:space-y-8 animate-in slide-in-from-bottom-2 duration-500">
@@ -235,7 +241,7 @@ function LeaderDashboardContent() {
           </div>
 
           <div className="flex flex-col gap-4 max-w-2xl mx-auto">
-            {isLoading ? (
+            {missionsLoading ? (
               <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
             ) : missions?.map((mission) => (
               <Card key={mission.id} className="bg-card border-none hover:border-primary/20 transition-all overflow-hidden border-l-4 border-primary shadow-lg">
@@ -464,7 +470,7 @@ function LeaderDashboardContent() {
 
 export default function LeaderDashboard() {
   return (
-    <Suspense fallback={<div className="p-6 text-white animate-pulse">Sincronizando Sistema...</div>}>
+    <Suspense fallback={<div className="p-6 text-white flex items-center gap-2 font-black uppercase tracking-widest"><Loader2 className="w-5 h-5 animate-spin text-primary" /> Sincronizando...</div>}>
       <LeaderDashboardContent />
     </Suspense>
   );

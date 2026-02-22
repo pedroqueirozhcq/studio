@@ -131,7 +131,7 @@ function CoordinatorDashboardContent() {
     return doc(db, "userProfiles", user.uid);
   }, [db, user]);
 
-  const { data: profile } = useDoc(userDocRef);
+  const { data: profile, isLoading: profileLoading } = useDoc(userDocRef);
 
   const teamLeadersQuery = useMemoFirebase(() => {
     if (!db || !profile?.team) return null;
@@ -142,7 +142,7 @@ function CoordinatorDashboardContent() {
     );
   }, [db, profile?.team]);
 
-  const { data: leaders } = useCollection(teamLeadersQuery);
+  const { data: leaders, isLoading: leadersLoading } = useCollection(teamLeadersQuery);
 
   const metrics = [
     { name: "Líderes", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
@@ -212,7 +212,7 @@ function CoordinatorDashboardContent() {
       .sort((a, b) => b.missions - a.missions);
   }, [rankingCategory, rankingTeam]);
 
-  if (!isMounted) {
+  if (!isMounted || profileLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
@@ -251,7 +251,7 @@ function CoordinatorDashboardContent() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="text-2xl font-black text-white">{metric.value}</div>
+                  <div className="text-2xl font-black text-white">{leadersLoading ? "..." : metric.value}</div>
                 </CardContent>
               </Card>
             ))}
@@ -297,69 +297,73 @@ function CoordinatorDashboardContent() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            {filteredLeaders.map((leader) => (
-              <Card key={leader.id} className="bg-card border-none p-5 hover:border-accent/20 transition-all border border-transparent shadow-md">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="flex items-center gap-4 flex-1">
-                    <Avatar className="h-11 w-11 rounded-lg ring-1 ring-accent/20">
-                      <AvatarFallback className="bg-accent/10 text-accent font-bold text-xs">{leader.fullName[0]}</AvatarFallback>
-                    </Avatar>
-                    <div className="space-y-1">
-                      <h4 className="text-white font-bold text-sm">{leader.fullName}</h4>
-                      <p className="text-[10px] text-muted-foreground uppercase font-black">{leader.email}</p>
-                      <Badge className="bg-green-500/10 text-green-500 border-none text-[9px] px-2 h-4 font-black uppercase tracking-widest mt-1">
-                        ATIVO
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 font-black h-10 px-6 rounded-lg uppercase tracking-widest text-[11px]">
-                        <MessageSquare className="w-4 h-4" /> Chat
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-card border-white/10 text-white sm:max-w-[450px]">
-                      <DialogHeader>
-                        <DialogTitle className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent font-bold text-sm">{leader.fullName[0]}</div>
-                          <div className="text-left">
-                            <div className="text-lg font-headline">Chat: {leader.fullName}</div>
-                            <div className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Canal de Orientação</div>
-                          </div>
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="space-y-4 py-4">
-                        <div className="bg-secondary/20 p-5 rounded-xl border border-white/5 min-h-[150px] max-h-[300px] overflow-y-auto flex flex-col gap-4">
-                          {sessionMessages[leader.id]?.map((msg, idx) => (
-                            <div key={idx} className="bg-accent/20 p-3.5 rounded-2xl rounded-tr-none self-end max-w-[85%] border border-accent/30 animate-in fade-in slide-in-from-right-1">
-                              <p className="text-sm text-white">{msg}</p>
-                              <span className="text-[10px] text-muted-foreground mt-2 block text-right">Mensagem enviada</span>
-                            </div>
-                          ))}
-                        </div>
-                        <Textarea 
-                          placeholder="Instruções ou orientações..." 
-                          className="bg-secondary border-white/5 min-h-[80px] text-sm focus:ring-accent"
-                          value={message}
-                          onChange={(e) => setMessage(e.target.value)}
-                        />
+          {leadersLoading ? (
+            <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {filteredLeaders.map((leader) => (
+                <Card key={leader.id} className="bg-card border-none p-5 hover:border-accent/20 transition-all border border-transparent shadow-md">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div className="flex items-center gap-4 flex-1">
+                      <Avatar className="h-11 w-11 rounded-lg ring-1 ring-accent/20">
+                        <AvatarFallback className="bg-accent/10 text-accent font-bold text-xs">{leader.fullName[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="space-y-1">
+                        <h4 className="text-white font-bold text-sm">{leader.fullName}</h4>
+                        <p className="text-[10px] text-muted-foreground uppercase font-black">{leader.email}</p>
+                        <Badge className="bg-green-500/10 text-green-500 border-none text-[9px] px-2 h-4 font-black uppercase tracking-widest mt-1">
+                          ATIVO
+                        </Badge>
                       </div>
-                      <DialogFooter>
-                        <Button 
-                          onClick={() => handleSendMessage(leader.id, leader.fullName)}
-                          className="w-full bg-accent text-accent-foreground font-black h-12 rounded-lg gap-2 text-xs uppercase tracking-widest"
-                        >
-                          <Send className="w-4 h-4" /> ENVIAR
+                    </div>
+
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 font-black h-10 px-6 rounded-lg uppercase tracking-widest text-[11px]">
+                          <MessageSquare className="w-4 h-4" /> Chat
                         </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </Card>
-            ))}
-          </div>
+                      </DialogTrigger>
+                      <DialogContent className="bg-card border-white/10 text-white sm:max-w-[450px]">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent font-bold text-sm">{leader.fullName[0]}</div>
+                            <div className="text-left">
+                              <div className="text-lg font-headline">Chat: {leader.fullName}</div>
+                              <div className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Canal de Orientação</div>
+                            </div>
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                          <div className="bg-secondary/20 p-5 rounded-xl border border-white/5 min-h-[150px] max-h-[300px] overflow-y-auto flex flex-col gap-4">
+                            {sessionMessages[leader.id]?.map((msg, idx) => (
+                              <div key={idx} className="bg-accent/20 p-3.5 rounded-2xl rounded-tr-none self-end max-w-[85%] border border-accent/30 animate-in fade-in slide-in-from-right-1">
+                                <p className="text-sm text-white">{msg}</p>
+                                <span className="text-[10px] text-muted-foreground mt-2 block text-right">Mensagem enviada</span>
+                              </div>
+                            ))}
+                          </div>
+                          <Textarea 
+                            placeholder="Instruções ou orientações..." 
+                            className="bg-secondary border-white/5 min-h-[80px] text-sm focus:ring-accent"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                          />
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            onClick={() => handleSendMessage(leader.id, leader.fullName)}
+                            className="w-full bg-accent text-accent-foreground font-black h-12 rounded-lg gap-2 text-xs uppercase tracking-widest"
+                          >
+                            <Send className="w-4 h-4" /> ENVIAR
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
@@ -508,7 +512,7 @@ function CoordinatorDashboardContent() {
 
 export default function CoordinatorDashboard() {
   return (
-    <Suspense fallback={<div className="p-6 text-white animate-pulse">Sincronizando...</div>}>
+    <Suspense fallback={<div className="p-6 text-white flex items-center gap-2 font-black uppercase tracking-widest"><Loader2 className="w-5 h-5 animate-spin text-primary" /> Sincronizando...</div>}>
       <CoordinatorDashboardContent />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,6 +17,7 @@ export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -51,6 +53,7 @@ export default function ProfilePage() {
 
   const handleToggleEdit = () => {
     if (isEditing && userDocRef) {
+      setIsSaving(true);
       // Apenas Nome e Telefone podem ser alterados pelo próprio usuário
       setDocumentNonBlocking(userDocRef, {
         fullName: formData.fullName,
@@ -58,12 +61,17 @@ export default function ProfilePage() {
         updatedAt: new Date().toISOString()
       }, { merge: true });
       
-      toast({
-        title: "Perfil Atualizado!",
-        description: "Suas informações foram salvas na nuvem.",
-      });
+      setTimeout(() => {
+        toast({
+          title: "Perfil Atualizado!",
+          description: "Suas informações foram salvas na nuvem.",
+        });
+        setIsSaving(false);
+        setIsEditing(false);
+      }, 800);
+    } else {
+      setIsEditing(true);
     }
-    setIsEditing(!isEditing);
   };
 
   const handleCancel = () => {
@@ -135,6 +143,7 @@ export default function ProfilePage() {
             {isEditing && (
               <Button 
                 variant="ghost" 
+                disabled={isSaving}
                 onClick={handleCancel}
                 className="text-muted-foreground hover:text-white gap-2 h-10 px-4 font-black uppercase text-[10px] tracking-widest"
               >
@@ -144,10 +153,11 @@ export default function ProfilePage() {
             )}
             <Button 
               variant={isEditing ? "default" : "outline"}
+              disabled={isSaving}
               onClick={handleToggleEdit}
               className={`border-primary/30 text-primary hover:bg-primary/10 gap-2 h-10 px-6 font-black uppercase text-[10px] tracking-widest ${isEditing ? 'bg-primary text-white hover:bg-primary/90' : ''}`}
             >
-              {isEditing ? (
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : isEditing ? (
                 <>
                   <Save className="w-4 h-4" />
                   Salvar
@@ -170,7 +180,7 @@ export default function ProfilePage() {
               <Input 
                 value={formData.fullName} 
                 onChange={(e) => handleChange('fullName', e.target.value)}
-                readOnly={!isEditing} 
+                readOnly={!isEditing || isSaving} 
                 className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
               />
             </div>
@@ -191,7 +201,7 @@ export default function ProfilePage() {
               <Input 
                 value={formData.phone} 
                 onChange={(e) => handleChange('phone', e.target.value)}
-                readOnly={!isEditing} 
+                readOnly={!isEditing || isSaving} 
                 className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
               />
             </div>
