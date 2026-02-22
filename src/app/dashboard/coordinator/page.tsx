@@ -114,22 +114,9 @@ function CoordinatorDashboardContent() {
 
   const { data: leaders } = useCollection(teamLeadersQuery);
 
-  const teamMissionsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, "missions"));
-  }, [db]);
-
-  const { data: allMissions } = useCollection(teamMissionsQuery);
-
-  const operationalMissions = useMemo(() => {
-    if (!allMissions) return [];
-    // Limita para 2 missões recebidas conforme pedido
-    return allMissions.filter(m => m.status === "Em Andamento" || m.status === "Pendente").slice(0, 2);
-  }, [allMissions]);
-
   const metrics = [
     { name: "Líderes", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
-    { name: "Missões em Curso", value: operationalMissions.length.toString(), icon: Activity, iconColor: "text-orange-400" },
+    { name: "Missões em Curso", value: "2", icon: Activity, iconColor: "text-orange-400" },
     { name: "Meta Semanal", value: "64%", icon: Target, iconColor: "text-emerald-400", description: "Missões realizadas" },
     { name: "Média Resposta", value: "23m", icon: Clock, iconColor: "text-accent" },
   ];
@@ -148,13 +135,17 @@ function CoordinatorDashboardContent() {
     );
   }, [searchQuery]);
 
-  // Lista expandida para 4 entregas conforme pedido
   const [teamDeliveries, setTeamDeliveries] = useState([
     { id: "DEL-01", leaderName: "Ricardo Silva", missionTitle: "Auditoria Setor A", createdAt: new Date(Date.now() - 3600000).toISOString(), rating: 0, status: "Pendente" },
     { id: "DEL-02", leaderName: "Juliana Mendes", missionTitle: "Otimização Cloud", createdAt: new Date(Date.now() - 7200000).toISOString(), rating: 0, status: "Pendente" },
     { id: "DEL-03", leaderName: "Marcos Vinícius", missionTitle: "Sincronização de Dados", createdAt: new Date(Date.now() - 10800000).toISOString(), rating: 0, status: "Pendente" },
     { id: "DEL-04", leaderName: "Ana Paula", missionTitle: "Segurança de Redes", createdAt: new Date(Date.now() - 14400000).toISOString(), rating: 0, status: "Pendente" },
   ]);
+
+  const operationalMissions = [
+    { id: "OP-01", title: "Designar Tarefas do Ciclo de Equipe", description: "Organizar e distribuir as missões operacionais para os líderes da unidade.", urgency: "3h - Importante", reward: 800, createdAt: new Date().toISOString() },
+    { id: "OP-02", title: "Criar Projeto de Aplicativo Interno", description: "Desenvolver o escopo técnico do novo sistema de gerenciamento de ativos.", urgency: "1h - Urgente", reward: 1500, createdAt: new Date().toISOString() }
+  ];
 
   const filteredDeliveries = useMemo(() => {
     return teamDeliveries.filter(d => 
@@ -204,7 +195,7 @@ function CoordinatorDashboardContent() {
         <TabsContent value="bi" className="space-y-4 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[110px] flex flex-col justify-center p-5">
+              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[90px] flex flex-col justify-center p-5">
                 <CardHeader className="flex flex-row items-center justify-between pb-1 space-y-0 p-0 mb-2">
                   <div className="flex flex-col">
                     <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
@@ -215,7 +206,7 @@ function CoordinatorDashboardContent() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="text-2xl font-black text-white">{metric.value}</div>
+                  <div className="text-xl font-black text-white">{metric.value}</div>
                 </CardContent>
               </Card>
             ))}
@@ -248,12 +239,12 @@ function CoordinatorDashboardContent() {
         <TabsContent value="team" className="space-y-4 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <h2 className="text-lg font-headline text-white flex items-center gap-2">
-              <Users className="w-5 h-5 text-blue-400" /> Minha Equipe
+              <Users className="w-5 h-5 text-blue-400" /> Líderes
             </h2>
             <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input 
-                placeholder="Nome ou e-mail..." 
+                placeholder="Filtrar por nome ou e-mail..." 
                 className="bg-card border-white/5 pl-9 h-8 text-xs focus:ring-accent"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -280,10 +271,10 @@ function CoordinatorDashboardContent() {
 
                   <div className="flex-1 space-y-1 px-4 md:border-l border-white/5">
                     <div className="flex justify-between text-[8px] font-black text-muted-foreground uppercase tracking-widest">
-                      <span>Performance Geral</span>
-                      <span className="text-accent">{leader.progress}%</span>
+                      <span>Missões Concluídas</span>
+                      <span className="text-accent">{Math.round((leader.missionsDone / leader.totalMissions) * 100)}%</span>
                     </div>
-                    <Progress value={leader.progress} className="h-1" indicatorClassName="bg-accent" />
+                    <Progress value={(leader.missionsDone / leader.totalMissions) * 100} className="h-1" indicatorClassName="bg-accent" />
                     <div className="text-[8px] text-muted-foreground mt-1">
                       Finalizadas: <span className="text-white font-bold">{leader.missionsDone}/{leader.totalMissions}</span>
                     </div>
@@ -342,7 +333,6 @@ function CoordinatorDashboardContent() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {operationalMissions.map(m => {
-                // Cores baseadas na urgência
                 const urgencyColor = m.urgency?.includes("1h") 
                   ? "border-red-500" 
                   : m.urgency?.includes("3h") 
@@ -360,8 +350,7 @@ function CoordinatorDashboardContent() {
                     <CardContent className="p-4 space-y-3">
                       <div className="flex justify-between items-start">
                         <div className="space-y-0.5">
-                          <h3 className="text-xs font-bold text-white group-hover:text-primary transition-colors">{m.title}</h3>
-                          <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">ID: {m.id.slice(0, 6)}</p>
+                          <h3 className="text-[12px] font-bold text-white group-hover:text-primary transition-colors">{m.title}</h3>
                         </div>
                         <Badge variant="outline" className={`${badgeColor} text-[8px] font-black uppercase tracking-widest`}>
                           {m.urgency}
@@ -376,12 +365,6 @@ function CoordinatorDashboardContent() {
                   </Card>
                 );
               })}
-              {operationalMissions.length === 0 && (
-                <div className="col-span-full py-8 bg-secondary/10 rounded-2xl border border-dashed border-white/5 text-center">
-                  <AlertCircle className="w-6 h-6 text-muted-foreground/30 mx-auto mb-2" />
-                  <p className="text-[10px] text-muted-foreground uppercase font-black">Nenhuma missão em execução</p>
-                </div>
-              )}
             </div>
           </div>
 
@@ -394,7 +377,7 @@ function CoordinatorDashboardContent() {
                 <div className="relative flex-1 md:w-40">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                   <Input 
-                    placeholder="Missão..." 
+                    placeholder="Filtrar Missão..." 
                     className="bg-card border-white/5 pl-8 h-8 text-[10px] focus:ring-accent"
                     value={deliverySearch}
                     onChange={(e) => setDeliverySearch(e.target.value)}
@@ -403,7 +386,7 @@ function CoordinatorDashboardContent() {
                 <div className="relative flex-1 md:w-40">
                   <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                   <Input 
-                    placeholder="Líder..." 
+                    placeholder="Filtrar Líder..." 
                     className="bg-card border-white/5 pl-8 h-8 text-[10px] focus:ring-accent"
                     value={participantSearch}
                     onChange={(e) => setParticipantSearch(e.target.value)}
@@ -421,7 +404,7 @@ function CoordinatorDashboardContent() {
                         <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px]">{delivery.leaderName[0]}</div>
                         <div>
                           <h3 className="text-[11px] font-bold text-white">{delivery.missionTitle}</h3>
-                          <p className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">{delivery.leaderName}</p>
+                          <p className="text-[8px] text-white font-black uppercase tracking-widest">{delivery.leaderName}</p>
                         </div>
                       </div>
                       <p className="text-[9px] text-muted-foreground italic line-clamp-1">"Evidências sincronizadas no repositório. Aguardando validação tática."</p>
@@ -452,12 +435,6 @@ function CoordinatorDashboardContent() {
                   </CardContent>
                 </Card>
               ))}
-              {filteredDeliveries.length === 0 && (
-                <div className="text-center py-10 bg-secondary/5 rounded-2xl border border-dashed border-white/5">
-                  <Inbox className="w-8 h-8 text-muted-foreground/20 mx-auto mb-2" />
-                  <p className="text-[9px] text-muted-foreground uppercase font-black">Sem entregas para avaliar</p>
-                </div>
-              )}
             </div>
           </div>
         </TabsContent>
