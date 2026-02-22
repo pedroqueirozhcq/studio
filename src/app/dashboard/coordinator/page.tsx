@@ -187,18 +187,18 @@ function CoordinatorDashboardContent() {
 
   const rankingData = useMemo(() => {
     const baseData = [
-      { id: "r1", name: "Ricardo Silva", role: "Leader", team: "Equipe da Comunicação", score: 5400 },
-      { id: "r2", name: "Juliana Mendes", role: "Leader", team: "Equipe do Externo", score: 4800 },
-      { id: "r3", name: "Marcos Vinícius", role: "Leader", team: "Equipe da Comunicação", score: 3200 },
-      { id: "r4", name: "Ana Paula", role: "Leader", team: "Equipe do Externo", score: 6100 },
-      { id: "c1", name: "Pedro Queiroz", role: "Coordinator", team: "Equipe da Comunicação", score: 8500 },
-      { id: "c2", name: "Carla Souza", role: "Coordinator", team: "Equipe do Externo", score: 7900 },
+      { id: "r1", name: "Ricardo Silva", role: "Leader", team: "Equipe da Comunicação", missions: 45 },
+      { id: "r2", name: "Juliana Mendes", role: "Leader", team: "Equipe do Externo", missions: 38 },
+      { id: "r3", name: "Marcos Vinícius", role: "Leader", team: "Equipe da Comunicação", missions: 22 },
+      { id: "r4", name: "Ana Paula", role: "Leader", team: "Equipe do Externo", missions: 51 },
+      { id: "c1", name: "Pedro Queiroz", role: "Coordinator", team: "Equipe da Comunicação", missions: 85 },
+      { id: "c2", name: "Carla Souza", role: "Coordinator", team: "Equipe do Externo", missions: 79 },
     ];
 
     return baseData
       .filter(item => item.role === rankingCategory)
       .filter(item => rankingTeam === "Todos" || item.team === rankingTeam)
-      .sort((a, b) => b.score - a.score);
+      .sort((a, b) => b.missions - a.missions);
   }, [rankingCategory, rankingTeam]);
 
   return (
@@ -469,7 +469,7 @@ function CoordinatorDashboardContent() {
               <h2 className="text-xl font-headline text-white flex items-center gap-2">
                 <Trophy className="w-6 h-6 text-yellow-500" /> Classificação Operacional
               </h2>
-              <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Ranking de Performance por Categoria</p>
+              <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Ranking de Performance por Missões Concluídas</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button 
@@ -514,7 +514,7 @@ function CoordinatorDashboardContent() {
                   <TableHead className="w-16 text-center">Pos</TableHead>
                   <TableHead>Operador</TableHead>
                   <TableHead>Equipe</TableHead>
-                  <TableHead className="text-right px-8">Pontuação (₵)</TableHead>
+                  <TableHead className="text-right px-8">Missões Realizadas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -552,7 +552,7 @@ function CoordinatorDashboardContent() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right px-8">
-                      <span className="text-accent font-black text-lg">₵ {item.score.toLocaleString()}</span>
+                      <span className="text-accent font-black text-lg">{item.missions} Missões</span>
                     </TableCell>
                   </TableRow>
                 ))}
