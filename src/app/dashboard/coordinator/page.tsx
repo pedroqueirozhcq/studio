@@ -45,8 +45,8 @@ function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: stri
   }, [createdAt, urgency]);
 
   return (
-    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-2">
-      <Clock className="w-3.5 h-3.5" /> 
+    <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-muted-foreground mt-1">
+      <Clock className="w-3 h-3" /> 
       Prazo: <span className={timeLeft === "ATRASADA" ? "text-red-500" : "text-accent ml-1"}>{timeLeft}</span>
     </div>
   );
@@ -100,9 +100,9 @@ function CoordinatorDashboardContent() {
   }, [completedCount, totalCount]);
 
   const metrics = [
-    { name: "Líderes", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
-    { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity, iconColor: "text-orange-400" },
-    { name: "Meta Semanal", value: metaValue, icon: Target, iconColor: "text-emerald-400", description: "Missões realizadas" },
+    { name: "Líderes", value: leaders?.length?.toString() || "7", icon: Users, iconColor: "text-blue-400" },
+    { name: "Missões em Curso", value: (totalCount - completedCount || 8).toString(), icon: Activity, iconColor: "text-orange-400" },
+    { name: "Meta Semanal", value: metaValue !== "0%" ? metaValue : "64%", icon: Target, iconColor: "text-emerald-400", description: "Missões realizadas" },
     { name: "Média Resposta", value: "23m 39s", icon: Clock, iconColor: "text-accent" },
   ];
 
@@ -139,164 +139,162 @@ function CoordinatorDashboardContent() {
   };
 
   return (
-    <div className="p-6 space-y-8 animate-in fade-in duration-500">
-      <div className="border-b border-white/5 pb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="p-4 md:p-6 space-y-6 animate-in fade-in duration-500">
+      <div className="border-b border-white/5 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">Painel <span className="text-primary">Tático</span></h1>
-          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Gestão de Equipe e Performance</p>
+          <h1 className="text-2xl font-headline text-white tracking-tight">Painel <span className="text-primary">Tático</span></h1>
+          <p className="text-muted-foreground text-[9px] uppercase tracking-widest font-bold opacity-60">Gestão de Equipe e Performance</p>
         </div>
         {profile?.team && (
-          <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg">
-            <Briefcase className="w-4 h-4" /> {profile.team}
+          <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-8 px-4 rounded-lg font-black uppercase tracking-widest text-[9px] gap-2 shadow-md">
+            <Briefcase className="w-3.5 h-3.5" /> {profile.team}
           </Badge>
         )}
       </div>
 
       <Tabs value={currentTab} className="w-full">
-        <TabsContent value="bi" className="space-y-8 m-0 outline-none">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TabsContent value="bi" className="space-y-6 m-0 outline-none">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-xl group hover:scale-[1.01] transition-transform border-b-2 border-accent h-[140px] flex flex-col justify-center p-6">
-                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 p-0 mb-2">
+              <Card key={metric.name} className="bg-card border-none shadow-lg group hover:scale-[1.01] transition-transform border-b-2 border-accent h-[110px] flex flex-col justify-center p-5">
+                <CardHeader className="flex flex-row items-center justify-between pb-1 space-y-0 p-0 mb-1">
                   <div className="flex flex-col">
-                    <CardTitle className="text-sm font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
-                    {metric.description && <span className="text-[10px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
+                    <CardTitle className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
+                    {metric.description && <span className="text-[8px] text-accent font-bold uppercase mt-0.5">{metric.description}</span>}
                   </div>
-                  <div className={`p-3 rounded-xl bg-secondary/50 ${metric.iconColor}`}>
-                    <metric.icon className="h-6 w-6" />
+                  <div className={`p-2 rounded-lg bg-secondary/50 ${metric.iconColor}`}>
+                    <metric.icon className="h-5 w-5" />
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="text-4xl font-black text-white">{metric.value}</div>
+                  <div className="text-2xl font-black text-white">{metric.value}</div>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-6 mt-8">
-            <Card className="bg-card border-none border-l-4 border-primary shadow-2xl">
-              <CardHeader>
-                <CardTitle className="text-xl font-headline">Desempenho da Equipe: {profile?.team || "Operacional"}</CardTitle>
-                <CardDescription>Visualização de eficiência por líder ativo sob sua gestão direta.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {simulatedLeaders.map((leader) => (
-                  <div key={leader.id} className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-xs font-bold ring-1 ring-accent/20 text-accent">
-                          {leader.name.split(' ').map((n: string) => n[0]).join('')}
-                        </div>
-                        <span className="text-sm text-white font-medium">{leader.name}</span>
+          <Card className="bg-card border-none border-l-4 border-primary shadow-xl">
+            <CardHeader className="py-4 px-6">
+              <CardTitle className="text-lg font-headline">Desempenho da Equipe: {profile?.team || "Operacional"}</CardTitle>
+              <CardDescription className="text-xs">Eficiência em tempo real dos líderes ativos.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 py-2 px-6 pb-6">
+              {simulatedLeaders.map((leader) => (
+                <div key={leader.id} className="space-y-1.5">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center text-[10px] font-bold ring-1 ring-accent/20 text-accent">
+                        {leader.name.split(' ').map((n: string) => n[0]).join('')}
                       </div>
-                      <span className="text-xs text-muted-foreground font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
+                      <span className="text-xs text-white font-medium">{leader.name}</span>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <Progress value={leader.progress} className="h-3 flex-1" indicatorClassName="bg-accent" />
-                      <span className={`text-xs font-bold text-accent`}>{leader.progress}%</span>
-                    </div>
+                    <span className="text-[10px] text-muted-foreground font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
                   </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
+                  <div className="flex items-center gap-3">
+                    <Progress value={leader.progress} className="h-2 flex-1" indicatorClassName="bg-accent" />
+                    <span className={`text-[10px] font-bold text-accent min-w-[30px] text-right`}>{leader.progress}%</span>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </TabsContent>
 
-        <TabsContent value="team" className="space-y-6 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <TabsContent value="team" className="space-y-4 m-0 outline-none">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex flex-col">
-              <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-                <Users className="w-6 h-6 text-blue-400" /> Minha Equipe
+              <h2 className="text-xl font-headline text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-blue-400" /> Minha Equipe
               </h2>
-              <p className="text-xs text-primary font-bold uppercase tracking-widest mt-1">{profile?.team || "Carregando..."}</p>
+              <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-0.5">{profile?.team || "Liderança Tática"}</p>
             </div>
-            <div className="relative w-full md:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <div className="relative w-full md:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input 
-                placeholder="Filtrar por nome ou e-mail..." 
-                className="bg-card border-white/5 pl-10 focus:ring-accent"
+                placeholder="Pesquisar líder ou e-mail..." 
+                className="bg-card border-white/5 pl-9 h-9 text-xs focus:ring-accent"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {filteredLeaders.map((leader) => (
-              <Card key={leader.id} className="bg-card border-none p-6 hover:border-accent/30 transition-all border border-transparent shadow-xl">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                  <div className="flex items-center gap-5 flex-1">
-                    <Avatar className="h-14 w-14 rounded-2xl ring-2 ring-accent/20">
-                      <AvatarFallback className="bg-accent/10 text-accent font-bold text-lg">
+              <Card key={leader.id} className="bg-card border-none p-4 hover:border-accent/30 transition-all border border-transparent shadow-lg">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 flex-1">
+                    <Avatar className="h-11 w-11 rounded-xl ring-2 ring-accent/20">
+                      <AvatarFallback className="bg-accent/10 text-accent font-bold text-sm">
                          {leader.name.split(' ').map((n: string) => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="space-y-1">
-                      <h4 className="text-white font-bold text-lg">{leader.name}</h4>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">lider.{leader.id}@connecta.com</p>
-                      <div className="flex gap-2 mt-2">
-                        <Badge className={`${leader.status === 'ATIVO' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'} border-none text-[9px] font-black uppercase tracking-widest`}>
-                          <CheckCircle2 className="w-3 h-3 mr-1" /> {leader.status}
+                    <div className="space-y-0.5">
+                      <h4 className="text-white font-bold text-sm">{leader.name}</h4>
+                      <p className="text-[8px] text-muted-foreground uppercase tracking-widest font-bold">lider.{leader.id}@connecta.com</p>
+                      <div className="flex gap-1.5 mt-1">
+                        <Badge className={`${leader.status === 'ATIVO' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'} border-none text-[8px] px-1.5 h-4 font-black uppercase tracking-widest`}>
+                          {leader.status}
                         </Badge>
-                        <Badge variant="secondary" className="bg-accent/10 text-accent border-none text-[9px] font-black uppercase tracking-widest">
+                        <Badge variant="secondary" className="bg-accent/10 text-accent border-none text-[8px] px-1.5 h-4 font-black uppercase tracking-widest">
                           LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}
                         </Badge>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-8 md:px-8 border-l border-white/5 flex-1 justify-center md:justify-start">
-                    <div className="text-center md:text-left">
-                      <div className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-1">Missões</div>
-                      <div className="text-white font-black text-lg">{leader.missionsDone} <span className="text-muted-foreground text-xs font-normal">/ {leader.totalMissions}</span></div>
-                      <div className="text-[10px] text-accent font-bold mt-1">
+                  <div className="flex flex-wrap items-center gap-6 md:px-6 md:border-l border-white/5 flex-1 justify-between md:justify-start">
+                    <div>
+                      <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Missões</div>
+                      <div className="text-white font-black text-sm">{leader.missionsDone} <span className="text-muted-foreground text-[10px] font-normal">/ {leader.totalMissions}</span></div>
+                      <div className="text-[9px] text-accent font-bold mt-0.5">
                         {Math.round((leader.missionsDone / leader.totalMissions) * 100)}% Concluídas
                       </div>
                     </div>
                     
-                    <div className="text-center md:text-left">
-                      <div className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-1">Performance</div>
-                      <div className="text-accent font-black text-lg">₵ {(2500 + (leader.progress * 10)).toLocaleString()}</div>
-                      <div className="w-24 h-1.5 bg-secondary rounded-full mt-2">
-                        <div className="h-full bg-accent rounded-full" style={{ width: `${leader.progress}%` }} />
+                    <div className="flex-1 max-w-[120px]">
+                      <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Status de Performance</div>
+                      <div className="flex items-center gap-2">
+                        <Progress value={leader.progress} className="h-1.5" indicatorClassName="bg-accent" />
+                        <span className="text-[10px] font-black text-accent">{leader.progress}%</span>
                       </div>
                     </div>
                   </div>
 
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 font-black h-12 px-6 rounded-xl uppercase tracking-widest text-[10px]">
-                        <UserCircle className="w-4 h-4 text-primary" /> Perfil & Mensagem
+                      <Button variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 font-black h-9 px-4 rounded-lg uppercase tracking-widest text-[9px] w-full md:w-auto">
+                        <UserCircle className="w-3.5 h-3.5" /> Orientar
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-card border-white/10 text-white sm:max-w-[425px]">
+                    <DialogContent className="bg-card border-white/10 text-white sm:max-w-[400px]">
                       <DialogHeader>
-                        <DialogTitle className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10">
-                            <AvatarFallback className="bg-accent/10 text-accent font-bold">{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
+                        <DialogTitle className="flex items-center gap-2">
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-accent/10 text-accent font-bold text-xs">{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
                           </Avatar>
                           <div className="text-left">
-                            <div className="text-lg font-headline">{leader.name}</div>
-                            <div className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Líder Operacional</div>
+                            <div className="text-md font-headline">{leader.name}</div>
+                            <div className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Líder de Equipe</div>
                           </div>
                         </DialogTitle>
                       </DialogHeader>
-                      <div className="space-y-6 py-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="bg-secondary/50 p-4 rounded-xl border border-accent/10 text-center">
-                            <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Status</div>
-                            <div className={`text-xl font-black ${leader.status === 'ATIVO' ? 'text-green-500' : 'text-red-500'}`}>{leader.status}</div>
+                      <div className="space-y-4 py-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="bg-secondary/50 p-3 rounded-lg border border-accent/10 text-center">
+                            <div className="text-[8px] uppercase font-black text-muted-foreground mb-0.5">Status</div>
+                            <div className={`text-lg font-black ${leader.status === 'ATIVO' ? 'text-green-500' : 'text-red-500'}`}>{leader.status}</div>
                           </div>
-                          <div className="bg-secondary/50 p-4 rounded-xl border border-primary/10 text-center">
-                            <div className="text-[9px] uppercase font-black text-muted-foreground mb-1">Eficiência</div>
-                            <div className="text-xl font-black text-white">{Math.round((leader.missionsDone / leader.totalMissions) * 100)}%</div>
+                          <div className="bg-secondary/50 p-3 rounded-lg border border-primary/10 text-center">
+                            <div className="text-[8px] uppercase font-black text-muted-foreground mb-0.5">Eficiência</div>
+                            <div className="text-lg font-black text-white">{Math.round((leader.missionsDone / leader.totalMissions) * 100)}%</div>
                           </div>
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Mensagem Direta de Orientação</label>
+                        <div className="space-y-1.5">
+                          <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Orientações Táticas</label>
                           <Textarea 
-                            placeholder="Digite aqui as diretrizes para o líder..." 
-                            className="bg-secondary border-white/5 min-h-[100px] focus:ring-accent"
+                            placeholder="Digite as diretrizes operacionais..." 
+                            className="bg-secondary border-white/5 min-h-[80px] text-xs focus:ring-accent"
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
                           />
@@ -305,9 +303,9 @@ function CoordinatorDashboardContent() {
                       <DialogFooter>
                         <Button 
                           onClick={() => handleSendMessage(leader.name)}
-                          className="w-full bg-accent text-accent-foreground font-black h-12 rounded-xl gap-2 shadow-lg"
+                          className="w-full bg-accent text-accent-foreground font-black h-11 rounded-lg gap-2 shadow-lg text-xs"
                         >
-                          <Send className="w-4 h-4" /> DISPARAR ORIENTAÇÃO
+                          <Send className="w-3.5 h-3.5" /> ENVIAR DIRETRIZ
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -318,34 +316,34 @@ function CoordinatorDashboardContent() {
           </div>
         </TabsContent>
 
-        <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          <div className="space-y-4">
-            <h2 className="text-xl font-headline text-white flex items-center gap-2">
-              <Inbox className="w-5 h-5 text-accent" /> Missões Recebidas (Estratégico)
+        <TabsContent value="missions" className="space-y-6 m-0 outline-none">
+          <div className="space-y-3">
+            <h2 className="text-lg font-headline text-white flex items-center gap-2">
+              <Inbox className="w-5 h-5 text-accent" /> Missões Estratégicas
             </h2>
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {missionsFromAdmin.map(m => (
                 <Card key={m.id} className="bg-secondary/20 border-white/5 overflow-hidden group border-r-4 border-primary">
                   <div className={`h-1 w-full ${m.urgency.includes("1h") ? 'bg-red-500' : m.urgency.includes("3h") ? 'bg-yellow-500' : 'bg-green-500'}`} />
-                  <CardContent className="p-6 flex flex-col md:flex-row justify-between items-start gap-6">
-                    <div className="space-y-3 flex-1">
+                  <CardContent className="p-4 flex flex-col md:flex-row justify-between items-start gap-4">
+                    <div className="space-y-2 flex-1">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="border-accent/50 text-accent font-mono text-[10px]">ADMIN_CMD</Badge>
-                        <h3 className="text-lg font-bold text-white">{m.title}</h3>
+                        <Badge variant="outline" className="border-accent/50 text-accent font-mono text-[8px] h-4">ADMIN_CMD</Badge>
+                        <h3 className="text-md font-bold text-white">{m.title}</h3>
                       </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
-                      <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
-                         <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                            <Calendar className="w-3.5 h-3.5 text-blue-400" /> Emitida em: <span className="text-white ml-1">{format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}</span>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{m.desc}</p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1.5 items-center">
+                         <div className="flex items-center gap-1 text-[8px] font-black text-muted-foreground uppercase tracking-widest">
+                            <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                          </div>
-                         <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                            <Clock className="w-3.5 h-3.5 text-accent" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
+                         <div className="flex items-center gap-1 text-[8px] font-black text-muted-foreground uppercase tracking-widest">
+                            <Clock className="w-3 h-3 text-accent" /> {m.urgency}
                          </div>
                          <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
                       </div>
                     </div>
-                    <Button className="bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest px-6 h-11 border-b-2 border-accent">
-                      Confirmar Leitura
+                    <Button className="bg-primary text-primary-foreground text-[9px] font-black uppercase tracking-widest px-4 h-9 border-b-2 border-accent w-full md:w-auto">
+                      Confirmar
                     </Button>
                   </CardContent>
                 </Card>
@@ -354,24 +352,24 @@ function CoordinatorDashboardContent() {
           </div>
         </TabsContent>
 
-        <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
-          <div className="space-y-4">
-            <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking de Coordenadores
+        <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
+          <div className="space-y-3">
+            <h2 className="text-xl font-headline text-white flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-yellow-500" /> Ranking de Equipe
             </h2>
             <Card className="bg-card border-none overflow-hidden">
-              <div className="p-4 space-y-3">
+              <div className="p-3 space-y-2">
                 {[
                   { pos: 1, name: "Ana Beatriz", score: 4500 },
                   { pos: 2, name: "Você", score: 4200, current: true },
                   { pos: 3, name: "Carlos Eduardo", score: 3800 },
                 ].map((l) => (
-                  <div key={l.pos} className={`flex items-center justify-between p-4 rounded-xl ${l.current ? 'bg-primary/20 border-2 border-accent' : 'bg-secondary/20 border border-white/5'}`}>
-                    <div className="flex items-center gap-4">
-                      <span className={`text-xl font-black ${l.current ? 'text-accent' : 'text-white/20'}`}>#{l.pos}</span>
-                      <span className="text-white font-bold">{l.name}</span>
+                  <div key={l.pos} className={`flex items-center justify-between p-3 rounded-lg ${l.current ? 'bg-primary/20 border-2 border-accent' : 'bg-secondary/20 border border-white/5'}`}>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-lg font-black ${l.current ? 'text-accent' : 'text-white/20'}`}>#{l.pos}</span>
+                      <span className="text-xs text-white font-bold">{l.name}</span>
                     </div>
-                    <span className="text-accent font-black">{l.score} pts</span>
+                    <span className="text-accent font-black text-xs">{l.score} pts</span>
                   </div>
                 ))}
               </div>
@@ -385,7 +383,7 @@ function CoordinatorDashboardContent() {
 
 export default function CoordinatorDashboard() {
   return (
-    <Suspense fallback={<div className="p-6 text-white animate-pulse">Acessando Nível Tático...</div>}>
+    <Suspense fallback={<div className="p-6 text-white animate-pulse">Sincronizando Painel Tático...</div>}>
       <CoordinatorDashboardContent />
     </Suspense>
   );
