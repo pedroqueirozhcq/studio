@@ -28,7 +28,7 @@ export default function WelcomePage() {
 
         <div className="space-y-2">
           <h1 className="text-7xl md:text-8xl font-headline tracking-tighter text-white">
-            CONNECT<span className="text-primary">A</span>
+            CONNECT<span className="text-accent">A</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed">
             Gestão estratégica de missões e equipes de alto impacto.

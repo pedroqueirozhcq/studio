@@ -231,7 +231,7 @@ function LeaderDashboardContent() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">
-            {tabHeaderInfo.title} <span className="text-primary">{tabHeaderInfo.highlight}</span>
+            {tabHeaderInfo.title} <span className="text-accent">{tabHeaderInfo.highlight}</span>
           </h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
             {tabHeaderInfo.subtitle}
@@ -321,7 +321,7 @@ function LeaderDashboardContent() {
         <TabsContent value="chat" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-6">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <MessageSquare className="w-6 h-6 text-accent" /> Chat
+              <MessageSquare className="w-6 h-6 text-accent" /> Chat Direto
             </h2>
             <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-accent">
               <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
@@ -364,7 +364,7 @@ function LeaderDashboardContent() {
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 max-w-5xl mx-auto">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking
+              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking Geral
             </h2>
             <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
               {["Todos", ...TEAMS].map((team) => (
@@ -418,7 +418,7 @@ function LeaderDashboardContent() {
             </h2>
             <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-primary shadow-2xl">
               <div>
-                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-primary">Cloud</span></h1>
+                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-primary/30">
                     <Zap className="w-4 h-4 text-primary fill-primary" />
