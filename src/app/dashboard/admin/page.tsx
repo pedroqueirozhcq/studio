@@ -105,6 +105,7 @@ function AdminDashboardContent() {
 
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isRewardOpen, setIsRewardOpen] = useState(false);
+  const [isEditRewardOpen, setIsEditRewardOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   const [isEditUserOpen, setIsEditUserOpen] = useState(false);
   const [isChangeRoleOpen, setIsChangeRoleOpen] = useState(false);
@@ -112,8 +113,10 @@ function AdminDashboardContent() {
   const [isMissionDeleteConfirmOpen, setIsMissionDeleteConfirmOpen] = useState(false);
   
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedReward, setSelectedReward] = useState<any>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   const [editUserData, setEditUserData] = useState({ fullName: "", email: "", team: "" });
+  const [editRewardData, setEditRewardData] = useState({ title: "", cost: 0, target: "Todos", description: "" });
   const [newRole, setNewRole] = useState("");
 
   const [msgTitle, setMsgTitle] = useState("");
@@ -207,6 +210,19 @@ function AdminDashboardContent() {
     setNewReward({ title: "", cost: 500, target: "Todos", description: "" });
   };
 
+  const handleUpdateReward = () => {
+    if (!selectedReward) return;
+    setRewardsList(prev => prev.map(r => r.id === selectedReward.id ? { ...editRewardData, id: r.id } : r));
+    toast({ title: "Prêmio Atualizado", description: `O item "${editRewardData.title}" foi modificado.` });
+    setIsEditRewardOpen(false);
+    setSelectedReward(null);
+  };
+
+  const handleRemoveReward = (id: string) => {
+    setRewardsList(prev => prev.filter(r => r.id !== id));
+    toast({ title: "Item Removido", description: "O prêmio foi retirado da vitrine." });
+  };
+
   const handleCreateUser = () => {
     if (!newUser.fullName || !newUser.email) {
       toast({ variant: "destructive", title: "Erro", description: "Preencha os campos obrigatórios." });
@@ -292,6 +308,12 @@ function AdminDashboardContent() {
     setSelectedUser(u);
     setEditUserData({ fullName: u.fullName, email: u.email, team: u.team || "Equipe da Comunicação" });
     setIsEditUserOpen(true);
+  };
+
+  const openEditRewardDialog = (r: any) => {
+    setSelectedReward(r);
+    setEditRewardData({ title: r.title, cost: r.cost, target: r.target, description: r.description });
+    setIsEditRewardOpen(true);
   };
 
   const openRoleDialog = (u: any) => {
@@ -735,10 +757,10 @@ function AdminDashboardContent() {
                 <CardContent className="flex flex-col flex-1 pb-4">
                   <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px] mb-4">{reward.description}</p>
                   <div className="mt-auto flex gap-2">
-                    <Button variant="ghost" size="icon" className="h-10 w-10 text-accent hover:bg-accent/10 rounded-xl transition-colors">
+                    <Button variant="ghost" size="icon" onClick={() => openEditRewardDialog(reward)} className="h-10 w-10 text-accent hover:bg-accent/10 rounded-xl transition-colors">
                       <Edit3 className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" className="flex-1 text-destructive hover:bg-destructive/10 h-10 text-[10px] font-black uppercase tracking-widest gap-2 rounded-xl border border-destructive/5 group-hover:border-destructive/20 transition-all">
+                    <Button variant="ghost" onClick={() => handleRemoveReward(reward.id)} className="flex-1 text-destructive hover:bg-destructive/10 h-10 text-[10px] font-black uppercase tracking-widest gap-2 rounded-xl border border-destructive/5 group-hover:border-destructive/20 transition-all">
                       <Trash2 className="w-3.5 h-3.5" /> Remover
                     </Button>
                   </div>
@@ -772,6 +794,38 @@ function AdminDashboardContent() {
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setIsEditUserOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
             <Button onClick={handleUpdateUser} className="bg-accent text-accent-foreground px-8 font-bold">Salvar Alterações</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditRewardOpen} onOpenChange={(open) => { setIsEditRewardOpen(open); if(!open) setSelectedReward(null); }}>
+        <DialogContent className="bg-card border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Editar Recompensa</DialogTitle>
+            <DialogDescription>Modifique os detalhes deste item da vitrine.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2"><Label>Título</Label><Input value={editRewardData.title} onChange={(e) => setEditRewardData({...editRewardData, title: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>Custo (₵)</Label><Input type="number" value={editRewardData.cost} onChange={(e) => setEditRewardData({...editRewardData, cost: parseInt(e.target.value)})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
+              <div className="space-y-2">
+                <Label>Alvo</Label>
+                <Select value={editRewardData.target} onValueChange={(v) => setEditRewardData({...editRewardData, target: v})}>
+                  <SelectTrigger className="bg-secondary/50 border-white/5"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Todos">Todos</SelectItem>
+                    <SelectItem value="Equipe">Equipe</SelectItem>
+                    <SelectItem value="Coordenador">Coordenador</SelectItem>
+                    <SelectItem value="Líder">Líder</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2"><Label>Descrição</Label><Textarea value={editRewardData.description} onChange={(e) => setEditRewardData({...editRewardData, description: e.target.value})} className="bg-secondary/50 border-white/5 focus:ring-accent" /></div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setIsEditRewardOpen(false)} className="text-muted-foreground hover:text-white">Cancelar</Button>
+            <Button onClick={handleUpdateReward} className="bg-accent text-accent-foreground px-8 font-bold">Salvar Alterações</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
