@@ -100,7 +100,7 @@ function CoordinatorDashboardContent() {
   const [deliverySearch, setDeliverySearch] = useState("");
   const [participantSearch, setParticipantSearch] = useState("");
 
-  // Ranking Filters
+  // Classificação Filters
   const [rankingCategory, setRankingCategory] = useState<"Coordinator" | "Leader">("Leader");
   const [rankingTeam, setRankingTeam] = useState<string>("Todos");
 
@@ -469,7 +469,7 @@ function CoordinatorDashboardContent() {
               <h2 className="text-xl font-headline text-white flex items-center gap-2">
                 <Trophy className="w-6 h-6 text-yellow-500" /> Classificação
               </h2>
-              <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Ranking de Performance por Missões Concluídas</p>
+              <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Classificação Tática por Missões Realizadas</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button 
@@ -514,7 +514,7 @@ function CoordinatorDashboardContent() {
                   <TableHead className="w-16 text-center">Pos</TableHead>
                   <TableHead>Operador</TableHead>
                   <TableHead>Equipe</TableHead>
-                  <TableHead className="text-right px-8">Missões Realizadas</TableHead>
+                  <TableHead className="text-right px-8">Performance</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -552,7 +552,10 @@ function CoordinatorDashboardContent() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right px-8">
-                      <span className="text-accent font-black text-lg">{item.missions} Missões</span>
+                      <div className="flex flex-col items-end">
+                        <span className="text-accent font-black text-[11px] uppercase tracking-widest">{item.missions} MISSÕES</span>
+                        <span className="text-[8px] text-muted-foreground font-bold uppercase tracking-tighter">Realizadas</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
