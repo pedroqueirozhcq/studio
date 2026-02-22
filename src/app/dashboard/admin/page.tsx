@@ -359,7 +359,9 @@ function AdminDashboardContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-8">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">{currentTab === "bi" ? "Painel Estratégico" : currentTab === "users" ? "Gestão de Usuários" : currentTab === "missions" ? "Gestão de Missões" : currentTab === "broadcast" ? "Transmissão Global" : currentTab === "rewards" ? "Gestão de Prêmios" : "Ranking Geral"}</h1>
-          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Sincronização de Ativos em Tempo Real</p>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
+            Sincronização de {currentTab === "rewards" ? "Prêmios" : "Ativos"} em Tempo Real
+          </p>
         </div>
         <div className="flex gap-3">
           <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6 font-bold">
@@ -647,7 +649,7 @@ function AdminDashboardContent() {
         <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-6 h-6 text-accent" /> Classificação Operacional
+              <Trophy className="w-6 h-6 text-accent" /> Classificação Geral
             </h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
