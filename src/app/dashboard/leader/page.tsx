@@ -105,7 +105,11 @@ function LeaderDashboardContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [rankingTeam, setRankingTeam] = useState<string>("Todos");
+  
+  // Estados de Diagnóstico
   const [showDiagnostic, setShowDiagnostic] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [diagnosticData, setDiagnosticData] = useState<any>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -187,6 +191,28 @@ function LeaderDashboardContent() {
       description: "Seu coordenador receberá esta notificação no painel tático.",
     });
     setChatMsg("");
+  };
+
+  const handleGenerateDiagnostic = () => {
+    setIsGenerating(true);
+    setShowDiagnostic(false);
+
+    // Simulação de processamento de dados táticos
+    setTimeout(() => {
+      setDiagnosticData({
+        ciclo: "Em andamento",
+        pontoForte: "Entregas no prazo",
+        pontoMelhoria: "Constância diária",
+        emRisco: "0",
+        acao: "Priorize as missões com prazo mais próximo hoje"
+      });
+      setIsGenerating(false);
+      setShowDiagnostic(true);
+      toast({
+        title: "Relatório Sincronizado",
+        description: "Seu diagnóstico de performance foi gerado com base no ciclo atual.",
+      });
+    }, 2000);
   };
 
   const rankingData = useMemo(() => {
@@ -423,15 +449,20 @@ function LeaderDashboardContent() {
 
             <div className="flex justify-center">
               <Button 
-                onClick={() => setShowDiagnostic(true)}
+                onClick={handleGenerateDiagnostic}
+                disabled={isGenerating}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 px-12 rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95 gap-3"
               >
-                <Activity className="w-5 h-5" />
-                GERAR DIAGNÓSTICO
+                {isGenerating ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Activity className="w-5 h-5" />
+                )}
+                {isGenerating ? "PROCESSANDO..." : "GERAR DIAGNÓSTICO"}
               </Button>
             </div>
 
-            {showDiagnostic && (
+            {showDiagnostic && diagnosticData && (
               <Card className="bg-secondary/20 border-white/5 shadow-2xl animate-in slide-in-from-top-4 duration-500">
                 <CardHeader>
                   <CardTitle className="text-lg font-headline flex items-center gap-2">
@@ -442,26 +473,26 @@ function LeaderDashboardContent() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Diagnóstico do Ciclo</p>
-                      <p className="text-sm font-bold text-white">Em andamento</p>
+                      <p className="text-sm font-bold text-white">{diagnosticData.ciclo}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Missões em Risco</p>
-                      <p className="text-sm font-bold text-red-500">0</p>
+                      <p className="text-sm font-bold text-red-500">{diagnosticData.emRisco}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Ponto Forte</p>
-                      <p className="text-sm font-bold text-green-400">Entregas no prazo</p>
+                      <p className="text-sm font-bold text-green-400">{diagnosticData.pontoForte}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Ponto de Melhoria</p>
-                      <p className="text-sm font-bold text-orange-400">Constância diária</p>
+                      <p className="text-sm font-bold text-orange-400">{diagnosticData.pontoMelhoria}</p>
                     </div>
                   </div>
                   
                   <div className="pt-4 border-t border-white/5">
                     <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-2">Ação Sugerida</p>
                     <div className="bg-primary/10 border border-primary/20 p-4 rounded-xl">
-                      <p className="text-sm text-white italic">"Priorize as missões com prazo mais próximo hoje"</p>
+                      <p className="text-sm text-white italic">"{diagnosticData.acao}"</p>
                     </div>
                   </div>
                 </CardContent>

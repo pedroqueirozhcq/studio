@@ -88,7 +88,7 @@ export default function DashboardSidebar() {
       return [
         { name: "Minhas Missões", href: "/dashboard/leader?tab=missions", icon: ClipboardList, tab: "missions" },
         { name: "Ranking Geral", href: "/dashboard/leader?tab=ranking", icon: Trophy, tab: "ranking" },
-        { name: "Modo Operacional", href: "/dashboard/leader?tab=operational", icon: Target, tab: "operational" },
+        { name: "Status", href: "/dashboard/leader?tab=operational", icon: Target, tab: "operational" },
         { name: "Chat", href: "/dashboard/leader?tab=chat", icon: MessageSquare, tab: "chat" },
       ];
     }
@@ -109,7 +109,7 @@ export default function DashboardSidebar() {
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           </div>
-          <span className="font-headline text-2xl text-white tracking-tighter">
+          <span className="font-headline text-2xl tracking-tighter text-foreground">
             CONNECT<span className="text-primary">A</span>
           </span>
         </Link>
