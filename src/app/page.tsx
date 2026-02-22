@@ -9,15 +9,16 @@ export default function WelcomePage() {
   const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#0a0f0f] relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-primary/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background relative overflow-hidden">
+      {/* Glow de fundo Magenta */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-primary/15 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700 w-full">
-        <div className="relative h-16 w-16 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
+        <div className="relative h-20 w-20 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
           <img 
             src={logoUrl} 
             alt="Connecta Logo" 
-            className="w-full h-full object-contain rounded-full shadow-2xl group-hover:shadow-primary/40"
+            className="w-full h-full object-contain rounded-full shadow-2xl group-hover:shadow-primary/40 transition-shadow"
           />
         </div>
 
@@ -25,8 +26,8 @@ export default function WelcomePage() {
           <h1 className="text-6xl md:text-8xl font-headline tracking-tighter text-white">
             CONNECT<span className="text-primary">A</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed px-4">
-            Gestão estratégica de missões e equipes de alto impacto em qualquer dispositivo.
+          <p className="text-lg md:text-xl text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed px-4 opacity-80">
+            Gestão estratégica de missões e equipes de alto impacto.
           </p>
         </div>
 
@@ -34,7 +35,7 @@ export default function WelcomePage() {
           <Button 
             asChild
             size="lg" 
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-16 text-xl group rounded-2xl shadow-xl shadow-primary/20 active:scale-95 transition-all border-none"
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-16 text-xl group rounded-2xl shadow-xl shadow-primary/30 active:scale-95 transition-all border-none"
           >
             <Link href="/login">
               ENTRAR

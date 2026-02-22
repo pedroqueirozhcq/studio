@@ -5,50 +5,50 @@
 
 @layer base {
   :root {
-    /* Fundo Chumbo Escuro Profundo */
-    --background: 180 38% 6%;
+    /* Fundo Grafite Escuro Profundo (Baseado na Logo) */
+    --background: 240 10% 4%;
     --foreground: 0 0% 98%;
     
-    --card: 180 38% 9%;
+    --card: 240 10% 7%;
     --card-foreground: 0 0% 98%;
     
-    --popover: 180 38% 6%;
+    --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
     
-    /* Magenta Escuro como Cor Primária (Estrutura e Ação) */
-    --primary: 321 53% 35%;
+    /* Magenta Vibrante (Cor da Logo) */
+    --primary: 325 85% 55%;
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 180 20% 14%;
+    --secondary: 240 10% 12%;
     --secondary-foreground: 0 0% 98%;
     
-    --muted: 180 15% 18%;
-    --muted-foreground: 180 5% 65%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 65%;
     
-    /* Lilás (Acento Tático e Operacional) */
-    --accent: 270 70% 75%;
-    --accent-foreground: 180 38% 6%;
+    /* Acento Rosa/Roxo Complementar */
+    --accent: 300 70% 65%;
+    --accent-foreground: 240 10% 4%;
     
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 180 15% 15%;
-    --input: 180 15% 15%;
-    --ring: 321 53% 35%;
+    --border: 240 10% 15%;
+    --input: 240 10% 15%;
+    --ring: 325 85% 55%;
     --radius: 0.75rem;
     
-    --chart-1: 321 53% 35%;
-    --chart-2: 270 70% 75%;
-    --chart-3: 180 38% 40%;
+    --chart-1: 325 85% 55%;
+    --chart-2: 300 70% 65%;
+    --chart-3: 240 10% 40%;
     
-    --sidebar-background: 180 45% 4%;
+    --sidebar-background: 240 10% 3%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 321 53% 35%;
+    --sidebar-primary: 325 85% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 180 20% 12%;
-    --sidebar-accent-foreground: 270 70% 75%;
-    --sidebar-border: 180 15% 10%;
-    --sidebar-ring: 321 53% 35%;
+    --sidebar-accent: 240 10% 8%;
+    --sidebar-accent-foreground: 325 85% 55%;
+    --sidebar-border: 240 10% 8%;
+    --sidebar-ring: 325 85% 55%;
   }
 }
 
@@ -67,7 +67,7 @@
 }
 
 .glass-morphism {
-  background: rgba(13, 24, 24, 0.7);
+  background: rgba(10, 10, 12, 0.7);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }

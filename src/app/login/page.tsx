@@ -81,7 +81,7 @@ export default function LoginPage() {
       } catch (err: any) {
         if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
           userCredential = await createUserWithEmailAndPassword(auth, email, authPassword);
-          toast({ title: "Conta Criada", description: "Usuário provisionado automaticamente no sistema." });
+          toast({ title: "Conta Criada", description: "Usuário provisionado automaticamente." });
         } else {
           throw err;
         }
@@ -100,7 +100,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-6 bg-background relative overflow-hidden">
       <div className="w-full max-w-md animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center mb-8">
-          <div className="relative h-16 w-16 mb-4 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer">
+          <div className="relative h-16 w-16 mb-4 transition-all duration-500 hover:scale-110 cursor-pointer">
             <img 
               src={logoUrl} 
               alt="Connecta Logo" 
@@ -115,12 +115,12 @@ export default function LoginPage() {
         <Card className="border-none bg-card/40 backdrop-blur-2xl shadow-2xl ring-1 ring-white/10 rounded-3xl overflow-hidden">
           <CardHeader className="text-center pb-2">
             <CardTitle className="text-xl font-headline text-white">Login</CardTitle>
-            <CardDescription className="text-muted-foreground/60 text-xs">Insira suas credenciais corporativas</CardDescription>
+            <CardDescription className="text-muted-foreground/60 text-xs uppercase tracking-widest font-black">Área Restrita</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 px-6 pb-8">
             <form onSubmit={handleLogin} className="space-y-5">
               {error && (
-                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive animate-in fade-in slide-in-from-top-1 py-3">
+                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive py-3">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription className="text-[11px] font-semibold">
                     {error}
@@ -136,7 +136,7 @@ export default function LoginPage() {
                   placeholder="adm@connecta.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-secondary/40 border-border/50 focus:border-primary/50 h-12 text-sm rounded-xl text-white"
+                  className="bg-secondary/40 border-white/5 focus:border-primary/50 h-12 text-sm rounded-xl text-white"
                   required
                 />
               </div>
@@ -149,7 +149,7 @@ export default function LoginPage() {
                   placeholder="••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-secondary/40 border-border/50 focus:border-primary/50 h-12 text-sm rounded-xl text-white"
+                  className="bg-secondary/40 border-white/5 focus:border-primary/50 h-12 text-sm rounded-xl text-white"
                   required
                 />
               </div>
@@ -157,21 +157,16 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-base transition-all active:scale-[0.98] rounded-xl shadow-lg border-none mt-4"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-base transition-all active:scale-[0.98] rounded-xl shadow-lg border-none mt-4 uppercase tracking-widest"
               >
-                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "ENTRAR NO SISTEMA"}
+                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "ACESSAR SISTEMA"}
               </Button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-white/5 space-y-3">
-              <p className="text-[8px] text-center text-muted-foreground uppercase tracking-[0.2em] leading-relaxed opacity-50">
+            <div className="mt-8 pt-6 border-t border-white/5 space-y-3 text-center">
+              <p className="text-[8px] text-muted-foreground uppercase tracking-[0.2em] opacity-50">
                 O SISTEMA CRIARÁ SUA CONTA NO PRIMEIRO ACESSO
               </p>
-              <div className="bg-secondary/30 p-3 rounded-lg border border-white/5">
-                <p className="text-[8px] text-center text-primary font-black uppercase tracking-widest">
-                  adm@connecta.com | coord@connecta.com | lider@connecta.com
-                </p>
-              </div>
             </div>
           </CardContent>
         </Card>
