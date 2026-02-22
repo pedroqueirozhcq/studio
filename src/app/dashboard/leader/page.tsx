@@ -192,19 +192,18 @@ function LeaderDashboardContent() {
     setChatMsg("");
   };
 
-  // Mock Ranking Data for leaders
   const rankingData = useMemo(() => {
     const list = [
-      { id: "1", name: user?.displayName || "Você", team: profile?.team || "Equipe da Comunicação", level: 12, coins: coins },
-      { id: "2", name: "Ricardo Silva", team: "Equipe da Comunicação", level: 10, coins: 950 },
-      { id: "3", name: "Juliana Mendes", team: "Equipe do Externo", level: 11, coins: 1100 },
-      { id: "4", name: "Marcos Vinícius", team: "Equipe da Comunicação", level: 8, coins: 720 },
-      { id: "5", name: "Ana Paula", team: "Equipe do Externo", level: 14, coins: 1450 },
+      { id: "1", name: user?.displayName || "Você", team: profile?.team || "Equipe da Comunicação", level: 12, missionsDone: 42 },
+      { id: "2", name: "Ricardo Silva", team: "Equipe da Comunicação", level: 10, missionsDone: 38 },
+      { id: "3", name: "Juliana Mendes", team: "Equipe do Externo", level: 11, missionsDone: 35 },
+      { id: "4", name: "Marcos Vinícius", team: "Equipe da Comunicação", level: 8, missionsDone: 22 },
+      { id: "5", name: "Ana Paula", team: "Equipe do Externo", level: 14, missionsDone: 51 },
     ];
 
-    if (rankingTeam === "Todos") return list.sort((a, b) => b.coins - a.coins);
-    return list.filter(item => item.team === rankingTeam).sort((a, b) => b.coins - a.coins);
-  }, [user, profile, coins, rankingTeam]);
+    if (rankingTeam === "Todos") return list.sort((a, b) => b.missionsDone - a.missionsDone);
+    return list.filter(item => item.team === rankingTeam).sort((a, b) => b.missionsDone - a.missionsDone);
+  }, [user, profile, rankingTeam]);
 
   if (!isMounted) {
     return (
@@ -372,7 +371,7 @@ function LeaderDashboardContent() {
                   <TableHead>Operador</TableHead>
                   <TableHead>Equipe</TableHead>
                   <TableHead>Nível</TableHead>
-                  <TableHead className="text-right px-6 py-4">Moedas</TableHead>
+                  <TableHead className="text-right px-6 py-4">Missões Concluídas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -387,7 +386,7 @@ function LeaderDashboardContent() {
                     <TableCell className="text-white font-bold">{item.name}</TableCell>
                     <TableCell className="text-[10px] font-black uppercase text-primary">{item.team}</TableCell>
                     <TableCell className="text-muted-foreground">LVL {item.level}</TableCell>
-                    <TableCell className="text-right px-6 text-accent font-black">₵ {item.coins}</TableCell>
+                    <TableCell className="text-right px-6 text-accent font-black">{item.missionsDone}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
