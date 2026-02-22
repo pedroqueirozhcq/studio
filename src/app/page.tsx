@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -9,7 +8,7 @@ import { useState, useEffect } from "react";
 
 export default function WelcomePage() {
   const [isMounted, setIsMounted] = useState(false);
-  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
+  const logoUrl = "/logo-connecta.png";
 
   useEffect(() => {
     setIsMounted(true);
@@ -34,7 +33,7 @@ export default function WelcomePage() {
             src={logoUrl} 
             alt="Connecta Logo" 
             fill
-            className="object-contain rounded-2xl shadow-2xl group-hover:shadow-primary/40 transition-shadow"
+            className="object-contain rounded-xl shadow-2xl group-hover:shadow-primary/40 transition-shadow"
             priority
             data-ai-hint="company logo"
           />

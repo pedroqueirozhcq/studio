@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -25,7 +24,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
+  const logoUrl = "/logo-connecta.png";
 
   useEffect(() => {
     const savedRole = localStorage.getItem("user_role");
@@ -106,7 +105,7 @@ export default function LoginPage() {
               src={logoUrl} 
               alt="Connecta Logo" 
               fill
-              className="object-contain rounded-2xl shadow-lg"
+              className="object-contain rounded-xl shadow-lg"
               priority
               data-ai-hint="company logo"
             />

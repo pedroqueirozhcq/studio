@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -48,7 +47,7 @@ export default function NotificationHandler() {
             // Notificação Nativa (Aparece no sistema operacional/celular)
             new Notification("🚀 Nova Missão CONNECTA", {
               body: `${data.title} - Recompensa: ₵${data.reward}`,
-              icon: "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f",
+              icon: "/logo-connecta.png",
             });
             
             // Toast Interno
