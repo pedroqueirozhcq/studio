@@ -42,7 +42,7 @@ export default function StorePage() {
   };
 
   return (
-    <div className="p-6 space-y-12">
+    <div className="p-6 space-y-12 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <h1 className="text-3xl font-headline text-white">Loja de <span className="text-primary">Recompensas</span></h1>
@@ -59,8 +59,8 @@ export default function StorePage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {rewards.map((r) => (
-          <Card key={r.id} className="bg-card border-none hover:translate-y-[-4px] transition-all group">
-            <CardHeader>
+          <Card key={r.id} className="bg-card border-none hover:translate-y-[-4px] transition-all group flex flex-col h-full">
+            <CardHeader className="flex-1">
               <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <r.icon className="w-7 h-7 text-primary" />
               </div>
@@ -72,12 +72,12 @@ export default function StorePage() {
                 <Zap className="w-5 h-5" /> ₵ {r.price}
               </div>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="mt-auto pt-4 border-t border-white/5">
               <Button 
                 onClick={() => handleRedeem(r)}
-                className="w-full bg-secondary hover:bg-primary text-white font-black h-12 rounded-xl transition-all"
+                className="w-full bg-secondary hover:bg-primary text-white font-black h-12 rounded-xl transition-all uppercase text-[10px] tracking-widest"
               >
-                RESGATAR AGORA
+                RESGATAR
               </Button>
             </CardFooter>
           </Card>
