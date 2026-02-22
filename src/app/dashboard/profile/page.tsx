@@ -7,20 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Edit3, MapPin, ShieldCheck, Camera, User, Settings, Mail, Phone, Save, X, Loader2, Briefcase } from "lucide-react";
+import { Edit3, ShieldCheck, Camera, User, Settings, Mail, Phone, Save, X, Loader2, Briefcase } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { toast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from "@/firebase";
 import { doc } from "firebase/firestore";
-
-const teams = ["Equipe da Comunicação", "Equipe do Externo"];
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -38,8 +29,7 @@ export default function ProfilePage() {
     fullName: "",
     jobTitle: "",
     email: "",
-    phone: "",
-    team: ""
+    phone: ""
   });
 
   useEffect(() => {
@@ -48,24 +38,24 @@ export default function ProfilePage() {
         fullName: profile.fullName || "",
         jobTitle: profile.jobTitle || "",
         email: profile.email || user?.email || "",
-        phone: profile.phone || "+55 (11) 98765-4321",
-        team: profile.team || "Equipe da Comunicação"
+        phone: profile.phone || "+55 (11) 98765-4321"
       });
     } else if (user && !isProfileLoading) {
         setFormData({
             fullName: user.displayName || user.email?.split('@')[0].toUpperCase() || "",
             jobTitle: "Membro Connecta",
             email: user.email || "",
-            phone: "+55 (11) 98765-4321",
-            team: "Equipe da Comunicação"
+            phone: "+55 (11) 98765-4321"
         });
     }
   }, [profile, user, isProfileLoading]);
 
   const handleToggleEdit = () => {
     if (isEditing && userDocRef) {
+      // Apenas Nome e Telefone podem ser alterados pelo próprio usuário
       setDocumentNonBlocking(userDocRef, {
-        ...formData,
+        fullName: formData.fullName,
+        phone: formData.phone,
         updatedAt: new Date().toISOString()
       }, { merge: true });
       
@@ -126,13 +116,15 @@ export default function ProfilePage() {
               <roleInfo.icon className="w-4 h-4" />
               {roleInfo.label}
             </div>
-            <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest opacity-60">
-              <Briefcase className="w-3.5 h-3.5" />
-              {formData.team}
-            </div>
+            {profile?.team && (
+              <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest opacity-60">
+                <Briefcase className="w-3.5 h-3.5" />
+                {profile.team}
+              </div>
+            )}
           </div>
           <p className="text-muted-foreground mt-4 text-sm leading-relaxed max-w-lg">
-            Responsável pela gestão {roleLabel === 'Admin' ? 'estratégica' : roleLabel === 'Coordinator' ? 'tática' : 'operacional'} da {formData.team}.
+            Responsável pela gestão {roleLabel === 'Admin' ? 'estratégica' : roleLabel === 'Coordinator' ? 'tática' : 'operacional'} da unidade de {profile?.team || 'operação'}.
           </p>
         </div>
       </div>
@@ -185,35 +177,24 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
-                <ShieldCheck className="w-3 h-3" /> Cargo / Nível
+                <ShieldCheck className="w-3 h-3" /> Cargo (Definido pelo ADM)
               </Label>
               <Input 
                 value={formData.jobTitle} 
-                onChange={(e) => handleChange('jobTitle', e.target.value)}
-                readOnly={!isEditing} 
-                className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
+                readOnly 
+                className="bg-secondary/20 border-none h-12 font-bold text-muted-foreground focus:ring-0 cursor-not-allowed" 
               />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
-                <Briefcase className="w-3 h-3" /> Equipe Designada
+                <Phone className="w-3 h-3" /> Telefone
               </Label>
-              {isEditing ? (
-                <Select value={formData.team} onValueChange={(v) => handleChange('team', v)}>
-                  <SelectTrigger className="bg-secondary/40 border-none h-12 font-bold text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input 
-                  value={formData.team} 
-                  readOnly 
-                  className="bg-secondary/40 border-none h-12 font-bold text-white focus:ring-0 cursor-default" 
-                />
-              )}
+              <Input 
+                value={formData.phone} 
+                onChange={(e) => handleChange('phone', e.target.value)}
+                readOnly={!isEditing} 
+                className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 flex items-center gap-2">
@@ -221,11 +202,15 @@ export default function ProfilePage() {
               </Label>
               <Input 
                 value={formData.email} 
-                onChange={(e) => handleChange('email', e.target.value)}
-                readOnly={!isEditing} 
-                className={`bg-secondary/40 border-none h-12 font-bold text-white transition-all ${isEditing ? 'ring-2 ring-primary/50 focus:ring-primary' : 'focus:ring-0 cursor-default'}`} 
+                readOnly 
+                className="bg-secondary/20 border-none h-12 font-bold text-muted-foreground focus:ring-0 cursor-not-allowed" 
               />
             </div>
+          </div>
+          <div className="mt-8 pt-6 border-t border-white/5">
+            <p className="text-[10px] text-muted-foreground italic">
+              * Alterações de Equipe e Cargo devem ser solicitadas diretamente ao Administrador do sistema.
+            </p>
           </div>
         </CardContent>
       </Card>
