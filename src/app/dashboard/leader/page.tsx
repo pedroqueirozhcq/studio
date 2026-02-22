@@ -23,8 +23,20 @@ import {
   Send,
   ShieldCheck,
   Star,
-  Crown
+  Crown,
+  FileUp,
+  UploadCloud
 } from "lucide-react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
@@ -33,7 +45,6 @@ import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urgency: string; status: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -42,7 +53,7 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
     if (status === "Concluída" || status === "Finalizada") return;
 
     const updateTimer = () => {
-      const hoursToAdd = parseInt(urgency.split("h")[0]);
+      const hoursToAdd = parseInt(urgency.split("h")[0]) || 3;
       const deadline = addHours(new Date(createdAt), hoursToAdd);
       const now = new Date();
       
@@ -84,6 +95,11 @@ function LeaderDashboardContent() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "missions";
   
+  const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false);
+  const [selectedMission, setSelectedMission] = useState<any>(null);
+  const [proofDescription, setProofDescription] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -106,18 +122,41 @@ function LeaderDashboardContent() {
   const [levelProgress] = useState(65);
   const [chatMsg, setChatMsg] = useState("");
 
-  const handleFinishMission = (missionId: string, title: string, reward: number) => {
-    updateDocumentNonBlocking(doc(db, "missions", missionId), {
-      status: "Concluída",
-      deliveredAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    });
+  const handleOpenSubmit = (mission: any) => {
+    setSelectedMission(mission);
+    setProofDescription("");
+    setIsSubmitDialogOpen(true);
+  };
 
-    toast({
-      title: "Prova Enviada! ☁️",
-      description: `Sua evidência para "${title}" foi salva. Tempo de execução registrado.`,
-    });
-    setCoins(prev => prev + reward);
+  const handleConfirmSubmission = () => {
+    if (!selectedMission) return;
+    if (!proofDescription.trim()) {
+      toast({ variant: "destructive", title: "Atenção", description: "Por favor, insira uma descrição da execução." });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    // Simulação de delay de upload
+    setTimeout(() => {
+      updateDocumentNonBlocking(doc(db, "missions", selectedMission.id), {
+        status: "Concluída",
+        deliveredAt: new Date().toISOString(),
+        proofDescription: proofDescription,
+        updatedAt: new Date().toISOString()
+      });
+
+      toast({
+        title: "Prova Enviada! ☁️",
+        description: `Sua evidência para "${selectedMission.title}" foi salva com sucesso.`,
+      });
+      
+      setCoins(prev => prev + (selectedMission.reward || 0));
+      setIsSubmitDialogOpen(false);
+      setSelectedMission(null);
+      setProofDescription("");
+      setIsSubmitting(false);
+    }, 1000);
   };
 
   const handleSendChat = () => {
@@ -200,7 +239,7 @@ function LeaderDashboardContent() {
 
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                       <Button 
-                        onClick={() => handleFinishMission(mission.id, mission.title, mission.reward)}
+                        onClick={() => handleOpenSubmit(mission)}
                         className="w-full bg-accent text-accent-foreground font-black py-6 rounded-xl transition-transform gap-2 hover:scale-[1.02]"
                       >
                         <Camera className="w-5 h-5" /> ENVIAR PROVA
@@ -309,6 +348,67 @@ function LeaderDashboardContent() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Diálogo de Envio de Prova */}
+      <Dialog open={isSubmitDialogOpen} onOpenChange={setIsSubmitDialogOpen}>
+        <DialogContent className="bg-card border-white/10 text-white sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-headline flex items-center gap-2">
+              <UploadCloud className="w-6 h-6 text-accent" /> Enviar Evidência
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground text-xs uppercase font-black tracking-widest">
+              Missão: {selectedMission?.title}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Arquivos da Missão (PDF, Imagens, Logs)</Label>
+              <div className="border-2 border-dashed border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-secondary/20 hover:bg-secondary/40 transition-all cursor-pointer group">
+                <FileUp className="w-8 h-8 text-accent opacity-40 group-hover:scale-110 transition-transform" />
+                <div className="text-center">
+                  <p className="text-xs font-bold text-white">Clique para selecionar arquivos</p>
+                  <p className="text-[10px] text-muted-foreground">ou arraste e solte aqui</p>
+                </div>
+                <Input type="file" className="hidden" multiple id="file-upload" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Descrição da Execução</Label>
+              <Textarea 
+                placeholder="Descreva brevemente como a missão foi realizada e os principais resultados alcançados..." 
+                className="bg-secondary/50 border-white/5 min-h-[120px] text-sm focus:ring-accent"
+                value={proofDescription}
+                onChange={(e) => setProofDescription(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-3">
+            <Button 
+              variant="ghost" 
+              onClick={() => setIsSubmitDialogOpen(false)}
+              className="text-muted-foreground hover:text-white"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              onClick={handleConfirmSubmission}
+              disabled={isSubmitting}
+              className="bg-accent text-accent-foreground font-black px-8 rounded-xl h-12 gap-2 shadow-lg border-b-4 border-black/20 active:border-b-0 transition-all"
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <Send className="w-4 h-4" /> ENVIAR E FINALIZAR
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
