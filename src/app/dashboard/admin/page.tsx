@@ -58,7 +58,8 @@ import {
   Briefcase,
   Zap,
   ShoppingBag,
-  Plane
+  Plane,
+  XCircle
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -84,6 +85,9 @@ const roleLabels: Record<string, string> = {
 
 const teams = ["Equipe da Comunicação", "Equipe do Externo"];
 
+const MOCK_USER_IDS = ["demo-user-1", "demo-user-2", "demo-user-3", "demo-user-4"];
+const MOCK_MISSION_IDS = ["demo-mission-1", "demo-mission-2", "demo-mission-3", "demo-mission-4", "demo-mission-5"];
+
 function AdminDashboardContent() {
   const db = useFirestore();
   const { user } = useUser();
@@ -102,6 +106,8 @@ function AdminDashboardContent() {
   
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: missions, isLoading: missionsLoading } = useCollection(missionsQuery);
+
+  const [isDemoDataActive, setIsDemoDataActive] = useState(false);
 
   const [isMissionOpen, setIsMissionOpen] = useState(false);
   const [isRewardOpen, setIsRewardOpen] = useState(false);
@@ -152,30 +158,64 @@ function AdminDashboardContent() {
   };
 
   const handleSeedData = () => {
-    const demoMissions = [
-      { title: "Sincronização Cloud Setor A", status: "Concluída", urgency: "5h - Pouco Urgente", reward: 500, description: "Migração completa dos bancos de dados locais." },
-      { title: "Auditoria de Segurança Q1", status: "Em Andamento", urgency: "1h - Urgente", reward: 1200, description: "Revisão de Security Rules." },
-      { title: "Treinamento Líderes Nível 1", status: "Finalizada", urgency: "3h - Importante", reward: 800, description: "Capacitação técnica." },
-    ];
+    if (!isDemoDataActive) {
+      // PROVISIONAR DADOS
+      const mockUsers = [
+        { id: "demo-user-1", fullName: "MOCK ADMIN", email: "admin.mock@connecta.com", profileType: "Admin", team: "Equipe da Comunicação" },
+        { id: "demo-user-2", fullName: "MOCK COORD", email: "coord.mock@connecta.com", profileType: "Coordinator", team: "Equipe da Comunicação" },
+        { id: "demo-user-3", fullName: "MOCK LEADER 1", email: "leader1.mock@connecta.com", profileType: "Leader", team: "Equipe do Externo" },
+        { id: "demo-user-4", fullName: "MOCK LEADER 2", email: "leader2.mock@connecta.com", profileType: "Leader", team: "Equipe da Comunicação" },
+      ];
 
-    for (let i = 0; i < 5; i++) {
-      const template = demoMissions[i % demoMissions.length];
-      const missionId = `mock-mission-${i}-${Date.now()}`;
-      const createdAt = new Date(Date.now() - i * 3600000).toISOString();
-      const deliveredAtValue = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : null;
+      mockUsers.forEach(u => {
+        setDocumentNonBlocking(doc(db, "userProfiles", u.id), {
+          ...u,
+          jobTitle: `${roleLabels[u.profileType]} Demo`,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        setDocumentNonBlocking(doc(db, `roles_${u.profileType.toLowerCase()}`, u.id), { active: true }, { merge: true });
+      });
 
-      setDocumentNonBlocking(doc(db, "missions", missionId), {
-        ...template,
-        id: missionId,
-        title: `${template.title} #${i + 1}`,
-        assignedLeaderId: "global",
-        createdAt,
-        deliveredAt: deliveredAtValue, 
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
+      const demoMissionsTemplates = [
+        { title: "Demo: Auditoria de Segurança", status: "Em Andamento", urgency: "1h - Urgente", reward: 1200, description: "Revisão de logs de acesso e políticas de nuvem." },
+        { title: "Demo: Workshop de Performance", status: "Concluída", urgency: "3h - Importante", reward: 800, description: "Capacitação técnica para novos líderes operacionais." },
+        { title: "Demo: Sincronização de Banco", status: "Finalizada", urgency: "5h - Pouco Urgente", reward: 500, description: "Migração de dados legados para o novo ecossistema." },
+      ];
+
+      MOCK_MISSION_IDS.forEach((id, i) => {
+        const template = demoMissionsTemplates[i % demoMissionsTemplates.length];
+        const createdAt = new Date(Date.now() - i * 3600000).toISOString();
+        const deliveredAtValue = template.status === "Concluída" ? new Date(new Date(createdAt).getTime() + (Math.random() * 4 * 3600000)).toISOString() : null;
+
+        setDocumentNonBlocking(doc(db, "missions", id), {
+          ...template,
+          id,
+          assignedLeaderId: "demo-user-3",
+          createdAt,
+          deliveredAt: deliveredAtValue,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      });
+
+      setIsDemoDataActive(true);
+      toast({ title: "Dados Demo Ativados", description: "O ecossistema foi populado com usuários e missões de teste." });
+    } else {
+      // REMOVER DADOS
+      MOCK_USER_IDS.forEach(id => {
+        deleteDocumentNonBlocking(doc(db, "userProfiles", id));
+        deleteDocumentNonBlocking(doc(db, "roles_admin", id));
+        deleteDocumentNonBlocking(doc(db, "roles_coordinator", id));
+        deleteDocumentNonBlocking(doc(db, "roles_leader", id));
+      });
+
+      MOCK_MISSION_IDS.forEach(id => {
+        deleteDocumentNonBlocking(doc(db, "missions", id));
+      });
+
+      setIsDemoDataActive(false);
+      toast({ title: "Dados Demo Removidos", description: "Todos os registros de teste foram excluídos com segurança." });
     }
-
-    toast({ title: "Dados Sincronizados", description: "Missões de demonstração configuradas." });
   };
 
   const handleCreateMission = () => {
@@ -374,8 +414,16 @@ function AdminDashboardContent() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={handleSeedData} variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 h-11 px-6 font-bold">
-            <Database className="w-4 h-4" /> Gerar Dados Demo
+          <Button 
+            onClick={handleSeedData} 
+            variant={isDemoDataActive ? "destructive" : "outline"} 
+            className={`${isDemoDataActive ? 'bg-red-600/10 border-red-600 text-red-600 hover:bg-red-600/20' : 'border-accent/20 text-accent hover:bg-accent/10'} gap-2 h-11 px-6 font-bold transition-all`}
+          >
+            {isDemoDataActive ? (
+              <><XCircle className="w-4 h-4" /> Limpar Dados Demo</>
+            ) : (
+              <><Database className="w-4 h-4" /> Gerar Dados Demo</>
+            )}
           </Button>
         </div>
       </div>
