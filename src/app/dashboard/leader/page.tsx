@@ -201,9 +201,22 @@ function LeaderDashboardContent() {
       { id: "5", name: "Ana Paula", team: "Equipe do Externo", level: 14, missionsDone: 51 },
     ];
 
-    if (rankingTeam === "Todos") return list.sort((a, b) => b.missionsDone - a.missionsDone);
-    return list.filter(item => item.team === rankingTeam).sort((a, b) => b.missionsDone - a.missionsDone);
+    let filtered = [...list];
+    if (rankingTeam !== "Todos") {
+      filtered = list.filter(item => item.team === rankingTeam);
+    }
+    return filtered.sort((a, b) => b.missionsDone - a.missionsDone);
   }, [user, profile, rankingTeam]);
+
+  const tabHeaderInfo = useMemo(() => {
+    const infos: Record<string, { title: string; highlight: string; subtitle: string }> = {
+      missions: { title: "Minhas", highlight: "Missões", subtitle: "Operações e Metas em Tempo Real" },
+      chat: { title: "Chat", highlight: "Direto", subtitle: "Canal de Comunicação com a Coordenação" },
+      ranking: { title: "Ranking", highlight: "Geral", subtitle: "Performance e Classificação da Equipe" },
+      operational: { title: "Modo", highlight: "Operacional", subtitle: "Status Cloud e Nível do Operador" },
+    };
+    return infos[currentTab] || infos.missions;
+  }, [currentTab]);
 
   if (!isMounted) {
     return (
@@ -217,8 +230,12 @@ function LeaderDashboardContent() {
     <div className="p-6 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">Modo <span className="text-accent">Operacional</span></h1>
-          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Execução e Metas em Tempo Real</p>
+          <h1 className="text-3xl font-headline text-white tracking-tight">
+            {tabHeaderInfo.title} <span className="text-primary">{tabHeaderInfo.highlight}</span>
+          </h1>
+          <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
+            {tabHeaderInfo.subtitle}
+          </p>
         </div>
         {profile?.team && (
           <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg">
@@ -355,7 +372,7 @@ function LeaderDashboardContent() {
                   key={team} 
                   variant={rankingTeam === team ? "default" : "ghost"}
                   onClick={() => setRankingTeam(team)}
-                  className={`h-8 text-[10px] font-black uppercase tracking-widest px-4 rounded-lg ${rankingTeam === team ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
+                  className={`h-8 text-[10px] font-black uppercase tracking-widest px-4 rounded-lg ${rankingTeam === team ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
                 >
                   {team}
                 </Button>
@@ -399,21 +416,21 @@ function LeaderDashboardContent() {
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
               <ShieldCheck className="w-6 h-6 text-emerald-400" /> Modo Operacional
             </h2>
-            <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-accent shadow-2xl">
+            <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-primary shadow-2xl">
               <div>
-                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
+                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-primary">Cloud</span></h1>
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-accent/30">
-                    <Zap className="w-4 h-4 text-accent fill-accent" />
-                    <span className="text-accent font-black">₵ {coins}</span>
+                  <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-primary/30">
+                    <Zap className="w-4 h-4 text-primary fill-primary" />
+                    <span className="text-primary font-black">₵ {coins}</span>
                   </div>
                 </div>
               </div>
               <div className="w-full md:w-64 space-y-2">
-                <Progress value={levelProgress} className="h-3" indicatorClassName="bg-accent" />
+                <Progress value={levelProgress} className="h-3" indicatorClassName="bg-primary" />
                 <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
                   <span>Progresso Nível</span>
-                  <span className="text-accent">LVL 12</span>
+                  <span className="text-primary">LVL 12</span>
                 </div>
               </div>
             </div>
