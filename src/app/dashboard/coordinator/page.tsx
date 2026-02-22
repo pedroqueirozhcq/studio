@@ -56,7 +56,6 @@ function CoordinatorDashboardContent() {
   const { user } = useUser();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "bi";
-  const [ratings, setRatings] = useState<Record<string, number>>({});
   const [message, setMessage] = useState("");
 
   const userDocRef = useMemoFirebase(() => {
@@ -77,7 +76,7 @@ function CoordinatorDashboardContent() {
 
   const allMissionsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
-    return collection(db, "missions");
+    return query(collection(db, "missions"), where("assignedLeaderId", "==", "global"));
   }, [db, user]);
 
   const { data: leaders, isLoading: leadersLoading } = useCollection(teamLeadersQuery);
@@ -99,10 +98,10 @@ function CoordinatorDashboardContent() {
   }, [completedCount, totalCount]);
 
   const metrics = [
-    { name: "Líder", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
+    { name: "Líderes", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
     { name: "Missões em Curso", value: (totalCount - completedCount).toString(), icon: Activity, iconColor: "text-orange-400" },
-    { name: "Meta Semanal", value: metaValue, icon: Target, iconColor: "text-green-400", description: "Missões realizadas" },
-    { name: "Média Resposta", value: "23m 39s", icon: Clock, iconColor: "text-purple-400" },
+    { name: "Meta Semanal", value: metaValue, icon: Target, iconColor: "text-emerald-400", description: "Missões realizadas" },
+    { name: "Média Resposta", value: "23m 39s", icon: Clock, iconColor: "text-accent" },
   ];
 
   const simulatedLeaders = [
@@ -120,14 +119,6 @@ function CoordinatorDashboardContent() {
     { id: "ADM-102", title: "Otimização de Custos Q3", urgency: "3h - Importante", status: "Andamento", desc: "Análise de fornecedores de infraestrutura cloud para redução de 15%.", createdAt: new Date(Date.now() - 3600000).toISOString() },
     { id: "ADM-105", title: "Revisão de UI Dashboard", urgency: "5h - Pouco Urgente", status: "Pendente", desc: "Ajustar espaçamentos e fontes conforme novo guia de marca.", createdAt: new Date(Date.now() - 7200000).toISOString() },
   ];
-
-  const handleRate = (missionId: string, rating: number) => {
-    setRatings(prev => ({ ...prev, [missionId]: rating }));
-    toast({
-      title: "Entrega Avaliada! ⭐",
-      description: `Você atribuiu ${rating} estrelas para esta entrega. O líder foi notificado.`,
-    });
-  };
 
   const handleSendMessage = (leaderName: string) => {
     if (!message) return;
@@ -307,7 +298,7 @@ function CoordinatorDashboardContent() {
                             <Calendar className="w-3.5 h-3.5 text-blue-400" /> Emitida em: <span className="text-white ml-1">{format(new Date(m.createdAt), "dd/MM HH:mm", { locale: ptBR })}</span>
                          </div>
                          <div className="flex items-center gap-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                            <Clock className="w-3.5 h-3.5 text-purple-400" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
+                            <Clock className="w-3.5 h-3.5 text-accent" /> Urgência: <span className="text-white ml-1">{m.urgency}</span>
                          </div>
                          <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
                       </div>

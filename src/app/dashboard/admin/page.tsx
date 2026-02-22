@@ -349,7 +349,7 @@ function AdminDashboardContent() {
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MetricCard title="Missões Ativas" value={missions?.length || "0"} change="+12.5%" color="text-blue-400" icon={Activity} description="Volume operacional atual" />
-            <MetricCard title="Membros" value={users?.length || "0"} change="+5.2%" color="text-primary" icon={Users} description="Efetivo no ecossistema" />
+            <MetricCard title="Membros" value={users?.length || "0"} change="+5.2%" color="text-emerald-400" icon={Users} description="Efetivo no ecossistema" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
@@ -376,7 +376,7 @@ function AdminDashboardContent() {
             <Card className="bg-card border-none shadow-xl border-t-4 border-accent">
               <CardHeader>
                 <CardTitle className="text-xl font-headline flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-blue-400" /> Histórico de Missões
+                  <Activity className="w-5 h-5 text-orange-400" /> Histórico de Missões
                 </CardTitle>
                 <CardDescription>Crescimento operacional mensal</CardDescription>
               </CardHeader>
@@ -480,7 +480,7 @@ function AdminDashboardContent() {
                       <TableCellUI><Badge className="bg-green-500/10 text-green-500 gap-1 border-green-500/20"><CheckCircle2 className="w-3 h-3" /> Ativo</Badge></TableCellUI>
                       <TableCellUI className="text-right px-6">
                         <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => openEditDialog(u)} className="h-8 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10 gap-2">
+                          <Button variant="ghost" size="sm" onClick={() => openEditDialog(u)} className="h-8 text-[10px] font-black uppercase tracking-widest text-accent hover:bg-accent/10 gap-2">
                             <Edit3 className="w-3.5 h-3.5" /> Editar
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => openRoleDialog(u)} className="h-8 w-8 text-accent hover:bg-accent/10"><ShieldAlert className="w-4 h-4" /></Button>
@@ -626,7 +626,7 @@ function AdminDashboardContent() {
         <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-6 h-6 text-yellow-500" /> Classificação Operacional
+              <Trophy className="w-6 h-6 text-accent" /> Classificação Operacional
             </h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
@@ -658,7 +658,7 @@ function AdminDashboardContent() {
                        <TableCellUI>
                          <div className="flex items-center gap-3">
                            <div className={`w-10 h-10 rounded-xl bg-accent/10 border-accent/20 flex items-center justify-center border`}>
-                             {idx === 0 ? <Trophy className="w-5 h-5 text-yellow-500" /> : <Medal className="w-5 h-5 text-gray-400" />}
+                             {idx === 0 ? <Trophy className="w-5 h-5 text-accent" /> : <Medal className="w-5 h-5 text-accent" />}
                            </div>
                            <div className="flex flex-col">
                              <span className="text-white font-bold">{u.fullName}</span>
