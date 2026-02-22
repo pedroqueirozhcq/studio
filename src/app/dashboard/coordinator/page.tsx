@@ -133,7 +133,7 @@ function CoordinatorDashboardContent() {
     <div className="p-6 space-y-8 animate-in fade-in duration-500">
       <div className="border-b border-white/5 pb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline text-white tracking-tight">Painel <span className="text-accent">Tático</span></h1>
+          <h1 className="text-3xl font-headline text-white tracking-tight">Painel <span className="text-primary">Tático</span></h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Gestão de Equipe e Performance</p>
         </div>
         {profile?.team && (
@@ -147,18 +147,18 @@ function CoordinatorDashboardContent() {
         <TabsContent value="bi" className="space-y-8 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-xl group hover:scale-[1.01] transition-transform border-b-2 border-accent min-h-[160px] flex flex-col justify-center p-4">
-                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <Card key={metric.name} className="bg-card border-none shadow-xl group hover:scale-[1.01] transition-transform border-b-2 border-accent min-h-[130px] flex flex-col justify-center p-4">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 p-0 mb-2">
                   <div className="flex flex-col">
                     <CardTitle className="text-sm font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
                     {metric.description && <span className="text-[10px] text-accent font-bold uppercase mt-1">{metric.description}</span>}
                   </div>
-                  <div className={`p-3 rounded-xl bg-secondary/50 ${metric.iconColor}`}>
-                    <metric.icon className="h-6 w-6" />
+                  <div className={`p-2.5 rounded-xl bg-secondary/50 ${metric.iconColor}`}>
+                    <metric.icon className="h-5 w-5" />
                   </div>
                 </CardHeader>
-                <CardContent className="pt-2">
-                  <div className="text-4xl font-black text-white">{metric.value}</div>
+                <CardContent className="p-0">
+                  <div className="text-3xl font-black text-white">{metric.value}</div>
                 </CardContent>
               </Card>
             ))}
