@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense, useEffect } from "react";
@@ -45,7 +44,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
-import { collection, query, orderBy, doc } from "firebase/firestore";
+import { collection, query, orderBy, doc, limit } from "firebase/firestore";
 import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -80,15 +79,15 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
 
   if (status === "Concluída" || status === "Finalizada") {
     return (
-      <span className="text-green-500 font-black flex items-center gap-1">
-        <CheckCircle2 className="w-3.5 h-3.5" /> ENTREGUE
+      <span className="text-green-500 font-black flex items-center gap-1 text-sm">
+        <CheckCircle2 className="w-4 h-4" /> ENTREGUE
       </span>
     );
   }
 
   return (
-    <span className={`font-black flex items-center gap-1 ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-accent"}`}>
-      <Clock className="w-3.5 h-3.5" /> {timeLeft || "Calculando..."}
+    <span className={`font-black flex items-center gap-1 text-sm ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-accent"}`}>
+      <Clock className="w-4 h-4" /> {timeLeft || "Calculando..."}
     </span>
   );
 }
@@ -119,7 +118,8 @@ function LeaderDashboardContent() {
 
   const missionsQuery = useMemoFirebase(() => {
     if (!user) return null;
-    return query(collection(db, "missions"), orderBy("createdAt", "desc"));
+    // Limitado a 4 missões para foco operacional e melhor leitura
+    return query(collection(db, "missions"), orderBy("createdAt", "desc"), limit(4));
   }, [db, user]);
 
   const { data: missions, isLoading } = useCollection(missionsQuery);
@@ -158,7 +158,6 @@ function LeaderDashboardContent() {
 
     setIsSubmitting(true);
 
-    // Simulação de processamento tático
     setTimeout(() => {
       updateDocumentNonBlocking(doc(db, "missions", selectedMission.id), {
         status: "Concluída",
@@ -228,33 +227,35 @@ function LeaderDashboardContent() {
           {isLoading ? (
             <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {missions?.map((mission) => (
                 <Card key={mission.id} className="bg-card border-none hover:ring-2 hover:ring-accent/50 transition-all overflow-hidden group border-b-4 border-primary">
-                  <div className={`h-1 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
-                  <CardHeader className="pb-2">
+                  <div className={`h-1.5 w-full ${mission.urgency?.includes("1h") ? "bg-red-500" : mission.urgency?.includes("3h") ? "bg-yellow-500" : "bg-green-500"}`} />
+                  <CardHeader className="pb-4">
                     <div className="flex justify-between items-start">
-                      <div className="flex flex-col gap-1">
-                        <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[10px] w-fit">ID: {mission.id.slice(0,5)}</Badge>
-                        <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                      <div className="flex flex-col gap-1.5">
+                        <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[11px] w-fit px-3">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
+                        <span className="text-[11px] text-muted-foreground font-black uppercase flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-blue-400" /> {format(new Date(mission.createdAt), "dd 'de' MMMM, HH:mm", { locale: ptBR })}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 text-accent font-black">
-                        <Zap className="w-4 h-4 fill-accent" /> ₵ {mission.reward}
+                      <div className="flex items-center gap-1.5 text-accent font-black text-lg">
+                        <Zap className="w-5 h-5 fill-accent" /> ₵ {mission.reward}
                       </div>
                     </div>
-                    <CardTitle className="text-xl font-headline text-white mt-4">{mission.title}</CardTitle>
+                    <CardTitle className="text-2xl font-headline text-white mt-6 tracking-tight">{mission.title}</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-6">
-                    <p className="text-sm text-muted-foreground line-clamp-2">{mission.description}</p>
-                    <div className="flex flex-col gap-3 p-4 bg-secondary/30 rounded-xl border border-white/5">
-                      <div className="flex justify-between items-center text-xs">
-                        <span className="text-muted-foreground uppercase font-black tracking-widest">Urgência</span>
-                        <span className="text-white font-bold">{mission.urgency}</span>
+                  <CardContent className="space-y-8">
+                    <p className="text-base text-muted-foreground leading-relaxed">{mission.description}</p>
+                    <div className="flex flex-col gap-4 p-6 bg-secondary/30 rounded-2xl border border-white/5 shadow-inner">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">Urgência</span>
+                        <Badge variant="outline" className={`font-bold text-xs px-3 h-6 ${mission.urgency?.includes("1h") ? "border-red-500/50 text-red-500 bg-red-500/5" : "border-accent/50 text-accent bg-accent/5"}`}>
+                          {mission.urgency}
+                        </Badge>
                       </div>
-                      <div className="flex justify-between items-center text-xs">
-                        <span className="text-muted-foreground uppercase font-black tracking-widest">Prazo</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">Prazo Estimado</span>
                         <CountdownTimer createdAt={mission.createdAt} urgency={mission.urgency} status={mission.status} />
                       </div>
                     </div>
@@ -262,13 +263,13 @@ function LeaderDashboardContent() {
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                       <Button 
                         onClick={() => handleOpenSubmit(mission)}
-                        className="w-full bg-accent text-accent-foreground font-black py-6 rounded-xl transition-transform gap-2 hover:scale-[1.02] shadow-xl"
+                        className="w-full bg-accent text-accent-foreground font-black py-8 rounded-2xl transition-all gap-3 hover:scale-[1.01] shadow-2xl text-base uppercase tracking-widest border-b-4 border-black/20"
                       >
-                        <UploadCloud className="w-5 h-5" /> ENTREGAR MISSÃO
+                        <UploadCloud className="w-6 h-6" /> ENTREGAR MISSÃO AGORA
                       </Button>
                     ) : (
-                      <Button disabled className="w-full bg-secondary text-muted-foreground font-black py-6 rounded-xl gap-2">
-                        <CheckCircle2 className="w-5 h-5" /> MISSÃO ENTREGUE
+                      <Button disabled className="w-full bg-secondary/50 text-muted-foreground font-black py-8 rounded-2xl gap-3 text-base uppercase tracking-widest cursor-not-allowed">
+                        <CheckCircle2 className="w-6 h-6 text-green-500" /> MISSÃO SINCRONIZADA
                       </Button>
                     )}
                   </CardContent>
@@ -290,7 +291,7 @@ function LeaderDashboardContent() {
                     <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">C</AvatarFallback>
                   </Avatar>
                   <div className="bg-primary/10 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
-                    <p className="text-xs text-white">Olá! Recebi sua atualização sobre a missão LGPD. Algum impedimento técnico?</p>
+                    <p className="text-sm text-white">Olá! Recebi sua atualização sobre a missão LGPD. Algum impedimento técnico?</p>
                     <span className="text-[8px] text-muted-foreground mt-1 block">Coordenador • 14:20</span>
                   </div>
                 </div>
@@ -299,7 +300,7 @@ function LeaderDashboardContent() {
                     <AvatarFallback className="bg-accent/20 text-accent font-bold text-[10px]">L</AvatarFallback>
                   </Avatar>
                   <div className="bg-accent/10 p-3 rounded-2xl rounded-tr-none max-w-[80%]">
-                    <p className="text-xs text-white">Tudo certo, Coordenador. Apenas revisando as últimas cláusulas. Envio até o final do dia.</p>
+                    <p className="text-sm text-white">Tudo certo, Coordenador. Apenas revisando as últimas cláusulas. Envio até o final do dia.</p>
                     <span className="text-[8px] text-muted-foreground mt-1 block text-right">Você • 14:22</span>
                   </div>
                 </div>
@@ -371,7 +372,6 @@ function LeaderDashboardContent() {
         </TabsContent>
       </Tabs>
 
-      {/* Diálogo de Envio de Prova Adaptativo */}
       <Dialog open={isSubmitDialogOpen} onOpenChange={setIsSubmitDialogOpen}>
         <DialogContent className="bg-card border-white/10 text-white sm:max-w-[550px] p-0 overflow-hidden rounded-3xl">
           <div className="p-6 bg-secondary/30 border-b border-white/5">
@@ -389,12 +389,10 @@ function LeaderDashboardContent() {
           </div>
           
           <div className="p-6 space-y-8">
-            {/* Seletor de Meio de Envio */}
             <div className="space-y-4">
               <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Escolha o Meio de Envio</Label>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Opção Mobile/Tablet (Câmera) */}
                 <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-accent/5 hover:border-accent/20 transition-all cursor-pointer group text-center">
                   <div className="p-3 rounded-full bg-accent/10 text-accent group-hover:scale-110 transition-transform">
                     <Camera className="w-6 h-6" />
@@ -406,7 +404,6 @@ function LeaderDashboardContent() {
                   <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
                 </label>
 
-                {/* Opção PC (Arquivos) */}
                 <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-primary/5 hover:border-primary/20 transition-all cursor-pointer group text-center">
                   <div className="p-3 rounded-full bg-primary/10 text-primary group-hover:scale-110 transition-transform">
                     <Monitor className="w-6 h-6" />
