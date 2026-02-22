@@ -25,7 +25,12 @@ import {
   Star,
   Crown,
   FileUp,
-  UploadCloud
+  UploadCloud,
+  Monitor,
+  Smartphone,
+  Tablet,
+  Image as ImageIcon,
+  CheckCircle2
 } from "lucide-react";
 import { 
   Dialog, 
@@ -76,14 +81,14 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
   if (status === "Concluída" || status === "Finalizada") {
     return (
       <span className="text-green-500 font-black flex items-center gap-1">
-        <Clock className="w-3 h-3" /> ENTREGUE
+        <CheckCircle2 className="w-3.5 h-3.5" /> ENTREGUE
       </span>
     );
   }
 
   return (
     <span className={`font-black flex items-center gap-1 ${timeLeft === "EXPIRADA" ? "text-red-500" : "text-accent"}`}>
-      <Clock className="w-3 h-3" /> {timeLeft || "Calculando..."}
+      <Clock className="w-3.5 h-3.5" /> {timeLeft || "Calculando..."}
     </span>
   );
 }
@@ -99,6 +104,7 @@ function LeaderDashboardContent() {
   const [selectedMission, setSelectedMission] = useState<any>(null);
   const [proofDescription, setProofDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -125,19 +131,34 @@ function LeaderDashboardContent() {
   const handleOpenSubmit = (mission: any) => {
     setSelectedMission(mission);
     setProofDescription("");
+    setAttachedFiles([]);
     setIsSubmitDialogOpen(true);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setAttachedFiles(Array.from(e.target.files));
+      toast({
+        title: "Arquivo Anexado",
+        description: `${e.target.files.length} arquivo(s) prontos para upload.`,
+      });
+    }
   };
 
   const handleConfirmSubmission = () => {
     if (!selectedMission) return;
     if (!proofDescription.trim()) {
-      toast({ variant: "destructive", title: "Atenção", description: "Por favor, insira uma descrição da execução." });
+      toast({ variant: "destructive", title: "Descrição Obrigatória", description: "Por favor, detalhe como a missão foi concluída." });
+      return;
+    }
+    if (attachedFiles.length === 0) {
+      toast({ variant: "destructive", title: "Evidência Ausente", description: "É necessário anexar pelo menos um arquivo ou foto como prova." });
       return;
     }
 
     setIsSubmitting(true);
 
-    // Simulação de delay de upload
+    // Simulação de processamento tático
     setTimeout(() => {
       updateDocumentNonBlocking(doc(db, "missions", selectedMission.id), {
         status: "Concluída",
@@ -147,16 +168,17 @@ function LeaderDashboardContent() {
       });
 
       toast({
-        title: "Prova Enviada! ☁️",
-        description: `Sua evidência para "${selectedMission.title}" foi salva com sucesso.`,
+        title: "Missão Sincronizada! ☁️",
+        description: `As evidências de "${selectedMission.title}" foram enviadas para avaliação.`,
       });
       
       setCoins(prev => prev + (selectedMission.reward || 0));
       setIsSubmitDialogOpen(false);
       setSelectedMission(null);
       setProofDescription("");
+      setAttachedFiles([]);
       setIsSubmitting(false);
-    }, 1000);
+    }, 1500);
   };
 
   const handleSendChat = () => {
@@ -240,13 +262,13 @@ function LeaderDashboardContent() {
                     {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                       <Button 
                         onClick={() => handleOpenSubmit(mission)}
-                        className="w-full bg-accent text-accent-foreground font-black py-6 rounded-xl transition-transform gap-2 hover:scale-[1.02]"
+                        className="w-full bg-accent text-accent-foreground font-black py-6 rounded-xl transition-transform gap-2 hover:scale-[1.02] shadow-xl"
                       >
-                        <Camera className="w-5 h-5" /> ENVIAR PROVA
+                        <UploadCloud className="w-5 h-5" /> ENTREGAR MISSÃO
                       </Button>
                     ) : (
                       <Button disabled className="w-full bg-secondary text-muted-foreground font-black py-6 rounded-xl gap-2">
-                        MISSÃO ENTREGUE
+                        <CheckCircle2 className="w-5 h-5" /> MISSÃO ENTREGUE
                       </Button>
                     )}
                   </CardContent>
@@ -349,64 +371,100 @@ function LeaderDashboardContent() {
         </TabsContent>
       </Tabs>
 
-      {/* Diálogo de Envio de Prova */}
+      {/* Diálogo de Envio de Prova Adaptativo */}
       <Dialog open={isSubmitDialogOpen} onOpenChange={setIsSubmitDialogOpen}>
-        <DialogContent className="bg-card border-white/10 text-white sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-headline flex items-center gap-2">
-              <UploadCloud className="w-6 h-6 text-accent" /> Enviar Evidência
-            </DialogTitle>
-            <DialogDescription className="text-muted-foreground text-xs uppercase font-black tracking-widest">
-              Missão: {selectedMission?.title}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-6 py-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Arquivos da Missão (PDF, Imagens, Logs)</Label>
-              <div className="border-2 border-dashed border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 bg-secondary/20 hover:bg-secondary/40 transition-all cursor-pointer group">
-                <FileUp className="w-8 h-8 text-accent opacity-40 group-hover:scale-110 transition-transform" />
-                <div className="text-center">
-                  <p className="text-xs font-bold text-white">Clique para selecionar arquivos</p>
-                  <p className="text-[10px] text-muted-foreground">ou arraste e solte aqui</p>
+        <DialogContent className="bg-card border-white/10 text-white sm:max-w-[550px] p-0 overflow-hidden rounded-3xl">
+          <div className="p-6 bg-secondary/30 border-b border-white/5">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-headline flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-accent/10 text-accent">
+                  <UploadCloud className="w-6 h-6" />
                 </div>
-                <Input type="file" className="hidden" multiple id="file-upload" />
+                Sincronizar Evidência
+              </DialogTitle>
+              <DialogDescription className="text-muted-foreground text-xs uppercase font-black tracking-widest mt-2">
+                Missão Selecionada: <span className="text-white">{selectedMission?.title}</span>
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+          
+          <div className="p-6 space-y-8">
+            {/* Seletor de Meio de Envio */}
+            <div className="space-y-4">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Escolha o Meio de Envio</Label>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Opção Mobile/Tablet (Câmera) */}
+                <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-accent/5 hover:border-accent/20 transition-all cursor-pointer group text-center">
+                  <div className="p-3 rounded-full bg-accent/10 text-accent group-hover:scale-110 transition-transform">
+                    <Camera className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">Mobile / Tablet</p>
+                    <p className="text-[10px] text-muted-foreground">Usar Câmera ou Galeria</p>
+                  </div>
+                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
+                </label>
+
+                {/* Opção PC (Arquivos) */}
+                <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-primary/5 hover:border-primary/20 transition-all cursor-pointer group text-center">
+                  <div className="p-3 rounded-full bg-primary/10 text-primary group-hover:scale-110 transition-transform">
+                    <Monitor className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">Desktop / PC</p>
+                    <p className="text-[10px] text-muted-foreground">Escolher Arquivos Locais</p>
+                  </div>
+                  <input type="file" multiple className="hidden" onChange={handleFileChange} />
+                </label>
               </div>
+
+              {attachedFiles.length > 0 && (
+                <div className="bg-green-500/10 border border-green-500/20 p-3 rounded-xl flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+                  <div className="flex items-center gap-2 text-xs text-green-500 font-bold">
+                    <ImageIcon className="w-4 h-4" />
+                    {attachedFiles.length} arquivo(s) prontos
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => setAttachedFiles([])} className="h-7 text-[10px] text-green-500/60 hover:text-green-500 uppercase font-black">Remover</Button>
+                </div>
+              )}
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Descrição da Execução</Label>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Relatório de Execução</Label>
               <Textarea 
-                placeholder="Descreva brevemente como a missão foi realizada e os principais resultados alcançados..." 
-                className="bg-secondary/50 border-white/5 min-h-[120px] text-sm focus:ring-accent"
+                placeholder="Descreva brevemente como a missão foi realizada e quais foram os resultados..." 
+                className="bg-secondary/50 border-white/5 min-h-[140px] text-sm focus:ring-accent rounded-2xl resize-none"
                 value={proofDescription}
                 onChange={(e) => setProofDescription(e.target.value)}
               />
             </div>
           </div>
 
-          <DialogFooter className="gap-3">
-            <Button 
-              variant="ghost" 
-              onClick={() => setIsSubmitDialogOpen(false)}
-              className="text-muted-foreground hover:text-white"
-            >
-              Cancelar
-            </Button>
-            <Button 
-              onClick={handleConfirmSubmission}
-              disabled={isSubmitting}
-              className="bg-accent text-accent-foreground font-black px-8 rounded-xl h-12 gap-2 shadow-lg border-b-4 border-black/20 active:border-b-0 transition-all"
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <Send className="w-4 h-4" /> ENVIAR E FINALIZAR
-                </>
-              )}
-            </Button>
-          </DialogFooter>
+          <div className="p-6 bg-secondary/20 border-t border-white/5">
+            <DialogFooter className="gap-3 sm:flex-row flex-col">
+              <Button 
+                variant="ghost" 
+                onClick={() => setIsSubmitDialogOpen(false)}
+                className="text-muted-foreground hover:text-white hover:bg-white/5 rounded-xl h-12"
+              >
+                Abortar
+              </Button>
+              <Button 
+                onClick={handleConfirmSubmission}
+                disabled={isSubmitting}
+                className="flex-1 bg-accent text-accent-foreground font-black px-8 rounded-xl h-12 gap-2 shadow-lg border-b-4 border-black/20 active:border-b-0 transition-all hover:scale-[1.02]"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <Send className="w-5 h-5" /> FINALIZAR OPERAÇÃO
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
