@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Zap, Gift, Coffee, Pizza, Laptop, PackageCheck, History } from "lucide-react";
+import { Zap, Gift, Coffee, Pizza, Laptop, PackageCheck, History, Plane } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
@@ -12,7 +12,7 @@ const rewards = [
   { id: 1, name: "Voucher Coffee Break", price: 150, icon: Coffee, desc: "Vale café e acompanhamento na rede parceira." },
   { id: 2, name: "Almoço VIP", price: 450, icon: Pizza, desc: "Almoço completo com acompanhante." },
   { id: 3, name: "Dia de Home Office Extra", price: 750, icon: Laptop, desc: "Liberação de um dia extra de trabalho remoto." },
-  { id: 4, name: "Gift Card Connecta", price: 1000, icon: Gift, desc: "Crédito de R$ 100,00 em lojas conveniadas." },
+  { id: 4, name: "Viagem de Fim de Semana", price: 1000, icon: Plane, desc: "Pacote completo para destino nacional parceiro." },
 ];
 
 export default function StorePage() {

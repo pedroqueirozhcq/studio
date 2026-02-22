@@ -57,7 +57,8 @@ import {
   Medal,
   Briefcase,
   Zap,
-  ShoppingBag
+  ShoppingBag,
+  Plane
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -128,10 +129,10 @@ function AdminDashboardContent() {
   const [newUser, setNewUser] = useState({ fullName: "", email: "", profileType: "Leader", team: "Equipe da Comunicação" });
 
   const [rewardsList, setRewardsList] = useState([
-    { id: '1', title: 'Voucher Coffee Break', cost: 500, target: 'Todos', description: 'Vale café e acompanhamento na rede parceira.' },
-    { id: '2', title: 'Almoço VIP Corporativo', cost: 1500, target: 'Líder', description: 'Almoço completo com acompanhante em restaurante conveniado.' },
-    { id: '3', title: 'Dia de Home Office Extra', cost: 3000, target: 'Equipe', description: 'Liberação de um dia de trabalho remoto fora da escala.' },
-    { id: '4', title: 'Gift Card Connecta Master', cost: 5000, target: 'Coordenador', description: 'Crédito de R$ 200,00 em lojas de tecnologia.' },
+    { id: '1', title: 'Voucher Coffee Break', cost: 150, target: 'Todos', description: 'Vale café e acompanhamento na rede parceira.' },
+    { id: '2', title: 'Almoço VIP', cost: 450, target: 'Líder', description: 'Almoço completo com acompanhante.' },
+    { id: '3', title: 'Dia de Home Office Extra', cost: 750, target: 'Equipe', description: 'Liberação de um dia de trabalho remoto fora da escala.' },
+    { id: '4', title: 'Viagem de Fim de Semana', cost: 1000, target: 'Coordenador', description: 'Pacote completo para destino nacional parceiro.' },
   ]);
 
   const calculateExecutionTime = (createdAt: string, deliveredAt?: string | null) => {
@@ -726,7 +727,10 @@ function AdminDashboardContent() {
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="secondary" className="bg-primary/10 text-primary uppercase text-[8px] font-black tracking-widest">{reward.target}</Badge>
-                    <div className="text-accent font-black flex items-center gap-1 text-sm"><Zap className="w-3 h-3 fill-accent" /> ₵ {reward.cost}</div>
+                    <div className="text-accent font-black flex items-center gap-1 text-sm">
+                      {reward.title.includes("Viagem") ? <Plane className="w-3 h-3 text-accent" /> : <Zap className="w-3 h-3 fill-accent" />} 
+                      ₵ {reward.cost}
+                    </div>
                   </div>
                   <CardTitle className="text-lg font-headline text-white">{reward.title}</CardTitle>
                 </CardHeader>
