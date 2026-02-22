@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,8 @@ import {
   Smartphone,
   Tablet,
   Image as ImageIcon,
-  CheckCircle2
+  CheckCircle2,
+  Filter
 } from "lucide-react";
 import { 
   Dialog, 
@@ -49,6 +50,8 @@ import { format, addHours, differenceInMinutes, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+
+const TEAMS = ["Equipe da Comunicação", "Equipe do Externo"];
 
 function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urgency: string; status: string }) {
   const [timeLeft, setTimeLeft] = useState<string>("");
@@ -104,6 +107,7 @@ function LeaderDashboardContent() {
   const [proofDescription, setProofDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [rankingTeam, setRankingTeam] = useState<string>("Todos");
 
   useEffect(() => {
     setIsMounted(true);
@@ -188,6 +192,20 @@ function LeaderDashboardContent() {
     setChatMsg("");
   };
 
+  // Mock Ranking Data for leaders
+  const rankingData = useMemo(() => {
+    const list = [
+      { id: "1", name: user?.displayName || "Você", team: profile?.team || "Equipe da Comunicação", level: 12, coins: coins },
+      { id: "2", name: "Ricardo Silva", team: "Equipe da Comunicação", level: 10, coins: 950 },
+      { id: "3", name: "Juliana Mendes", team: "Equipe do Externo", level: 11, coins: 1100 },
+      { id: "4", name: "Marcos Vinícius", team: "Equipe da Comunicação", level: 8, coins: 720 },
+      { id: "5", name: "Ana Paula", team: "Equipe do Externo", level: 14, coins: 1450 },
+    ];
+
+    if (rankingTeam === "Todos") return list.sort((a, b) => b.coins - a.coins);
+    return list.filter(item => item.team === rankingTeam).sort((a, b) => b.coins - a.coins);
+  }, [user, profile, coins, rankingTeam]);
+
   if (!isMounted) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[400px]">
@@ -214,7 +232,7 @@ function LeaderDashboardContent() {
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-6 h-6 text-blue-400" /> Operações Disponíveis
+              <ClipboardList className="w-6 h-6 text-blue-400" /> Minhas Missões
             </h2>
             <div className="flex items-center gap-4 bg-primary/20 px-6 py-2 rounded-full ring-2 ring-accent/50 shadow-lg">
               <Zap className="w-4 h-4 text-accent fill-accent" />
@@ -225,7 +243,7 @@ function LeaderDashboardContent() {
           {isLoading ? (
             <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
           ) : (
-            <div className="flex flex-col gap-4 max-w-5xl mx-auto">
+            <div className="flex flex-col gap-4 max-w-4xl mx-auto">
               {missions?.map((mission) => (
                 <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-accent/30 transition-all overflow-hidden group border-l-4 border-primary">
                   <CardHeader className="py-4">
@@ -269,11 +287,11 @@ function LeaderDashboardContent() {
                           onClick={() => handleOpenSubmit(mission)}
                           className="w-full md:w-auto bg-accent text-accent-foreground font-black px-6 h-10 rounded-lg transition-all gap-2 hover:scale-[1.02] shadow-lg text-[10px] uppercase tracking-widest border-b-2 border-black/20"
                         >
-                          <UploadCloud className="w-4 h-4" /> ENTREGAR MISSÃO
+                          <UploadCloud className="w-4 h-4" /> ENTREGAR PROVA
                         </Button>
                       ) : (
                         <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-4 h-10 rounded-lg text-[9px] font-black uppercase tracking-widest border border-green-500/20">
-                          <CheckCircle2 className="w-4 h-4" /> MISSÃO SINCRONIZADA
+                          <CheckCircle2 className="w-4 h-4" /> SINCRONIZADA
                         </div>
                       )}
                     </div>
@@ -328,10 +346,25 @@ function LeaderDashboardContent() {
         </TabsContent>
 
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
-          <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-            <Trophy className="w-6 h-6 text-yellow-500" /> Ranking de Operadores
-          </h2>
-          <Card className="bg-card border-none overflow-hidden border-t-4 border-primary">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 max-w-5xl mx-auto">
+            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
+              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking
+            </h2>
+            <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
+              {["Todos", ...TEAMS].map((team) => (
+                <Button 
+                  key={team} 
+                  variant={rankingTeam === team ? "default" : "ghost"}
+                  onClick={() => setRankingTeam(team)}
+                  className={`h-8 text-[10px] font-black uppercase tracking-widest px-4 rounded-lg ${rankingTeam === team ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
+                >
+                  {team}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <Card className="bg-card border-none overflow-hidden border-t-4 border-primary max-w-5xl mx-auto">
             <Table>
               <TableHeader className="bg-secondary/30">
                 <TableRow className="border-white/5">
@@ -343,34 +376,46 @@ function LeaderDashboardContent() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow className="border-white/5 bg-accent/5">
-                  <TableCell className="font-black text-lg px-6 text-accent">#1</TableCell>
-                  <TableCell className="text-white font-bold">{user?.displayName || "Você"}</TableCell>
-                  <TableCell className="text-[10px] font-black uppercase text-primary">{profile?.team || "---"}</TableCell>
-                  <TableCell className="text-muted-foreground">LVL 12</TableCell>
-                  <TableCell className="text-right px-6 text-accent font-black">₵ {coins}</TableCell>
-                </TableRow>
+                {rankingData.map((item, idx) => (
+                  <TableRow key={item.id} className={`border-white/5 ${item.name.includes("Você") ? "bg-accent/5" : "hover:bg-white/5 transition-colors"}`}>
+                    <TableCell className="font-black text-lg px-6">
+                      <div className="flex items-center gap-2">
+                        <span className={idx === 0 ? "text-yellow-500" : "text-muted-foreground"}>#{idx + 1}</span>
+                        {idx === 0 && <Crown className="w-4 h-4 text-yellow-500" />}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-white font-bold">{item.name}</TableCell>
+                    <TableCell className="text-[10px] font-black uppercase text-primary">{item.team}</TableCell>
+                    <TableCell className="text-muted-foreground">LVL {item.level}</TableCell>
+                    <TableCell className="text-right px-6 text-accent font-black">₵ {item.coins}</TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </Card>
         </TabsContent>
 
         <TabsContent value="operational" className="space-y-8 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-accent">
-            <div>
-              <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-accent/30">
-                  <Zap className="w-4 h-4 text-accent fill-accent" />
-                  <span className="text-accent font-black">₵ {coins}</span>
+          <div className="max-w-5xl mx-auto space-y-8">
+            <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
+              <ShieldCheck className="w-6 h-6 text-emerald-400" /> Modo Operacional
+            </h2>
+            <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-accent shadow-2xl">
+              <div>
+                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-accent/30">
+                    <Zap className="w-4 h-4 text-accent fill-accent" />
+                    <span className="text-accent font-black">₵ {coins}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="w-full md:w-64 space-y-2">
-              <Progress value={levelProgress} className="h-3" indicatorClassName="bg-accent" />
-              <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-                <span>Progresso Nível</span>
-                <span className="text-accent">LVL 12</span>
+              <div className="w-full md:w-64 space-y-2">
+                <Progress value={levelProgress} className="h-3" indicatorClassName="bg-accent" />
+                <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
+                  <span>Progresso Nível</span>
+                  <span className="text-accent">LVL 12</span>
+                </div>
               </div>
             </div>
           </div>
