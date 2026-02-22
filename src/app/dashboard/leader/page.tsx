@@ -77,38 +77,6 @@ function CountdownTimer({ createdAt, urgency, status }: { createdAt: string; urg
   );
 }
 
-function PerformanceSeals() {
-  const seals = [
-    { name: "Invicto", icon: ShieldCheck, color: "text-blue-400", desc: "10 missões sem falhas" },
-    { name: "Veloz", icon: Zap, color: "text-accent", desc: "Conclusão em < 24h" },
-    { name: "Executor", icon: Star, color: "text-primary", desc: "Top 3 do Ranking" },
-    { name: "Elite", icon: Crown, color: "text-purple-400", desc: "Nível 10 alcançado" },
-  ];
-
-  return (
-    <div className="flex items-center gap-2 mt-2">
-      <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground mr-2 opacity-50">Selo de Alta Performance:</span>
-      <TooltipProvider>
-        <div className="flex gap-1.5">
-          {seals.map((seal) => (
-            <Tooltip key={seal.name}>
-              <TooltipTrigger asChild>
-                <div className={`p-1.5 rounded-lg bg-white/5 border border-white/5 cursor-help hover:bg-white/10 transition-colors`}>
-                  <seal.icon className={`w-3 h-3 ${seal.color}`} />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent className="bg-card border-white/10">
-                <p className="text-[10px] font-black uppercase tracking-widest text-white">{seal.name}</p>
-                <p className="text-[9px] text-muted-foreground">{seal.desc}</p>
-              </TooltipContent>
-            </Tooltip>
-          ))}
-        </div>
-      </TooltipProvider>
-    </div>
-  );
-}
-
 function LeaderDashboardContent() {
   const db = useFirestore();
   const { user } = useUser();
@@ -162,7 +130,6 @@ function LeaderDashboardContent() {
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">Modo <span className="text-accent">Operacional</span></h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">Execução e Metas em Tempo Real</p>
-          <PerformanceSeals />
         </div>
         {profile?.team && (
           <Badge variant="secondary" className="bg-primary text-primary-foreground border-primary/20 h-10 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 shadow-lg">
