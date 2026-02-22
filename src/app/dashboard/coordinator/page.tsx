@@ -187,7 +187,7 @@ function CoordinatorDashboardContent() {
 
     toast({
       title: "Mensagem enviada",
-      description: `As diretrizes foram transmitidas para ${leaderName}.`,
+      description: `As orientações foram transmitidas para ${leaderName}.`,
     });
     setMessage("");
   };
@@ -410,7 +410,7 @@ function CoordinatorDashboardContent() {
               <h2 className="text-lg font-headline text-white flex items-center gap-2">
                 <Inbox className="w-5 h-5 text-accent" /> Avaliação de Entregas
               </h2>
-              <div className="flex gap-2 w-full md:w-auto">
+              <div className="flex gap-2 w-full md:auto">
                 <div className="relative flex-1 md:w-40">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                   <Input 
