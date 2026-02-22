@@ -467,7 +467,7 @@ function CoordinatorDashboardContent() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <h2 className="text-xl font-headline text-white flex items-center gap-2">
-                <Trophy className="w-6 h-6 text-yellow-500" /> Classificação Operacional
+                <Trophy className="w-6 h-6 text-yellow-500" /> Classificação
               </h2>
               <p className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest mt-1">Ranking de Performance por Missões Concluídas</p>
             </div>
