@@ -54,10 +54,10 @@ export default function DashboardSidebar() {
     try {
       await signOut(auth);
       localStorage.removeItem("user_role");
-      toast({ title: "Sessão Encerrada", description: "Você saiu do sistema com segurança." });
+      toast({ title: "Sessão Encerrada", description: "Você saiu do sistema com segurança.", duration: 3000 });
       router.push("/");
     } catch (error) {
-      toast({ variant: "destructive", title: "Erro ao sair", description: "Não foi possível encerrar a sessão." });
+      toast({ variant: "destructive", title: "Erro ao sair", description: "Não foi possível encerrar a sessão.", duration: 3000 });
     }
   };
 
@@ -106,7 +106,6 @@ export default function DashboardSidebar() {
               src={logoUrl} 
               alt="Connecta Logo" 
               className="w-full h-full object-contain rounded-full shadow-lg"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           </div>
           <span className="font-headline text-2xl tracking-tighter text-white">
@@ -118,19 +117,17 @@ export default function DashboardSidebar() {
       <SidebarContent>
         {navItems.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Navegação Principal</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Operações</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {navItems.map((item) => {
-                  const isActive = (pathname.includes(item.href.split('?')[0]) && currentTab === item.tab) || 
-                                 (!currentTab && item.tab === (isAdmin || isCoord ? "bi" : "missions") && pathname.includes(item.href.split('?')[0]));
-
+                  const isActive = (pathname.includes(item.href.split('?')[0]) && currentTab === item.tab);
                   return (
                     <SidebarMenuItem key={item.name}>
                       <SidebarMenuButton asChild isActive={isActive}>
-                        <Link href={item.href} className="gap-3 py-6 text-primary-foreground/80 hover:text-primary">
+                        <Link href={item.href} className="gap-3 py-6 hover:text-primary transition-colors">
                           <item.icon className={isActive ? "text-primary" : "text-muted-foreground"} />
-                          <span className="font-medium">{item.name}</span>
+                          <span className="font-bold text-xs uppercase tracking-widest">{item.name}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -143,14 +140,14 @@ export default function DashboardSidebar() {
 
         {!isAdmin && role && (
           <SidebarGroup className="mt-4">
-            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Economia & Prêmios</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Ativos & Prêmios</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/store"}>
                     <Link href="/dashboard/store" className="gap-3 py-6">
                       <ShoppingBag className={pathname === "/dashboard/store" ? "text-primary" : "text-muted-foreground"} />
-                      <span>Loja de Prêmios</span>
+                      <span className="font-bold text-xs uppercase tracking-widest">Loja de Prêmios</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -158,7 +155,7 @@ export default function DashboardSidebar() {
                   <SidebarMenuButton asChild isActive={pathname === "/dashboard/chest"}>
                     <Link href="/dashboard/chest" className="gap-3 py-6">
                       <Box className={pathname === "/dashboard/chest" ? "text-primary" : "text-muted-foreground"} />
-                      <span>Meu Baú Digital</span>
+                      <span className="font-bold text-xs uppercase tracking-widest">Baú Digital</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -168,14 +165,14 @@ export default function DashboardSidebar() {
         )}
 
         <SidebarGroup className="mt-4">
-          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Conta & Ajustes</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest px-4 opacity-50">Configurações</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname === "/dashboard/profile"}>
                   <Link href="/dashboard/profile" className="gap-3 py-6">
                     <UserCircle className={pathname === "/dashboard/profile" ? "text-primary" : "text-muted-foreground"} />
-                    <span>Meu Perfil</span>
+                    <span className="font-bold text-xs uppercase tracking-widest">Meu Perfil</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -192,7 +189,7 @@ export default function DashboardSidebar() {
               onClick={handleSignOut}
             >
               <LogOut className="w-4 h-4 text-white" />
-              <span className="font-bold uppercase tracking-widest text-xs">Sair</span>
+              <span className="font-bold uppercase tracking-widest text-[10px]">Encerrar Sessão</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
