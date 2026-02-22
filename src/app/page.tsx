@@ -2,11 +2,26 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export default function WelcomePage() {
+  const [isMounted, setIsMounted] = useState(false);
   const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-6460757963-3223d.firebasestorage.app/o/WhatsApp%20Image%202025-02-21%20at%2014.19.49.jpeg?alt=media&token=96395b08-98f9-468b-b789-f5383569426f";
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background relative overflow-hidden">
@@ -14,11 +29,14 @@ export default function WelcomePage() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-primary/15 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700 w-full">
-        <div className="relative h-20 w-20 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
-          <img 
+        <div className="relative h-24 w-24 transition-all duration-500 hover:scale-110 hover:-translate-y-1 cursor-pointer group">
+          <Image 
             src={logoUrl} 
             alt="Connecta Logo" 
-            className="w-full h-full object-contain rounded-full shadow-2xl group-hover:shadow-primary/40 transition-shadow"
+            fill
+            className="object-contain rounded-full shadow-2xl group-hover:shadow-primary/40 transition-shadow"
+            priority
+            data-ai-hint="company logo"
           />
         </div>
 

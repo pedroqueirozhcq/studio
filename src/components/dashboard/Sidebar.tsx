@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -102,10 +103,13 @@ export default function DashboardSidebar() {
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="relative h-10 w-10 transition-all duration-500 group-hover:scale-110 group-hover:-translate-y-1">
-            <img 
+            <Image 
               src={logoUrl} 
               alt="Connecta Logo" 
-              className="w-full h-full object-contain rounded-full shadow-lg"
+              fill
+              className="object-contain rounded-full shadow-lg"
+              priority
+              data-ai-hint="company logo"
             />
           </div>
           <span className="font-headline text-2xl tracking-tighter text-white">
