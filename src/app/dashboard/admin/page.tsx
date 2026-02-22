@@ -3,7 +3,7 @@
 
 import { useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead, TableCell as TableCellUI } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -629,7 +629,7 @@ function AdminDashboardContent() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {["Todos", "Equipe", "Coordenador", "Líder"].map((f) => (
-                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => setRankingFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
+                <Button key={f} variant={rankingFilter === f ? "default" : "secondary"} onClick={() => rankingFilter === f ? null : setRankingFilter(f)} size="sm" className={`h-8 text-[10px] font-black uppercase tracking-widest ${rankingFilter === f ? 'bg-accent text-accent-foreground' : ''}`}>
                   {f}
                 </Button>
               ))}
@@ -685,7 +685,7 @@ function AdminDashboardContent() {
         <TabsContent value="rewards" className="space-y-6 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <h2 className="text-2xl font-headline text-white flex items-center gap-2">
-              <ShoppingBag className="w-6 h-6 text-primary" /> Loja de Ativos
+              <ShoppingBag className="w-6 h-6 text-primary" /> Loja
             </h2>
             <Dialog open={isRewardOpen} onOpenChange={setIsRewardOpen}>
               <DialogTrigger asChild>
@@ -721,7 +721,7 @@ function AdminDashboardContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {rewardsList.map((reward) => (
-              <Card key={reward.id} className="bg-card border-none shadow-xl hover:translate-y-[-4px] transition-all group overflow-hidden border-b-4 border-accent">
+              <Card key={reward.id} className="bg-card border-none shadow-xl hover:translate-y-[-4px] transition-all group overflow-hidden border-b-4 border-accent flex flex-col h-full">
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="secondary" className="bg-primary/10 text-primary uppercase text-[8px] font-black tracking-widest">{reward.target}</Badge>
@@ -732,11 +732,16 @@ function AdminDashboardContent() {
                   </div>
                   <CardTitle className="text-lg font-headline text-white">{reward.title}</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px]">{reward.description}</p>
-                  <Button variant="ghost" className="w-full text-destructive hover:bg-destructive/10 h-8 text-[10px] font-black uppercase tracking-widest gap-2">
-                    <Trash2 className="w-3 h-3" /> Remover
-                  </Button>
+                <CardContent className="flex flex-col flex-1 pb-4">
+                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px] mb-4">{reward.description}</p>
+                  <div className="mt-auto flex gap-2">
+                    <Button variant="ghost" size="icon" className="h-10 w-10 text-accent hover:bg-accent/10 rounded-xl transition-colors">
+                      <Edit3 className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" className="flex-1 text-destructive hover:bg-destructive/10 h-10 text-[10px] font-black uppercase tracking-widest gap-2 rounded-xl border border-destructive/5 group-hover:border-destructive/20 transition-all">
+                      <Trash2 className="w-3.5 h-3.5" /> Remover
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
