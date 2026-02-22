@@ -543,7 +543,6 @@ function AdminDashboardContent() {
                     <TableHead>Urgência</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Tempo Exec.</TableHead>
-                    <TableHead>Moedas</TableHead>
                     <TableHead className="text-right px-6">Remover</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -577,7 +576,6 @@ function AdminDashboardContent() {
                           )}
                         </div>
                       </TableCellUI>
-                      <TableCellUI className="text-accent font-black">₵ {m.reward}</TableCellUI>
                       <TableCellUI className="text-right px-6"><Button variant="ghost" size="icon" onClick={() => { setSelectedMissionId(m.id); setIsMissionDeleteConfirmOpen(true); }} className="text-destructive hover:bg-destructive/10"><Trash2 className="w-4 h-4" /></Button></TableCellUI>
                     </TableRow>
                   ))}
