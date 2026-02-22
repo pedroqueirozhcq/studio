@@ -106,6 +106,9 @@ function LeaderDashboardContent() {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [rankingTeam, setRankingTeam] = useState<string>("Todos");
   
+  // Estados de Chat
+  const [chatTarget, setChatTarget] = useState<"Coordenador" | "Equipe">("Coordenador");
+  
   // Estados de Diagnóstico
   const [showDiagnostic, setShowDiagnostic] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -188,7 +191,7 @@ function LeaderDashboardContent() {
     if (!chatMsg) return;
     toast({
       title: "Mensagem enviada",
-      description: "Seu coordenador receberá esta notificação no painel tático.",
+      description: `Sua mensagem foi enviada para ${chatTarget.toLowerCase()}.`,
     });
     setChatMsg("");
   };
@@ -233,7 +236,7 @@ function LeaderDashboardContent() {
 
   const tabTitle = useMemo(() => {
     if (currentTab === "missions") return "Minhas Missões";
-    if (currentTab === "chat") return "Chat Direto";
+    if (currentTab === "chat") return "Chat";
     if (currentTab === "ranking") return "Ranking Geral";
     if (currentTab === "operational") return "Status";
     return "";
@@ -331,25 +334,44 @@ function LeaderDashboardContent() {
 
         <TabsContent value="chat" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-6">
-            <h2 className="text-xl font-headline flex items-center gap-2 text-white">
-              <MessageSquare className="w-5 h-5 text-primary" /> Canal de Orientação
-            </h2>
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+              <h2 className="text-xl font-headline flex items-center gap-2 text-white">
+                <MessageSquare className="w-5 h-5 text-primary" /> Chat
+              </h2>
+              <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
+                <Button 
+                  variant={chatTarget === "Coordenador" ? "default" : "ghost"}
+                  onClick={() => setChatTarget("Coordenador")}
+                  className={`h-8 text-[9px] font-black uppercase tracking-widest px-4 rounded-lg ${chatTarget === "Coordenador" ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+                >
+                  Coordenador
+                </Button>
+                <Button 
+                  variant={chatTarget === "Equipe" ? "default" : "ghost"}
+                  onClick={() => setChatTarget("Equipe")}
+                  className={`h-8 text-[9px] font-black uppercase tracking-widest px-4 rounded-lg ${chatTarget === "Equipe" ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+                >
+                  Equipe
+                </Button>
+              </div>
+            </div>
+
             <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-primary">
               <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
                 <div className="flex items-start gap-3">
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">C</AvatarFallback>
+                    <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">{chatTarget[0]}</AvatarFallback>
                   </Avatar>
                   <div className="bg-primary/10 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
-                    <p className="text-sm text-white">Olá! Como está o progresso das missões de hoje?</p>
-                    <span className="text-[8px] text-muted-foreground mt-1 block">Coordenador • 14:20</span>
+                    <p className="text-sm text-white">Olá! Como está o progresso das atividades para a {chatTarget.toLowerCase()} hoje?</p>
+                    <span className="text-[8px] text-muted-foreground mt-1 block">{chatTarget} • 14:20</span>
                   </div>
                 </div>
               </div>
               <div className="p-4 border-t border-white/5 bg-secondary/10">
                 <div className="flex gap-3">
                   <Textarea 
-                    placeholder="Sincronizar mensagem..." 
+                    placeholder={`Enviar mensagem para ${chatTarget.toLowerCase()}...`}
                     className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-primary"
                     value={chatMsg}
                     onChange={(e) => setChatMsg(e.target.value)}
