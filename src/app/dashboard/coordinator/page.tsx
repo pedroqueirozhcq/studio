@@ -21,7 +21,9 @@ import {
   CheckCircle2, 
   MessageSquare,
   Filter,
-  Check
+  Check,
+  ClipboardList,
+  AlertCircle
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -60,7 +62,7 @@ function MissionTimer({ createdAt, urgency }: { createdAt: string; urgency: stri
 
   return (
     <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-muted-foreground mt-1">
-      <Clock className="w-3 h-3" /> 
+      <Clock className="w-3 h-3 text-orange-400" /> 
       Prazo: <span className={timeLeft === "ATRASADA" ? "text-red-500" : "text-accent ml-1"}>{timeLeft}</span>
     </div>
   );
@@ -112,35 +114,43 @@ function CoordinatorDashboardContent() {
 
   const { data: leaders } = useCollection(teamLeadersQuery);
 
+  const teamMissionsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    // For MVP, we'll fetch all missions and filter in UI or by team if structure allowed
+    return query(collection(db, "missions"));
+  }, [db]);
+
+  const { data: allMissions } = useCollection(teamMissionsQuery);
+
+  const operationalMissions = useMemo(() => {
+    if (!allMissions) return [];
+    return allMissions.filter(m => m.status === "Em Andamento" || m.status === "Pendente");
+  }, [allMissions]);
+
   const metrics = [
-    { name: "Líderes", value: leaders?.length?.toString() || "7", icon: Users, iconColor: "text-blue-400" },
-    { name: "Missões em Curso", value: "8", icon: Activity, iconColor: "text-orange-400" },
+    { name: "Líderes", value: leaders?.length?.toString() || "0", icon: Users, iconColor: "text-blue-400" },
+    { name: "Missões em Curso", value: operationalMissions.length.toString(), icon: Activity, iconColor: "text-orange-400" },
     { name: "Meta Semanal", value: "64%", icon: Target, iconColor: "text-emerald-400", description: "Missões realizadas" },
-    { name: "Média Resposta", value: "23m 39s", icon: Clock, iconColor: "text-accent" },
+    { name: "Média Resposta", value: "23m", icon: Clock, iconColor: "text-accent" },
   ];
 
   const simulatedLeaders = [
-    { id: "s1", name: "Ricardo Silva", progress: 42, status: "ATIVO", missionsDone: 15, totalMissions: 20 },
-    { id: "s2", name: "Juliana Mendes", progress: 58, status: "ATIVO", missionsDone: 22, totalMissions: 25 },
-    { id: "s3", name: "Marcos Vinícius", progress: 35, status: "ATIVO", missionsDone: 10, totalMissions: 18 },
-    { id: "s4", name: "Ana Paula", progress: 67, status: "ATIVO", missionsDone: 30, totalMissions: 35 },
-    { id: "s5", name: "Felipe Torres", progress: 72, status: "AUSENTE", missionsDone: 18, totalMissions: 20 },
-    { id: "s6", name: "Beatriz Lemos", progress: 88, status: "ATIVO", missionsDone: 45, totalMissions: 50 },
-    { id: "s7", name: "Gustavo Henrique", progress: 95, status: "ATIVO", missionsDone: 58, totalMissions: 60 },
+    { id: "s1", name: "Ricardo Silva", email: "ricardo@connecta.com", progress: 42, status: "ATIVO", missionsDone: 15, totalMissions: 20 },
+    { id: "s2", name: "Juliana Mendes", email: "juliana@connecta.com", progress: 58, status: "ATIVO", missionsDone: 22, totalMissions: 25 },
+    { id: "s3", name: "Marcos Vinícius", email: "marcos@connecta.com", progress: 35, status: "ATIVO", missionsDone: 10, totalMissions: 18 },
+    { id: "s4", name: "Ana Paula", email: "ana@connecta.com", progress: 67, status: "ATIVO", missionsDone: 30, totalMissions: 35 },
   ];
 
   const filteredLeaders = useMemo(() => {
     return simulatedLeaders.filter(l => 
-      l.name.toLowerCase().includes(searchQuery.toLowerCase())
+      l.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      l.email.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [searchQuery]);
 
-  // Entregas simuladas para avaliação
   const [teamDeliveries, setTeamDeliveries] = useState([
     { id: "DEL-01", leaderName: "Ricardo Silva", missionTitle: "Auditoria Setor A", createdAt: new Date(Date.now() - 3600000).toISOString(), rating: 0, status: "Pendente" },
     { id: "DEL-02", leaderName: "Juliana Mendes", missionTitle: "Otimização Cloud", createdAt: new Date(Date.now() - 7200000).toISOString(), rating: 0, status: "Pendente" },
-    { id: "DEL-03", leaderName: "Marcos Vinícius", missionTitle: "Treinamento LGPD", createdAt: new Date(Date.now() - 10800000).toISOString(), rating: 0, status: "Pendente" },
-    { id: "DEL-04", leaderName: "Ana Paula", missionTitle: "Sincronização Backup", createdAt: new Date(Date.now() - 14400000).toISOString(), rating: 4, status: "Avaliada" },
   ]);
 
   const filteredDeliveries = useMemo(() => {
@@ -191,44 +201,41 @@ function CoordinatorDashboardContent() {
         <TabsContent value="bi" className="space-y-4 m-0 outline-none">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {metrics.map((metric) => (
-              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[120px] flex flex-col justify-center p-6">
+              <Card key={metric.name} className="bg-card border-none shadow-lg border-b-2 border-accent min-h-[100px] flex flex-col justify-center p-5">
                 <CardHeader className="flex flex-row items-center justify-between pb-1 space-y-0 p-0 mb-2">
                   <div className="flex flex-col">
-                    <CardTitle className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
+                    <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{metric.name}</CardTitle>
                     {metric.description && <span className="text-[8px] text-accent font-bold uppercase mt-0.5">{metric.description}</span>}
                   </div>
-                  <div className={`p-2.5 rounded-lg bg-secondary/50 ${metric.iconColor}`}>
-                    <metric.icon className="h-5 w-5" />
+                  <div className={`p-2 rounded-lg bg-secondary/50 ${metric.iconColor}`}>
+                    <metric.icon className="h-4 w-4" />
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="text-3xl font-black text-white">{metric.value}</div>
+                  <div className="text-2xl font-black text-white">{metric.value}</div>
                 </CardContent>
               </Card>
             ))}
           </div>
 
           <Card className="bg-card border-none border-l-4 border-primary shadow-xl">
-            <CardHeader className="py-4 px-6">
-              <CardTitle className="text-lg font-headline">Desempenho da Equipe: {profile?.team || "Operacional"}</CardTitle>
-              <CardDescription className="text-xs">Eficiência em tempo real dos líderes ativos.</CardDescription>
+            <CardHeader className="py-3 px-6">
+              <CardTitle className="text-md font-headline">Desempenho da Equipe</CardTitle>
+              <CardDescription className="text-[10px]">Monitoramento em tempo real dos líderes ativos.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4 py-2 px-6 pb-6">
+            <CardContent className="space-y-3 py-2 px-6 pb-6">
               {simulatedLeaders.map((leader) => (
-                <div key={leader.id} className="space-y-1.5">
+                <div key={leader.id} className="space-y-1">
                   <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-lg bg-accent/10 flex items-center justify-center text-[9px] font-bold ring-1 ring-accent/20 text-accent">
-                        {leader.name.split(' ').map((n: string) => n[0]).join('')}
-                      </div>
-                      <span className="text-xs text-white font-medium">{leader.name}</span>
+                    <div className="flex items-center gap-2">
+                      <Avatar className="h-5 w-5">
+                        <AvatarFallback className="bg-accent/10 text-accent font-bold text-[8px]">{leader.name[0]}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-[11px] text-white font-medium">{leader.name}</span>
                     </div>
-                    <span className="text-[10px] text-accent font-black">LVL {10 + (parseInt(leader.id.replace('s','')) * 2)}</span>
+                    <span className="text-[9px] text-accent font-black">{leader.progress}% Concluído</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Progress value={leader.progress} className="h-1.5 flex-1" indicatorClassName="bg-accent" />
-                    <span className={`text-[9px] font-bold text-accent min-w-[30px] text-right`}>{leader.progress}%</span>
-                  </div>
+                  <Progress value={leader.progress} className="h-1" indicatorClassName="bg-accent" />
                 </div>
               ))}
             </CardContent>
@@ -237,14 +244,14 @@ function CoordinatorDashboardContent() {
 
         <TabsContent value="team" className="space-y-4 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <h2 className="text-xl font-headline text-white flex items-center gap-2">
+            <h2 className="text-lg font-headline text-white flex items-center gap-2">
               <Users className="w-5 h-5 text-blue-400" /> Minha Equipe
             </h2>
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input 
-                placeholder="Pesquisar por nome..." 
-                className="bg-card border-white/5 pl-9 h-9 text-xs focus:ring-accent"
+                placeholder="Nome ou e-mail..." 
+                className="bg-card border-white/5 pl-9 h-8 text-xs focus:ring-accent"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -253,66 +260,57 @@ function CoordinatorDashboardContent() {
 
           <div className="grid grid-cols-1 gap-3">
             {filteredLeaders.map((leader) => (
-              <Card key={leader.id} className="bg-card border-none p-4 hover:border-accent/30 transition-all border border-transparent shadow-lg">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 flex-1">
-                    <Avatar className="h-10 w-10 rounded-xl ring-2 ring-accent/20">
-                      <AvatarFallback className="bg-accent/10 text-accent font-bold text-xs">
-                         {leader.name.split(' ').map((n: string) => n[0]).join('')}
-                      </AvatarFallback>
+              <Card key={leader.id} className="bg-card border-none p-4 hover:border-accent/20 transition-all border border-transparent shadow-md">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 flex-1">
+                    <Avatar className="h-9 w-9 rounded-lg ring-1 ring-accent/20">
+                      <AvatarFallback className="bg-accent/10 text-accent font-bold text-[10px]">{leader.name[0]}</AvatarFallback>
                     </Avatar>
                     <div className="space-y-0.5">
-                      <h4 className="text-white font-bold text-xs">{leader.name}</h4>
-                      <p className="text-[8px] text-muted-foreground uppercase tracking-widest font-bold">Líder Operacional</p>
-                      <div className="flex gap-1.5 mt-1">
-                        <Badge className={`${leader.status === 'ATIVO' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'} border-none text-[8px] px-1.5 h-4 font-black uppercase tracking-widest`}>
-                          {leader.status}
-                        </Badge>
-                      </div>
+                      <h4 className="text-white font-bold text-[11px]">{leader.name}</h4>
+                      <p className="text-[8px] text-muted-foreground uppercase font-black">{leader.email}</p>
+                      <Badge className={`${leader.status === 'ATIVO' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'} border-none text-[7px] px-1.5 h-3.5 font-black uppercase tracking-widest mt-1`}>
+                        {leader.status}
+                      </Badge>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-6 md:px-6 md:border-l border-white/5 flex-1 justify-between">
-                    <div>
-                      <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Status Performance</div>
-                      <div className="flex items-center gap-2">
-                        <Progress value={leader.progress} className="h-1.5 w-24" indicatorClassName="bg-accent" />
-                        <span className="text-[9px] font-black text-accent">{leader.progress}%</span>
-                      </div>
+                  <div className="flex-1 space-y-1 px-4 md:border-l border-white/5">
+                    <div className="flex justify-between text-[8px] font-black text-muted-foreground uppercase tracking-widest">
+                      <span>Performance Geral</span>
+                      <span className="text-accent">{leader.progress}%</span>
                     </div>
-                    <div>
-                      <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Missões Finalizadas</div>
-                      <div className="text-white font-black text-xs">{leader.missionsDone} / {leader.totalMissions}</div>
+                    <Progress value={leader.progress} className="h-1" indicatorClassName="bg-accent" />
+                    <div className="text-[8px] text-muted-foreground mt-1">
+                      Finalizadas: <span className="text-white font-bold">{leader.missionsDone}/{leader.totalMissions}</span>
                     </div>
                   </div>
 
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" className="border-primary/20 text-primary hover:bg-primary/10 gap-2 font-black h-8 px-4 rounded-lg uppercase tracking-widest text-[9px]">
+                      <Button variant="outline" className="border-accent/20 text-accent hover:bg-accent/10 gap-2 font-black h-8 px-4 rounded-lg uppercase tracking-widest text-[9px]">
                         <MessageSquare className="w-3.5 h-3.5" /> Chat
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="bg-card border-white/10 text-white sm:max-w-[400px]">
                       <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-accent/10 text-accent font-bold text-xs">{leader.name.split(' ').map((n: string) => n[0]).join('')}</AvatarFallback>
-                          </Avatar>
+                          <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">{leader.name[0]}</div>
                           <div className="text-left">
-                            <div className="text-md font-headline">Chat com {leader.name}</div>
-                            <div className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Canal Direto Tático</div>
+                            <div className="text-md font-headline">Chat Direto: {leader.name}</div>
+                            <div className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">Canal de Orientação</div>
                           </div>
                         </DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 py-3">
-                        <div className="bg-secondary/30 p-4 rounded-xl border border-white/5 min-h-[150px] flex flex-col justify-end gap-3">
-                           <div className="bg-primary/20 p-2.5 rounded-2xl rounded-tr-none self-end max-w-[80%]">
-                            <p className="text-[10px] text-white">Olá {leader.name.split(' ')[0]}, aguardo a entrega da missão auditoria.</p>
-                            <span className="text-[8px] text-muted-foreground mt-1 block text-right">14:20</span>
+                        <div className="bg-secondary/20 p-4 rounded-xl border border-white/5 min-h-[120px] flex flex-col justify-end">
+                           <div className="bg-accent/10 p-2.5 rounded-2xl rounded-tr-none self-end max-w-[85%] border border-accent/20">
+                            <p className="text-[10px] text-white">Olá {leader.name.split(' ')[0]}, precisamos alinhar os prazos das novas missões.</p>
+                            <span className="text-[7px] text-muted-foreground mt-1 block text-right">Agora</span>
                           </div>
                         </div>
                         <Textarea 
-                          placeholder="Digite sua mensagem..." 
+                          placeholder="Instruções ou orientações..." 
                           className="bg-secondary border-white/5 min-h-[60px] text-xs focus:ring-accent"
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
@@ -321,7 +319,7 @@ function CoordinatorDashboardContent() {
                       <DialogFooter>
                         <Button 
                           onClick={() => handleSendMessage(leader.name)}
-                          className="w-full bg-accent text-accent-foreground font-black h-10 rounded-lg gap-2 text-xs"
+                          className="w-full bg-accent text-accent-foreground font-black h-10 rounded-lg gap-2 text-[10px] uppercase tracking-widest"
                         >
                           <Send className="w-3.5 h-3.5" /> ENVIAR DIRETRIZ
                         </Button>
@@ -334,27 +332,61 @@ function CoordinatorDashboardContent() {
           </div>
         </TabsContent>
 
-        <TabsContent value="missions" className="space-y-6 m-0 outline-none">
-          <div className="flex flex-col gap-6">
+        <TabsContent value="missions" className="space-y-8 m-0 outline-none">
+          <div className="space-y-6">
+            <h2 className="text-lg font-headline text-white flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-blue-400" /> Missões Designadas
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {operationalMissions.map(m => (
+                <Card key={m.id} className="bg-card border-none border-b-2 border-primary overflow-hidden group">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-0.5">
+                        <h3 className="text-xs font-bold text-white group-hover:text-primary transition-colors">{m.title}</h3>
+                        <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">ID: {m.id.slice(0, 6)}</p>
+                      </div>
+                      <Badge variant="outline" className="border-primary/20 text-primary text-[8px] font-black uppercase tracking-widest">
+                        {m.status}
+                      </Badge>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground line-clamp-2">{m.description}</p>
+                    <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                      <MissionTimer createdAt={m.createdAt} urgency={m.urgency} />
+                      <div className="text-accent font-black text-[10px]">₵ {m.reward}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+              {operationalMissions.length === 0 && (
+                <div className="col-span-full py-8 bg-secondary/10 rounded-2xl border border-dashed border-white/5 text-center">
+                  <AlertCircle className="w-6 h-6 text-muted-foreground/30 mx-auto mb-2" />
+                  <p className="text-[10px] text-muted-foreground uppercase font-black">Nenhuma missão em execução</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-6 pt-8 border-t border-white/5">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <h2 className="text-xl font-headline text-white flex items-center gap-2">
-                <Inbox className="w-5 h-5 text-accent" /> Entregas da Equipe
+              <h2 className="text-lg font-headline text-white flex items-center gap-2">
+                <Inbox className="w-5 h-5 text-accent" /> Avaliação de Entregas
               </h2>
-              <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <div className="flex gap-2 w-full md:w-auto">
+                <div className="relative flex-1 md:w-40">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                   <Input 
-                    placeholder="Filtrar por Missão..." 
-                    className="bg-card border-white/5 pl-9 h-9 text-xs focus:ring-accent w-full md:w-48"
+                    placeholder="Missão..." 
+                    className="bg-card border-white/5 pl-8 h-8 text-[10px] focus:ring-accent"
                     value={deliverySearch}
                     onChange={(e) => setDeliverySearch(e.target.value)}
                   />
                 </div>
-                <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                <div className="relative flex-1 md:w-40">
+                  <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                   <Input 
-                    placeholder="Filtrar por Líder..." 
-                    className="bg-card border-white/5 pl-9 h-9 text-xs focus:ring-accent w-full md:w-48"
+                    placeholder="Líder..." 
+                    className="bg-card border-white/5 pl-8 h-8 text-[10px] focus:ring-accent"
                     value={participantSearch}
                     onChange={(e) => setParticipantSearch(e.target.value)}
                   />
@@ -362,26 +394,24 @@ function CoordinatorDashboardContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {filteredDeliveries.map(delivery => (
-                <Card key={delivery.id} className={`bg-secondary/10 border-white/5 overflow-hidden transition-all border-l-4 ${delivery.status === 'Avaliada' ? 'border-green-500 opacity-60' : 'border-accent'}`}>
+                <Card key={delivery.id} className={`bg-secondary/5 border-white/5 border-l-4 transition-all ${delivery.status === 'Avaliada' ? 'border-green-500 opacity-60' : 'border-accent'}`}>
                   <CardContent className="p-4 flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8 rounded-lg">
-                          <AvatarFallback className="bg-primary/20 text-primary text-[10px] font-black">{delivery.leaderName[0]}</AvatarFallback>
-                        </Avatar>
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px]">{delivery.leaderName[0]}</div>
                         <div>
-                          <h3 className="text-sm font-bold text-white">{delivery.missionTitle}</h3>
-                          <p className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">{delivery.leaderName}</p>
+                          <h3 className="text-[11px] font-bold text-white">{delivery.missionTitle}</h3>
+                          <p className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">{delivery.leaderName}</p>
                         </div>
                       </div>
-                      <p className="text-[10px] text-muted-foreground italic leading-relaxed">"Evidências sincronizadas no repositório tático. Aguardando validação do coordenador."</p>
+                      <p className="text-[9px] text-muted-foreground italic line-clamp-1">"Evidências sincronizadas no repositório. Aguardando validação tática."</p>
                     </div>
 
                     <div className="flex flex-col md:flex-row items-center gap-6">
-                      <div className="flex flex-col items-center md:items-end gap-2">
-                        <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Avaliação de Performance</span>
+                      <div className="flex flex-col items-center md:items-end gap-1.5">
+                        <span className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">Critério de Performance</span>
                         <StarRating 
                           rating={delivery.rating} 
                           onRate={(n) => delivery.status !== 'Avaliada' && handleRate(delivery.id, n)} 
@@ -389,15 +419,15 @@ function CoordinatorDashboardContent() {
                       </div>
 
                       {delivery.status === 'Avaliada' ? (
-                        <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border border-green-500/20">
-                          <Check className="w-4 h-4" /> CONCLUÍDA
+                        <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest border border-green-500/20">
+                          <Check className="w-3 h-3" /> AVALIADA
                         </div>
                       ) : (
                         <Button 
                           onClick={() => handleSendEvaluation(delivery.id)}
-                          className="bg-accent text-accent-foreground font-black text-[10px] uppercase tracking-widest h-10 px-8 rounded-xl shadow-lg hover:scale-105 transition-transform"
+                          className="bg-accent text-accent-foreground font-black text-[9px] uppercase tracking-widest h-9 px-6 rounded-lg shadow-lg hover:scale-105 transition-transform gap-2"
                         >
-                          <Send className="w-3.5 h-3.5 mr-2" /> ENVIAR NOTA
+                          <Send className="w-3 h-3" /> ENVIAR NOTA
                         </Button>
                       )}
                     </div>
@@ -405,9 +435,9 @@ function CoordinatorDashboardContent() {
                 </Card>
               ))}
               {filteredDeliveries.length === 0 && (
-                <div className="text-center py-12 bg-secondary/10 rounded-3xl border border-dashed border-white/5">
-                  <Inbox className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-xs text-muted-foreground">Nenhuma entrega encontrada para os critérios de busca.</p>
+                <div className="text-center py-10 bg-secondary/5 rounded-2xl border border-dashed border-white/5">
+                  <Inbox className="w-8 h-8 text-muted-foreground/20 mx-auto mb-2" />
+                  <p className="text-[9px] text-muted-foreground uppercase font-black">Sem entregas para avaliar</p>
                 </div>
               )}
             </div>
@@ -416,8 +446,8 @@ function CoordinatorDashboardContent() {
 
         <TabsContent value="ranking" className="space-y-6 m-0 outline-none">
           <div className="space-y-3">
-            <h2 className="text-xl font-headline text-white flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-accent" /> Ranking de Equipe
+            <h2 className="text-lg font-headline text-white flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-yellow-500" /> Ranking de Equipe
             </h2>
             <Card className="bg-card border-none overflow-hidden">
               <div className="p-3 space-y-2">
@@ -426,12 +456,12 @@ function CoordinatorDashboardContent() {
                   { pos: 2, name: "Você", score: 4200, current: true },
                   { pos: 3, name: "Carlos Eduardo", score: 3800 },
                 ].map((l) => (
-                  <div key={l.pos} className={`flex items-center justify-between p-3 rounded-lg ${l.current ? 'bg-primary/20 border-2 border-accent' : 'bg-secondary/20 border border-white/5'}`}>
+                  <div key={l.pos} className={`flex items-center justify-between p-3 rounded-lg ${l.current ? 'bg-accent/10 border border-accent/30' : 'bg-secondary/10 border border-white/5'}`}>
                     <div className="flex items-center gap-3">
-                      <span className={`text-lg font-black ${l.current ? 'text-accent' : 'text-white/20'}`}>#{l.pos}</span>
-                      <span className="text-xs text-white font-bold">{l.name}</span>
+                      <span className={`text-md font-black ${l.current ? 'text-accent' : 'text-white/20'}`}>#{l.pos}</span>
+                      <span className="text-[11px] text-white font-bold">{l.name}</span>
                     </div>
-                    <span className="text-accent font-black text-xs">{l.score} pts</span>
+                    <span className="text-accent font-black text-[11px]">{l.score} pts</span>
                   </div>
                 ))}
               </div>
