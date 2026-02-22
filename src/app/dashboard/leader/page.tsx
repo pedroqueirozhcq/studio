@@ -231,7 +231,7 @@ function LeaderDashboardContent() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-headline text-white tracking-tight">
-            {tabHeaderInfo.title} <span className="text-accent">{tabHeaderInfo.highlight}</span>
+            {tabHeaderInfo.title} <span className="text-primary">{tabHeaderInfo.highlight}</span>
           </h1>
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest font-bold opacity-60">
             {tabHeaderInfo.subtitle}
@@ -246,12 +246,12 @@ function LeaderDashboardContent() {
 
       <Tabs value={currentTab} className="w-full">
         <TabsContent value="missions" className="space-y-8 m-0 outline-none">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 max-w-4xl mx-auto">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <ClipboardList className="w-6 h-6 text-blue-400" /> Minhas Missões
+              <ClipboardList className="w-6 h-6 text-primary" /> Missões Recentes
             </h2>
-            <div className="flex items-center gap-4 bg-primary/20 px-6 py-2 rounded-full ring-2 ring-accent/50 shadow-lg">
-              <Zap className="w-4 h-4 text-accent fill-accent" />
+            <div className="flex items-center gap-4 bg-primary/10 px-6 py-2 rounded-full ring-1 ring-primary/30 shadow-lg">
+              <Zap className="w-4 h-4 text-primary fill-primary" />
               <span className="text-white font-black">₵ {coins}</span>
             </div>
           </div>
@@ -259,61 +259,51 @@ function LeaderDashboardContent() {
           {isLoading ? (
             <div className="flex justify-center p-20"><Loader2 className="w-10 h-10 animate-spin text-accent" /></div>
           ) : (
-            <div className="flex flex-col gap-4 max-w-4xl mx-auto">
+            <div className="flex flex-col gap-4 max-w-3xl mx-auto">
               {missions?.map((mission) => (
-                <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-accent/30 transition-all overflow-hidden group border-l-4 border-primary">
-                  <CardHeader className="py-4">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <Card key={mission.id} className="bg-card border-none hover:ring-1 hover:ring-primary/30 transition-all overflow-hidden group border-l-4 border-primary">
+                  <CardHeader className="py-3 px-5">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-3">
-                          <Badge variant="secondary" className="bg-primary/80 text-white font-mono text-[9px] px-1.5 h-4">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
-                          <span className="text-[10px] text-muted-foreground font-black uppercase flex items-center gap-1.5">
-                            <Calendar className="w-3 h-3 text-blue-400" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary" className="bg-primary/20 text-primary-foreground font-mono text-[8px] px-1.5 h-4 border border-primary/20">ID: {mission.id.slice(0,8).toUpperCase()}</Badge>
+                          <span className="text-[9px] text-muted-foreground font-black uppercase flex items-center gap-1">
+                            <Calendar className="w-3 h-3 text-primary" /> {format(new Date(mission.createdAt), "dd/MM HH:mm", { locale: ptBR })}
                           </span>
                         </div>
-                        <CardTitle className="text-lg font-headline text-white tracking-tight group-hover:text-accent transition-colors">{mission.title}</CardTitle>
+                        <CardTitle className="text-base font-headline text-white tracking-tight group-hover:text-primary transition-colors">{mission.title}</CardTitle>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Recompensa</span>
-                        <div className="flex items-center gap-1 text-accent font-black text-lg">
-                          <Zap className="w-4 h-4 fill-accent" /> ₵ {mission.reward}
-                        </div>
+                      <div className="flex items-center gap-1.5 text-primary font-black text-sm">
+                        <Zap className="w-3.5 h-3.5 fill-primary" /> ₵ {mission.reward}
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4 pb-4">
-                    <p className="text-xs text-muted-foreground leading-relaxed border-l border-white/5 pl-4 line-clamp-2">{mission.description}</p>
+                  <CardContent className="space-y-3 pb-4 px-5">
+                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-1 opacity-80">{mission.description}</p>
                     
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 bg-secondary/30 rounded-xl border border-white/5">
-                      <div className="flex flex-wrap gap-6 items-center w-full md:w-auto">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Urgência</span>
-                          <Badge variant="outline" className={`font-bold text-[9px] px-2 h-5 w-fit ${mission.urgency?.includes("1h") ? "border-red-500/50 text-red-500 bg-red-500/5" : "border-accent/50 text-accent bg-accent/5"}`}>
-                            {mission.urgency}
-                          </Badge>
-                        </div>
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Prazo Estimado</span>
-                          <CountdownTimer createdAt={mission.createdAt} urgency={mission.urgency} status={mission.status} />
-                        </div>
+                    <div className="flex items-center justify-between gap-4 p-3 bg-secondary/30 rounded-xl border border-white/5">
+                      <div className="flex gap-4 items-center">
+                        <CountdownTimer createdAt={mission.createdAt} urgency={mission.urgency} status={mission.status} />
+                        <Badge variant="outline" className={`font-bold text-[8px] px-2 h-4 ${mission.urgency?.includes("1h") ? "border-red-500/50 text-red-500" : "border-primary/50 text-primary"}`}>
+                          {mission.urgency}
+                        </Badge>
                       </div>
 
                       {mission.status !== "Concluída" && mission.status !== "Finalizada" ? (
                         <Button 
                           onClick={() => handleOpenSubmit(mission)}
-                          className="w-full md:w-auto bg-accent text-accent-foreground font-black px-6 h-10 rounded-lg transition-all gap-2 hover:scale-[1.02] shadow-lg text-[10px] uppercase tracking-widest border-b-2 border-black/20"
+                          className="bg-primary text-primary-foreground font-black px-4 h-8 rounded-lg text-[9px] uppercase tracking-widest border-b-2 border-black/20"
                         >
-                          <UploadCloud className="w-4 h-4" /> ENTREGAR PROVA
+                          ENTREGAR
                         </Button>
                       ) : (
-                        <div className="flex items-center gap-2 bg-green-500/10 text-green-500 px-4 h-10 rounded-lg text-[9px] font-black uppercase tracking-widest border border-green-500/20">
-                          <CheckCircle2 className="w-4 h-4" /> SINCRONIZADA
-                        </div>
+                        <Badge className="bg-green-500/10 text-green-500 border-none text-[8px] font-black uppercase">SINCRONIZADA</Badge>
                       )}
                     </div>
                   </CardContent>
                 </Card>
               ))}
+              {missions?.length === 0 && <p className="text-center text-muted-foreground py-10 italic">Nenhuma missão operacional ativa.</p>}
             </div>
           )}
         </TabsContent>
@@ -321,38 +311,29 @@ function LeaderDashboardContent() {
         <TabsContent value="chat" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-6">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <MessageSquare className="w-6 h-6 text-accent" /> Chat Direto
+              <MessageSquare className="w-6 h-6 text-primary" /> Chat Direto
             </h2>
-            <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-accent">
+            <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-primary">
               <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
                 <div className="flex items-start gap-3">
                   <Avatar className="h-8 w-8">
                     <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">C</AvatarFallback>
                   </Avatar>
                   <div className="bg-primary/10 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
-                    <p className="text-sm text-white">Olá! Recebi sua atualização sobre a missão LGPD. Algum impedimento técnico?</p>
+                    <p className="text-sm text-white">Olá! Como está o progresso das missões de hoje?</p>
                     <span className="text-[8px] text-muted-foreground mt-1 block">Coordenador • 14:20</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 self-end flex-row-reverse">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-accent/20 text-accent font-bold text-[10px]">L</AvatarFallback>
-                  </Avatar>
-                  <div className="bg-accent/10 p-3 rounded-2xl rounded-tr-none max-w-[80%]">
-                    <p className="text-sm text-white">Tudo certo, Coordenador. Apenas revisando as últimas cláusulas. Envio até o final do dia.</p>
-                    <span className="text-[8px] text-muted-foreground mt-1 block text-right">Você • 14:22</span>
                   </div>
                 </div>
               </div>
               <div className="p-4 border-t border-white/5 bg-secondary/10">
                 <div className="flex gap-3">
                   <Textarea 
-                    placeholder="Responda ao coordenador..." 
-                    className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-accent"
+                    placeholder="Mensagem..." 
+                    className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-primary"
                     value={chatMsg}
                     onChange={(e) => setChatMsg(e.target.value)}
                   />
-                  <Button onClick={handleSendChat} className="bg-accent text-accent-foreground h-auto aspect-square p-0 w-14 rounded-xl">
+                  <Button onClick={handleSendChat} className="bg-primary text-primary-foreground h-auto aspect-square p-0 w-14 rounded-xl">
                     <Send className="w-5 h-5" />
                   </Button>
                 </div>
@@ -364,7 +345,7 @@ function LeaderDashboardContent() {
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 max-w-5xl mx-auto">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking Geral
+              <Trophy className="w-6 h-6 text-yellow-500" /> Ranking
             </h2>
             <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
               {["Todos", ...TEAMS].map((team) => (
@@ -372,7 +353,7 @@ function LeaderDashboardContent() {
                   key={team} 
                   variant={rankingTeam === team ? "default" : "ghost"}
                   onClick={() => setRankingTeam(team)}
-                  className={`h-8 text-[10px] font-black uppercase tracking-widest px-4 rounded-lg ${rankingTeam === team ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+                  className={`h-8 text-[9px] font-black uppercase tracking-widest px-4 rounded-lg ${rankingTeam === team ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
                 >
                   {team}
                 </Button>
@@ -387,13 +368,12 @@ function LeaderDashboardContent() {
                   <TableHead className="w-20 px-6 py-4">Posição</TableHead>
                   <TableHead>Operador</TableHead>
                   <TableHead>Equipe</TableHead>
-                  <TableHead>Nível</TableHead>
                   <TableHead className="text-right px-6 py-4">Missões Concluídas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rankingData.map((item, idx) => (
-                  <TableRow key={item.id} className={`border-white/5 ${item.name.includes("Você") ? "bg-accent/5" : "hover:bg-white/5 transition-colors"}`}>
+                  <TableRow key={item.id} className={`border-white/5 ${item.name.includes("Você") ? "bg-primary/5" : "hover:bg-white/5 transition-colors"}`}>
                     <TableCell className="font-black text-lg px-6">
                       <div className="flex items-center gap-2">
                         <span className={idx === 0 ? "text-yellow-500" : "text-muted-foreground"}>#{idx + 1}</span>
@@ -401,9 +381,8 @@ function LeaderDashboardContent() {
                       </div>
                     </TableCell>
                     <TableCell className="text-white font-bold">{item.name}</TableCell>
-                    <TableCell className="text-[10px] font-black uppercase text-primary">{item.team}</TableCell>
-                    <TableCell className="text-muted-foreground">LVL {item.level}</TableCell>
-                    <TableCell className="text-right px-6 text-accent font-black">{item.missionsDone}</TableCell>
+                    <TableCell className="text-[9px] font-black uppercase text-primary">{item.team}</TableCell>
+                    <TableCell className="text-right px-6 text-primary font-black">{item.missionsDone}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -418,7 +397,7 @@ function LeaderDashboardContent() {
             </h2>
             <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-primary shadow-2xl">
               <div>
-                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-accent">Cloud</span></h1>
+                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-primary">Cloud</span></h1>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-primary/30">
                     <Zap className="w-4 h-4 text-primary fill-primary" />
@@ -439,65 +418,45 @@ function LeaderDashboardContent() {
       </Tabs>
 
       <Dialog open={isSubmitDialogOpen} onOpenChange={setIsSubmitDialogOpen}>
-        <DialogContent className="bg-card border-white/10 text-white sm:max-w-[550px] p-0 overflow-hidden rounded-3xl">
+        <DialogContent className="bg-card border-white/10 text-white sm:max-w-[500px] p-0 overflow-hidden rounded-3xl">
           <div className="p-6 bg-secondary/30 border-b border-white/5">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-headline flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-accent/10 text-accent">
-                  <UploadCloud className="w-6 h-6" />
-                </div>
-                Sincronizar Evidência
+              <DialogTitle className="text-xl font-headline flex items-center gap-3">
+                <UploadCloud className="w-6 h-6 text-primary" /> Sincronizar Prova
               </DialogTitle>
               <DialogDescription className="text-muted-foreground text-xs uppercase font-black tracking-widest mt-2">
-                Missão Selecionada: <span className="text-white">{selectedMission?.title}</span>
+                Missão: <span className="text-white">{selectedMission?.title}</span>
               </DialogDescription>
             </DialogHeader>
           </div>
           
-          <div className="p-6 space-y-8">
-            <div className="space-y-4">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Escolha o Meio de Envio</Label>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-accent/5 hover:border-accent/20 transition-all cursor-pointer group text-center">
-                  <div className="p-3 rounded-full bg-accent/10 text-accent group-hover:scale-110 transition-transform">
-                    <Camera className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-white">Mobile / Tablet</p>
-                    <p className="text-[10px] text-muted-foreground">Usar Câmera ou Galeria</p>
-                  </div>
+          <div className="p-6 space-y-6">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Anexar Evidência</Label>
+              <div className="flex gap-3">
+                <label className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all cursor-pointer text-center">
+                  <Camera className="w-5 h-5 text-primary" />
+                  <span className="text-[10px] font-bold">Câmera / Galeria</span>
                   <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
                 </label>
-
-                <label className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-white/5 bg-secondary/40 hover:bg-primary/5 hover:border-primary/20 transition-all cursor-pointer group text-center">
-                  <div className="p-3 rounded-full bg-primary/10 text-primary group-hover:scale-110 transition-transform">
-                    <Monitor className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-white">Desktop / PC</p>
-                    <p className="text-[10px] text-muted-foreground">Escolher Arquivos Locais</p>
-                  </div>
+                <label className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border border-dashed border-white/10 bg-secondary/40 hover:bg-white/5 transition-all cursor-pointer text-center">
+                  <FileUp className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-[10px] font-bold">Arquivo Local</span>
                   <input type="file" multiple className="hidden" onChange={handleFileChange} />
                 </label>
               </div>
-
               {attachedFiles.length > 0 && (
-                <div className="bg-green-500/10 border border-green-500/20 p-3 rounded-xl flex items-center justify-between animate-in fade-in slide-in-from-top-2">
-                  <div className="flex items-center gap-2 text-xs text-green-500 font-bold">
-                    <ImageIcon className="w-4 h-4" />
-                    {attachedFiles.length} arquivo(s) prontos
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => setAttachedFiles([])} className="h-7 text-[10px] text-green-500/60 hover:text-green-500 uppercase font-black">Remover</Button>
-                </div>
+                <p className="text-[10px] text-green-500 font-bold flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> {attachedFiles.length} arquivo(s) selecionado(s)
+                </p>
               )}
             </div>
 
-            <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Relatório de Execução</Label>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Relatório</Label>
               <Textarea 
-                placeholder="Descreva brevemente como a missão foi realizada e quais foram os resultados..." 
-                className="bg-secondary/50 border-white/5 min-h-[140px] text-sm focus:ring-accent rounded-2xl resize-none"
+                placeholder="Como a missão foi realizada?" 
+                className="bg-secondary/50 border-white/5 min-h-[100px] text-sm focus:ring-primary rounded-xl"
                 value={proofDescription}
                 onChange={(e) => setProofDescription(e.target.value)}
               />
@@ -505,26 +464,10 @@ function LeaderDashboardContent() {
           </div>
 
           <div className="p-6 bg-secondary/20 border-t border-white/5">
-            <DialogFooter className="gap-3 sm:flex-row flex-col">
-              <Button 
-                variant="ghost" 
-                onClick={() => setIsSubmitDialogOpen(false)}
-                className="text-muted-foreground hover:text-white hover:bg-white/5 rounded-xl h-12"
-              >
-                Abortar
-              </Button>
-              <Button 
-                onClick={handleConfirmSubmission}
-                disabled={isSubmitting}
-                className="flex-1 bg-accent text-accent-foreground font-black px-8 rounded-xl h-12 gap-2 shadow-lg border-b-4 border-black/20 active:border-b-0 transition-all hover:scale-[1.02]"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    <Send className="w-5 h-5" /> FINALIZAR OPERAÇÃO
-                  </>
-                )}
+            <DialogFooter className="gap-3">
+              <Button variant="ghost" onClick={() => setIsSubmitDialogOpen(false)} className="rounded-xl h-10">Cancelar</Button>
+              <Button onClick={handleConfirmSubmission} disabled={isSubmitting} className="flex-1 bg-primary text-primary-foreground font-black px-8 rounded-xl h-10 gap-2 shadow-lg">
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4" /> ENVIAR PROVA</>}
               </Button>
             </DialogFooter>
           </div>
@@ -536,7 +479,7 @@ function LeaderDashboardContent() {
 
 export default function LeaderDashboard() {
   return (
-    <Suspense fallback={<div className="p-6 text-white animate-pulse">Sincronizando Modo Operacional...</div>}>
+    <Suspense fallback={<div className="p-6 text-white animate-pulse">Estabelecendo Conexão Operacional...</div>}>
       <LeaderDashboardContent />
     </Suspense>
   );
