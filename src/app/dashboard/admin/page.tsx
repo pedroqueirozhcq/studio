@@ -59,7 +59,8 @@ import {
   Zap,
   ShoppingBag,
   Plane,
-  XCircle
+  XCircle,
+  CheckCircle
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -399,9 +400,9 @@ function AdminDashboardContent() {
     
     return list.map((u, idx) => ({
       ...u,
-      score: 5000 - (idx * 150),
+      missionsDone: 42 - (idx * 2),
       level: 15 - (idx % 5)
-    })).sort((a, b) => b.score - a.score);
+    })).sort((a, b) => b.missionsDone - a.missionsDone);
   }, [users, rankingFilter, rankingTeam]);
 
   return (
@@ -746,7 +747,7 @@ function AdminDashboardContent() {
                      <TableHead>Operador</TableHead>
                      <TableHead>Equipe</TableHead>
                      <TableHead>Nível</TableHead>
-                     <TableHead className="text-right px-6">Moedas (₵)</TableHead>
+                     <TableHead className="text-right px-6">Missões Realizadas</TableHead>
                    </TableRow>
                  </TableHeader>
                  <TableBody>
@@ -772,7 +773,11 @@ function AdminDashboardContent() {
                        <TableCellUI>
                          <span className="text-xs font-black text-white">LVL {u.level}</span>
                        </TableCellUI>
-                       <TableCellUI className="text-right px-6 text-accent font-black">₵ {u.score.toLocaleString()}</TableCellUI>
+                       <TableCellUI className="text-right px-6 text-accent font-black">
+                         <div className="flex items-center justify-end gap-2">
+                           <CheckCircle className="w-4 h-4" /> {u.missionsDone}
+                         </div>
+                       </TableCellUI>
                      </TableRow>
                    ))}
                  </TableBody>
