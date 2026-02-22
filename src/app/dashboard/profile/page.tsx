@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -206,11 +205,6 @@ export default function ProfilePage() {
                 className="bg-secondary/20 border-none h-12 font-bold text-muted-foreground focus:ring-0 cursor-not-allowed" 
               />
             </div>
-          </div>
-          <div className="mt-8 pt-6 border-t border-white/5">
-            <p className="text-[10px] text-muted-foreground italic">
-              * Alterações de Equipe e Cargo devem ser solicitadas diretamente ao Administrador do sistema.
-            </p>
           </div>
         </CardContent>
       </Card>
