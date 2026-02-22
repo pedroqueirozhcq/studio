@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { 
   Camera, 
@@ -26,12 +25,10 @@ import {
   Crown,
   FileUp,
   UploadCloud,
-  Monitor,
-  Smartphone,
-  Tablet,
-  Image as ImageIcon,
   CheckCircle2,
-  Filter
+  Filter,
+  Activity,
+  Target
 } from "lucide-react";
 import { 
   Dialog, 
@@ -42,7 +39,6 @@ import {
   DialogDescription
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from "@/firebase";
@@ -109,6 +105,7 @@ function LeaderDashboardContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [rankingTeam, setRankingTeam] = useState<string>("Todos");
+  const [showDiagnostic, setShowDiagnostic] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -129,7 +126,6 @@ function LeaderDashboardContent() {
   const { data: missions, isLoading } = useCollection(missionsQuery);
 
   const [coins, setCoins] = useState(1250);
-  const [levelProgress] = useState(65);
   const [chatMsg, setChatMsg] = useState("");
 
   const handleOpenSubmit = (mission: any) => {
@@ -213,7 +209,7 @@ function LeaderDashboardContent() {
     if (currentTab === "missions") return "Minhas Missões";
     if (currentTab === "chat") return "Chat Direto";
     if (currentTab === "ranking") return "Ranking Geral";
-    if (currentTab === "operational") return "Modo Operacional";
+    if (currentTab === "operational") return "Status";
     return "";
   }, [currentTab]);
 
@@ -390,28 +386,87 @@ function LeaderDashboardContent() {
         </TabsContent>
 
         <TabsContent value="operational" className="space-y-8 m-0 outline-none">
-          <div className="max-w-5xl mx-auto space-y-8">
+          <div className="max-w-3xl mx-auto space-y-8">
             <h2 className="text-xl font-headline flex items-center gap-2 text-white">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" /> Status do Sistema
+              <ShieldCheck className="w-5 h-5 text-primary" /> Status do Sistema
             </h2>
-            <div className="flex flex-col md:flex-row justify-between items-end gap-4 bg-gradient-to-r from-primary/20 to-transparent p-8 rounded-3xl border-l-4 border-primary shadow-2xl">
-              <div>
-                <h1 className="text-4xl font-headline text-white mb-2">Meu Status <span className="text-primary">Cloud</span></h1>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 bg-secondary/50 px-4 py-2 rounded-full ring-1 ring-primary/30">
-                    <Zap className="w-4 h-4 text-primary fill-primary" />
-                    <span className="text-primary font-black">₵ {coins}</span>
+            
+            <Card className="bg-card border-none border-l-4 border-primary shadow-2xl overflow-hidden">
+              <CardContent className="p-8">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-2xl font-headline text-white">Status do Líder</h3>
+                      <Badge className="bg-green-500/10 text-green-500 border-green-500/20 uppercase text-[10px] font-black">Ativo</Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-8">
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Desempenho no Ciclo</p>
+                        <p className="text-2xl font-black text-white">0%</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Nível Atual</p>
+                        <p className="text-2xl font-black text-primary">LVL 12</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-secondary/50 p-6 rounded-2xl border border-white/5 flex flex-col items-center justify-center min-w-[160px]">
+                    <Zap className="w-8 h-8 text-primary fill-primary mb-2" />
+                    <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Saldo Total</p>
+                    <p className="text-2xl font-black text-white">₵ {coins}</p>
                   </div>
                 </div>
-              </div>
-              <div className="w-full md:w-64 space-y-2">
-                <Progress value={levelProgress} className="h-3" indicatorClassName="bg-primary" />
-                <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                  <span>Sincronização Nível</span>
-                  <span className="text-primary">LVL 12</span>
-                </div>
-              </div>
+              </CardContent>
+            </Card>
+
+            <div className="flex justify-center">
+              <Button 
+                onClick={() => setShowDiagnostic(true)}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 px-12 rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95 gap-3"
+              >
+                <Activity className="w-5 h-5" />
+                GERAR DIAGNÓSTICO
+              </Button>
             </div>
+
+            {showDiagnostic && (
+              <Card className="bg-secondary/20 border-white/5 shadow-2xl animate-in slide-in-from-top-4 duration-500">
+                <CardHeader>
+                  <CardTitle className="text-lg font-headline flex items-center gap-2">
+                    <Target className="w-5 h-5 text-primary" /> Relatório de Performance
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Diagnóstico do Ciclo</p>
+                      <p className="text-sm font-bold text-white">Em andamento</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Missões em Risco</p>
+                      <p className="text-sm font-bold text-red-500">0</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Ponto Forte</p>
+                      <p className="text-sm font-bold text-green-400">Entregas no prazo</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Ponto de Melhoria</p>
+                      <p className="text-sm font-bold text-orange-400">Constância diária</p>
+                    </div>
+                  </div>
+                  
+                  <div className="pt-4 border-t border-white/5">
+                    <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-2">Ação Sugerida</p>
+                    <div className="bg-primary/10 border border-primary/20 p-4 rounded-xl">
+                      <p className="text-sm text-white italic">"Priorize as missões com prazo mais próximo hoje"</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </TabsContent>
       </Tabs>
