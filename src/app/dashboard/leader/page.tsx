@@ -108,6 +108,15 @@ function LeaderDashboardContent() {
   
   // Estados de Chat
   const [chatTarget, setChatTarget] = useState<"Coordenador" | "Equipe">("Coordenador");
+  const [chatMsg, setChatMsg] = useState("");
+  const [sessionMessages, setSessionMessages] = useState<Record<string, any[]>>({
+    "Coordenador": [
+      { id: 'init-1', text: "Olá! Como está o progresso das atividades para o coordenador hoje?", sender: "Coordenador", time: "14:20", isMe: false }
+    ],
+    "Equipe": [
+      { id: 'init-2', text: "Líderes, vamos focar nas missões urgentes do ciclo.", sender: "Equipe", time: "09:15", isMe: false }
+    ]
+  });
   
   // Estados de Diagnóstico
   const [showDiagnostic, setShowDiagnostic] = useState(false);
@@ -133,7 +142,6 @@ function LeaderDashboardContent() {
   const { data: missions, isLoading } = useCollection(missionsQuery);
 
   const [coins, setCoins] = useState(1250);
-  const [chatMsg, setChatMsg] = useState("");
 
   const handleOpenSubmit = (mission: any) => {
     setSelectedMission(mission);
@@ -188,10 +196,24 @@ function LeaderDashboardContent() {
   };
 
   const handleSendChat = () => {
-    if (!chatMsg) return;
+    if (!chatMsg.trim()) return;
+
+    const newMessage = {
+      id: Date.now().toString(),
+      text: chatMsg,
+      sender: "Você",
+      time: format(new Date(), "HH:mm"),
+      isMe: true
+    };
+
+    setSessionMessages(prev => ({
+      ...prev,
+      [chatTarget]: [...prev[chatTarget], newMessage]
+    }));
+
     toast({
       title: "Mensagem enviada",
-      description: `Sua mensagem foi enviada para ${chatTarget.toLowerCase()}.`,
+      description: `Sua mensagem foi transmitida para ${chatTarget.toLowerCase()}.`,
     });
     setChatMsg("");
   };
@@ -200,7 +222,6 @@ function LeaderDashboardContent() {
     setIsGenerating(true);
     setShowDiagnostic(false);
 
-    // Simulação de processamento de dados táticos
     setTimeout(() => {
       setDiagnosticData({
         ciclo: "Em andamento",
@@ -357,16 +378,20 @@ function LeaderDashboardContent() {
             </div>
 
             <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-primary">
-              <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">
-                <div className="flex items-start gap-3">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-primary/20 text-primary font-bold text-[10px]">{chatTarget[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="bg-primary/10 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
-                    <p className="text-sm text-white">Olá! Como está o progresso das atividades para a {chatTarget.toLowerCase()} hoje?</p>
-                    <span className="text-[8px] text-muted-foreground mt-1 block">{chatTarget} • 14:20</span>
+              <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20 scroll-smooth">
+                {sessionMessages[chatTarget].map((m) => (
+                  <div key={m.id} className={`flex items-start gap-3 ${m.isMe ? 'flex-row-reverse' : ''} animate-in fade-in slide-in-from-bottom-1`}>
+                    <Avatar className="h-8 w-8 ring-1 ring-white/5">
+                      <AvatarFallback className={`${m.isMe ? 'bg-accent/20 text-accent' : 'bg-primary/20 text-primary'} font-bold text-[10px]`}>
+                        {m.sender[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className={`${m.isMe ? 'bg-accent/10 border-accent/20 rounded-tr-none' : 'bg-primary/10 border-primary/20 rounded-tl-none'} p-3 rounded-2xl max-w-[80%] border`}>
+                      <p className="text-sm text-white">{m.text}</p>
+                      <span className="text-[8px] text-muted-foreground mt-1 block text-right">{m.sender} • {m.time}</span>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
               <div className="p-4 border-t border-white/5 bg-secondary/10">
                 <div className="flex gap-3">
@@ -375,8 +400,14 @@ function LeaderDashboardContent() {
                     className="bg-background border-white/5 min-h-[60px] text-xs focus:ring-primary"
                     value={chatMsg}
                     onChange={(e) => setChatMsg(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendChat();
+                      }
+                    }}
                   />
-                  <Button onClick={handleSendChat} className="bg-primary text-primary-foreground h-auto aspect-square p-0 w-14 rounded-xl">
+                  <Button onClick={handleSendChat} className="bg-primary text-primary-foreground h-auto aspect-square p-0 w-14 rounded-xl shadow-lg border-b-2 border-black/20">
                     <Send className="w-5 h-5" />
                   </Button>
                 </div>
@@ -388,7 +419,7 @@ function LeaderDashboardContent() {
         <TabsContent value="ranking" className="space-y-8 m-0 outline-none">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 max-w-5xl mx-auto">
             <h2 className="text-xl font-headline flex items-center gap-2 text-white">
-              <Trophy className="w-5 h-5 text-primary" /> Ranking Operacional
+              <Trophy className="w-5 h-5 text-primary" /> Ranking
             </h2>
             <div className="flex gap-2 bg-secondary/30 p-1 rounded-xl border border-white/5">
               {["Todos", ...TEAMS].map((team) => (
@@ -408,10 +439,10 @@ function LeaderDashboardContent() {
             <Table>
               <TableHeader className="bg-secondary/30">
                 <TableRow className="border-white/5">
-                  <TableHead className="w-20 px-6 py-4">Posição</TableHead>
-                  <TableHead>Operador</TableHead>
-                  <TableHead>Equipe</TableHead>
-                  <TableHead className="text-right px-6 py-4">Missões Concluídas</TableHead>
+                  <TableHead className="w-20 px-6 py-4 text-[10px] font-black uppercase">Posição</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase">Operador</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase">Equipe</TableHead>
+                  <TableHead className="text-right px-6 py-4 text-[10px] font-black uppercase">Missões Concluídas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -436,7 +467,7 @@ function LeaderDashboardContent() {
         <TabsContent value="operational" className="space-y-8 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-8">
             <h2 className="text-xl font-headline flex items-center gap-2 text-white">
-              <ShieldCheck className="w-5 h-5 text-primary" /> Status do Sistema
+              <ShieldCheck className="w-5 h-5 text-primary" /> Status
             </h2>
             
             <Card className="bg-card border-none border-l-4 border-primary shadow-2xl overflow-hidden">
