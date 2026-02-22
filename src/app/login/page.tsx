@@ -110,7 +110,7 @@ export default function LoginPage() {
             />
           </div>
           <h1 className="text-2xl font-headline tracking-tighter text-white uppercase text-center">
-            Autenticação CONNECT<span className="text-primary font-black">A</span>
+            Autenticação CONNECT<span className="text-primary">A</span>
           </h1>
         </div>
 
@@ -159,7 +159,7 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20 border-none"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-14 text-lg transition-all active:scale-[0.98] rounded-xl shadow-lg shadow-primary/20 border-none"
               >
                 {isLoading ? (
                   <Loader2 className="w-6 h-6 animate-spin text-primary-foreground" />
