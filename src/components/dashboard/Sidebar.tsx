@@ -107,7 +107,7 @@ export default function DashboardSidebar() {
               src={logoUrl} 
               alt="Connecta Logo" 
               fill
-              className="object-contain rounded-full shadow-lg"
+              className="object-contain rounded-xl shadow-lg"
               priority
               data-ai-hint="company logo"
             />

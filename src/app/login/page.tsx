@@ -106,7 +106,7 @@ export default function LoginPage() {
               src={logoUrl} 
               alt="Connecta Logo" 
               fill
-              className="object-contain rounded-full shadow-lg"
+              className="object-contain rounded-2xl shadow-lg"
               priority
               data-ai-hint="company logo"
             />

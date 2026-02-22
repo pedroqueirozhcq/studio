@@ -25,7 +25,7 @@ export default function WelcomePage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background relative overflow-hidden">
-      {/* Glow de fundo Magenta */}
+      {/* Glow de fundo Roxo */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-primary/15 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       
       <div className="z-10 flex flex-col items-center text-center space-y-8 animate-in fade-in zoom-in duration-700 w-full">
@@ -34,7 +34,7 @@ export default function WelcomePage() {
             src={logoUrl} 
             alt="Connecta Logo" 
             fill
-            className="object-contain rounded-full shadow-2xl group-hover:shadow-primary/40 transition-shadow"
+            className="object-contain rounded-2xl shadow-2xl group-hover:shadow-primary/40 transition-shadow"
             priority
             data-ai-hint="company logo"
           />
