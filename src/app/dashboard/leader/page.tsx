@@ -207,7 +207,7 @@ function LeaderDashboardContent() {
         <TabsContent value="chat" className="space-y-6 m-0 outline-none">
           <div className="max-w-3xl mx-auto space-y-6">
             <h2 className="text-2xl font-headline flex items-center gap-2 text-white">
-              <MessageSquare className="w-6 h-6 text-accent" /> Chat Tático
+              <MessageSquare className="w-6 h-6 text-accent" /> Chat
             </h2>
             <Card className="bg-card border-none shadow-2xl overflow-hidden border-t-4 border-accent">
               <div className="p-6 h-[400px] flex flex-col gap-4 overflow-y-auto bg-secondary/20">

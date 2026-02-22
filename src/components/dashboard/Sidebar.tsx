@@ -89,7 +89,7 @@ export default function DashboardSidebar() {
         { name: "Minhas Missões", href: "/dashboard/leader?tab=missions", icon: ClipboardList, tab: "missions" },
         { name: "Ranking Geral", href: "/dashboard/leader?tab=ranking", icon: Trophy, tab: "ranking" },
         { name: "Modo Operacional", href: "/dashboard/leader?tab=operational", icon: Target, tab: "operational" },
-        { name: "Chat Tático", href: "/dashboard/leader?tab=chat", icon: MessageSquare, tab: "chat" },
+        { name: "Chat", href: "/dashboard/leader?tab=chat", icon: MessageSquare, tab: "chat" },
       ];
     }
     return [];
